@@ -10,7 +10,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 
-class FakeChatModel(BaseChatModel):  # type: ignore[misc]
+class FakeChatModel(BaseChatModel):  # type: ignore[misc,unused-ignore]
     """Deterministic chat model; usage appears in ``usage_metadata``."""
 
     world_name: str
