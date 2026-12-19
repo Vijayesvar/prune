@@ -1,0 +1,12 @@
+{"id": "r1", "input": {"question": "What is the maximum row size in Lumen DB?"}, "expected": {"must_include": ["64 KB"], "reference": "The maximum row size is 64 KB."}}
+{"id": "r2", "input": {"question": "When was Lumen DB 3.0 released?"}, "expected": {"must_include": ["March 2025"], "reference": "Lumen DB 3.0 was released in March 2025."}}
+{"id": "r3", "input": {"question": "How much does the Lumen Cloud Team plan cost?"}, "expected": {"must_include": ["$29"], "reference": "The Team plan costs $29 per user per month."}}
+{"id": "r4", "input": {"question": "Which port does Lumen DB listen on by default?"}, "expected": {"must_include": ["7420"], "reference": "It listens on port 7420 by default."}}
+{"id": "r5", "input": {"question": "Which replication modes does Lumen DB support?"}, "expected": {"must_include": ["async", "quorum"], "reference": "It supports async and quorum replication."}}
+{"id": "r6", "input": {"question": "How long are Lumen DB backups kept by default?"}, "expected": {"must_include": ["14 days"], "reference": "Backups are kept for 14 days by default."}}
+{"id": "r7", "input": {"question": "Under which licence is Lumen DB released?"}, "expected": {"must_include": ["Apache 2.0"], "reference": "Lumen DB is released under the Apache 2.0 licence."}}
+{"id": "r8", "input": {"question": "How many connections does the Lumen free tier allow?"}, "expected": {"must_include": ["100"], "reference": "The free tier allows up to 100 connections."}}
+{"id": "r9", "input": {"question": "Which programming language is Lumen DB written in?"}, "expected": {"must_include": ["Rust"], "reference": "Lumen DB is written in Rust."}}
+{"id": "r10", "input": {"question": "How do I turn on encryption at rest in Lumen DB?"}, "expected": {"must_include": ["encryption.at_rest"], "reference": "Set encryption.at_rest = true in the configuration."}}
+{"id": "r11", "input": {"question": "Which company develops Lumen DB?"}, "expected": {"must_include": ["Northwind Labs"], "reference": "Lumen DB is developed by Northwind Labs."}}
+{"id": "r12", "input": {"question": "What query language does Lumen DB use?"}, "expected": {"must_include": ["LQL"], "reference": "Lumen DB uses LQL, a SQL-like query language."}}

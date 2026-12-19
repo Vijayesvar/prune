@@ -276,6 +276,7 @@ class Audit:
                 repeat_index=rep,
                 output=_jsonable(out.output),
                 scores=scores,
+                weights={s.name: s.weight for s in self.config.scoring.quality},
                 constraint_values=cvals,
                 constraint_flags={},
                 tokens_in=sum(c.tokens_in for c in calls),

@@ -1,0 +1,43 @@
+# Support team on a real model: realistic customer emails, an order database and a refund policy.
+#   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit -c prune.real.yaml
+# Expected: the reviewer can go; the researcher (order facts) and the policy checker
+# (refund rules) must stay.
+version: 1
+workflow:
+  adapter: python
+  target: "team:build"
+  name: support_team_real
+  protected: [manager]
+  side_effect_tools: [send_email]
+  agents:
+    - {id: manager, role: "triage", tools: []}
+    - {id: researcher, role: "research", tools: [lookup_order]}
+    - {id: policy_checker, role: "policy"}
+    - {id: writer, role: "writer", tools: [send_email]}
+    - {id: reviewer, role: "proofreader"}
+
+dataset:
+  path: tasks.real.jsonl
+
+scoring:
+  quality:
+    - {name: facts, type: python, path: "team:score", weight: 2}
+    - {name: judge, type: llm_judge, rubric: rubric.md, weight: 1}
+  constraints:
+    - {metric: policy_violation, type: python, path: "team:policy_violation", rule: max_increase, threshold: 0.0}
+    - {metric: failure_rate, rule: max_increase, threshold: 0.05}
+  judge:
+    model: gpt-4o-mini
+
+experiment:
+  equivalence_margin: 0.05
+  confidence: 0.90
+  min_repeats: 2
+  max_repeats: 3
+  concurrency: 8
+  budget_usd: 5.00
+  seed: 42
+
+output:
+  dir: .prune/
+  formats: [md, html, json]

@@ -185,3 +185,13 @@ def test_combinations_are_refreshed_and_labelled_after_validation(tmp_path):
     audit._failed_validation.add(pair)
     assert "failed final validation" in (audit._refresh(stale).note or "")
     assert audit._refresh(CutSet(removed=frozenset({"zzz"}))).note is None  # untested set is left alone
+
+
+def test_quality_uses_scorer_weights():
+    """Scorer weights apply; trials stored without weights keep the plain mean."""
+    from prune_core.models import Trial
+
+    t = Trial(variant_id="v", task_id="t", repeat_index=0, scores={"facts": 1.0, "judge": 0.0},
+              weights={"facts": 3.0, "judge": 1.0})
+    assert t.quality == 0.75
+    assert Trial(variant_id="v", task_id="t", repeat_index=0, scores={"a": 1.0, "b": 0.0}).quality == 0.5

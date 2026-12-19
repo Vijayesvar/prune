@@ -1,0 +1,27 @@
+# Research team on a real model: questions about a fictional database, answered from two
+# sources that hold the same facts (web articles and internal docs).
+#   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit -c prune.real.yaml
+# Expected: either researcher can go, but not both; the writer must stay.
+version: 1
+workflow:
+  adapter: langgraph
+  target: "graph:build_graph"
+  name: research_team_real
+  protected: [planner]
+dataset:
+  path: tasks.real.jsonl
+scoring:
+  quality:
+    - {name: facts, type: python, path: "graph:score", weight: 2}
+    - {name: judge, type: llm_judge, rubric: rubric.md, field: answer, weight: 1}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.05}
+  judge:
+    model: gpt-4o-mini
+experiment:
+  equivalence_margin: 0.05
+  min_repeats: 2
+  max_repeats: 3
+  budget_usd: 5.0
+output:
+  dir: .prune/

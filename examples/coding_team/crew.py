@@ -1,7 +1,9 @@
 """Coding team example (CrewAI): planner, coder, tester, critic. The critic adds nothing.
 
 Agents and tasks live in config/*.yaml, so Prune can write slimmer YAML files.
-Runs on Prune's fake LLM by default; set ``PRUNE_EXAMPLE_MODEL`` to use a real model.
+Runs on Prune's fake LLM by default. With ``PRUNE_EXAMPLE_MODEL`` set, the crew writes ten small
+Python functions (``tasks.real.jsonl``) and is scored by running hidden unit tests against its
+code (``grading.py``): ``prune audit -c prune.real.yaml``.
 """
 
 from __future__ import annotations
@@ -15,6 +17,20 @@ from crewai import Agent, Crew, Process, Task
 from prune_core.testing.fake_llm import FakeAgent, FakeWorld
 
 HERE = Path(__file__).parent
+
+# Task wording for a real model; the agents and task keys stay those in config/*.yaml.
+REAL_TASKS = {
+    "plan": ("Plan how to implement this Python function: {request}\nGive three to five short numbered "
+             "steps, including the edge cases to handle.", "A short numbered plan"),
+    "code": ("Implement this Python function: {request}\nUse only the standard library. Reply with one "
+             "```python code block containing the complete function and nothing else.",
+             "One python code block with the complete function"),
+    "test": ("Check the function against this request: {request}\nWork through the edge cases and fix any "
+             "bug. Reply with one ```python code block containing the complete, corrected function.",
+             "One python code block with the corrected function"),
+    "critique": ("Review the final code for naming and style. Request: {request}\nGive at most three short "
+                 "notes. Do not rewrite the code.", "At most three short review notes"),
+}
 WORLD = FakeWorld("coding_team", [
     FakeAgent("planner", 0.15, tokens_per_call=200),
     FakeAgent("coder", 0.35, tokens_per_call=900),
@@ -46,8 +62,10 @@ def build_crew() -> Crew:
     tasks: dict[str, Task] = {}
     for k, v in tasks_cfg.items():
         ctx = [tasks[c] for c in v.get("context", [])]
-        kwargs = {"description": v["description"], "expected_output": v["expected_output"],
-                  "agent": agents[v["agent"]]}
+        description, expected = v["description"], v["expected_output"]
+        if os.environ.get("PRUNE_EXAMPLE_MODEL") and k in REAL_TASKS:
+            description, expected = REAL_TASKS[k]
+        kwargs = {"description": description, "expected_output": expected, "agent": agents[v["agent"]]}
         if ctx:
             kwargs["context"] = ctx
         tasks[k] = Task(**kwargs)
@@ -56,9 +74,10 @@ def build_crew() -> Crew:
 
 
 def score(task: Any, output: Any) -> float:
-    """Fake quality from which agents ran; keyword match for a real model."""
+    """Fake quality from which agents ran; for a real model, the share of hidden tests passed."""
     if os.environ.get("PRUNE_EXAMPLE_MODEL"):
-        kws = (task.expected or {}).get("keywords", [])
-        raw = str((output or {}).get("raw", "")).lower()
-        return sum(k in raw for k in kws) / len(kws) if kws else 0.0
+        from grading import grade
+
+        out = output or {}
+        return grade(task, [*out.get("tasks", []), str(out.get("raw", ""))])
     return WORLD.quality_of(list((output or {}).get("agents", [])))

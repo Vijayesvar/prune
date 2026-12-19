@@ -1,10 +1,12 @@
 # Real-model smoke test (spec 18.3). Run manually before each release.
 #
-# provider=ollama (default): a free open model served by Ollama inside each runner.
-#   No API key and no cost. Each audit is shrunk (fewer tasks and repeats) because
-#   the runner has no GPU, and the model is priced like gpt-4o-mini so cost
-#   savings and the budget cap are exercised with realistic numbers.
-# provider=openai: the real OpenAI API with the OPENAI_API_KEY secret, at full size ($5 budget).
+# Runs the examples' realistic task sets (prune.real.yaml): support emails against a refund
+# policy, research questions from two overlapping sources, and coding tasks graded by unit tests.
+#
+# provider=ollama (default): a free open model served by Ollama inside each runner, also used as
+#   the LLM judge. No API key and no cost. The runner has no GPU, so this is slow; the model is
+#   priced like gpt-4o-mini so cost savings and the budget cap get realistic numbers.
+# provider=openai: the OpenAI API with the OPENAI_API_KEY secret ($5 budget per audit).
 name: smoke
 on:
   workflow_dispatch:
@@ -16,23 +18,23 @@ on:
         default: ollama
       model:
         description: Model name (Ollama tag or OpenAI model)
-        default: qwen2.5:1.5b
+        default: qwen2.5:3b
       sample:
-        description: Tasks per audit for provider=ollama
-        default: "8"
+        description: Tasks per audit (0 = all)
+        default: "0"
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: support_team-python, dir: examples/support_team, config: prune.yaml, budget: "1.5" }
-          - { name: support_team-openai_agents, dir: examples/support_team, config: prune.openai_agents.yaml, budget: "1.0" }
-          - { name: research_team-langgraph, dir: examples/research_team, config: prune.yaml, budget: "1.25" }
-          - { name: coding_team-crewai, dir: examples/coding_team, config: prune.yaml, budget: "1.25" }
+          - { name: support_team-python, dir: examples/support_team, config: prune.real.yaml, budget: "1.5" }
+          - { name: support_team-openai_agents, dir: examples/support_team, config: prune.openai_agents.real.yaml, budget: "1.0" }
+          - { name: research_team-langgraph, dir: examples/research_team, config: prune.real.yaml, budget: "1.25" }
+          - { name: coding_team-crewai, dir: examples/coding_team, config: prune.real.yaml, budget: "1.25" }
     name: ${{ matrix.name }}
     env:
       PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
@@ -52,8 +54,9 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:11434/api/tags > /dev/null && break; sleep 2; done
           ollama pull "${{ inputs.model }}"
           echo "PRUNE_EXAMPLE_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
-          echo "PRUNE_EXAMPLE_MAX_TOKENS=160" >> "$GITHUB_ENV"
+          echo "PRUNE_EXAMPLE_MAX_TOKENS=400" >> "$GITHUB_ENV"
           echo "OPENAI_API_KEY=ollama" >> "$GITHUB_ENV"
+          echo "OPENAI_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
 
       - name: Write smoke config
         working-directory: ${{ matrix.dir }}
@@ -61,9 +64,9 @@ jobs:
           if [ "${{ inputs.provider }}" = "ollama" ]; then
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
               --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
-              --price "${{ inputs.model }}=0.15,0.60"
+              --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
           else
-            cp "${{ matrix.config }}" smoke.yaml
+            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
           fi
           cat smoke.yaml
 

@@ -136,6 +136,7 @@ class Trial(_Frozen):
     repeat_index: int
     output: Any = None
     scores: dict[str, float] = Field(default_factory=dict)
+    weights: dict[str, float] = Field(default_factory=dict)
     constraint_flags: dict[str, bool] = Field(default_factory=dict)
     constraint_values: dict[str, float] = Field(default_factory=dict)
     tokens_in: int = 0
@@ -152,10 +153,14 @@ class Trial(_Frozen):
 
     @property
     def quality(self) -> float:
-        """Mean of quality scores; 0 for failed trials."""
+        """Weighted mean of quality scores (scorer ``weight``, default 1); 0 for failed trials."""
         if self.error is not None or not self.scores:
             return 0.0
-        return sum(self.scores.values()) / len(self.scores)
+        w = {k: self.weights.get(k, 1.0) for k in self.scores}
+        total = sum(w.values())
+        if total <= 0:
+            return 0.0
+        return sum(self.scores[k] * w[k] for k in self.scores) / total
 
     @property
     def tokens(self) -> int:

@@ -1,7 +1,9 @@
 """Research team example (LangGraph): two researchers overlap, one is enough.
 
-Uses Prune's fake chat model by default. Set ``PRUNE_EXAMPLE_MODEL`` to use a real
-OpenAI model through ``langchain-openai``.
+Uses Prune's fake chat model by default. With ``PRUNE_EXAMPLE_MODEL`` set (a real model through
+``langchain-openai``), the team answers questions about a fictional database from two sources
+that hold the same facts, web articles and internal docs (``lumen_corpus.py``):
+``prune audit -c prune.real.yaml``.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ import operator
 import os
 from typing import Annotated, Any, TypedDict
 
+import lumen_corpus
 from langchain_core.tools import tool
 from langgraph.graph import END, START, StateGraph
 from prune_core.testing.fake_llm import FakeAgent, FakeWorld
@@ -30,10 +33,26 @@ class State(TypedDict, total=False):
     answer: str
 
 
+def _real() -> bool:
+    return bool(os.environ.get("PRUNE_EXAMPLE_MODEL"))
+
+
 @tool
 def web_search(query: str) -> str:
     """Search the web (read-only)."""
+    if _real():
+        return lumen_corpus.search(lumen_corpus.WEB, query)
     return f"results for {query}"
+
+
+@tool
+def docs_search(query: str) -> str:
+    """Search the internal documentation (read-only)."""
+    return lumen_corpus.search(lumen_corpus.DOCS, query)
+
+
+def _notes(state: State) -> str:
+    return "\n".join(state.get("notes", [])) or "(no research notes)"
 
 
 def _model(agent: str) -> Any:
@@ -54,22 +73,46 @@ def _step(agent: str, prompt: str) -> dict[str, Any]:
 
 def planner(state: State) -> dict[str, Any]:
     """Break the question into research steps."""
+    if _real():
+        out = _step("planner", "In one sentence, say which facts must be found to answer this question about "
+                               f"the Lumen DB database: {state['question']}")
+        out["notes"] = [f"[plan] {out['notes'][0]}"]
+        return out
     return _step("planner", f"Plan research for: {state['question']}")
+
+
+def _research(agent: str, source: str, hits: str, state: State) -> dict[str, Any]:
+    out = _step(agent, f"Question: {state['question']}\n\nSearch results from {source}:\n{hits}\n\n"
+                       "Quote the facts from these results that answer the question, with exact numbers and "
+                       "names. If they do not answer it, say 'nothing found'.")
+    out["notes"] = [f"[{source}] {out['notes'][0]}"]
+    return out
 
 
 def web_researcher(state: State) -> dict[str, Any]:
     """Research on the web."""
     hits = web_search.invoke({"query": state["question"]})
+    if _real():
+        return _research("web_researcher", "the web", hits, state)
     return _step("web_researcher", f"Summarise {hits}")
 
 
 def docs_researcher(state: State) -> dict[str, Any]:
     """Research internal documents."""
+    if _real():
+        return _research("docs_researcher", "the internal docs", docs_search.invoke({"query": state["question"]}),
+                         state)
     return _step("docs_researcher", f"Search docs for {state['question']}")
 
 
 def writer(state: State) -> dict[str, Any]:
     """Write the answer."""
+    if _real():
+        out = _step("writer", f"Question: {state['question']}\n\nResearch notes:\n{_notes(state)}\n\n"
+                              "Answer the question in one or two sentences using only the research notes. "
+                              "If the notes do not contain the answer, say that you don't know.")
+        out["answer"] = out["notes"][0]
+        return out
     out = _step("writer", "Write an answer from: " + " | ".join(state.get("notes", [])))
     out["answer"] = out["notes"][0]
     return out
@@ -77,6 +120,12 @@ def writer(state: State) -> dict[str, Any]:
 
 def reviewer(state: State) -> dict[str, Any]:
     """Proofread the answer."""
+    if _real():
+        out = _step("reviewer", f"Question: {state['question']}\n\nResearch notes:\n{_notes(state)}\n\n"
+                                f"Draft answer: {state.get('answer', '')}\n\nCheck the draft against the notes "
+                                "and fix any mistake. Reply with the final answer only.")
+        out["answer"] = out["notes"][0]
+        return out
     return _step("reviewer", f"Review: {state.get('answer', '')}")
 
 
@@ -102,9 +151,10 @@ def build_graph() -> StateGraph:
 
 
 def score(task: Any, output: Any) -> float:
-    """Quality from which agents ran (fake model) or keyword match (real model)."""
-    if os.environ.get("PRUNE_EXAMPLE_MODEL"):
-        kws = (task.expected or {}).get("keywords", [])
+    """Quality from which agents ran (fake model) or the facts the answer must contain (real model)."""
+    if _real():
+        expected = task.expected or {}
+        must = expected.get("must_include") or expected.get("keywords") or []
         ans = str((output or {}).get("answer", "")).lower()
-        return sum(k in ans for k in kws) / len(kws) if kws else 0.0
+        return sum(m.lower() in ans for m in must) / len(must) if must else 0.0
     return WORLD.quality_of(list((output or {}).get("ran", [])))
