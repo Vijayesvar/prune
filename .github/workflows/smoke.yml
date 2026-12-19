@@ -22,19 +22,42 @@ on:
       sample:
         description: Tasks per audit (0 = all)
         default: "0"
+      only:
+        description: Run one audit only (support_team-python, support_team-openai_agents, research_team-langgraph, coding_team-crewai); empty = all
+        default: ""
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          runs = [
+              {"name": "support_team-python", "dir": "examples/support_team", "config": "prune.real.yaml", "budget": "1.5"},
+              {"name": "support_team-openai_agents", "dir": "examples/support_team", "config": "prune.openai_agents.real.yaml", "budget": "1.0"},
+              {"name": "research_team-langgraph", "dir": "examples/research_team", "config": "prune.real.yaml", "budget": "1.25"},
+              {"name": "coding_team-crewai", "dir": "examples/coding_team", "config": "prune.real.yaml", "budget": "1.25"},
+          ]
+          only = os.environ.get("ONLY", "").strip()
+          chosen = [r for r in runs if not only or r["name"] == only]
+          if not chosen:
+              raise SystemExit(f"unknown audit: {only}")
+          print("matrix=" + json.dumps({"include": chosen}))
+          PY
+
   smoke:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { name: support_team-python, dir: examples/support_team, config: prune.real.yaml, budget: "1.5" }
-          - { name: support_team-openai_agents, dir: examples/support_team, config: prune.openai_agents.real.yaml, budget: "1.0" }
-          - { name: research_team-langgraph, dir: examples/research_team, config: prune.real.yaml, budget: "1.25" }
-          - { name: coding_team-crewai, dir: examples/coding_team, config: prune.real.yaml, budget: "1.25" }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: ${{ matrix.name }}
     env:
       PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
@@ -64,7 +87,7 @@ jobs:
           if [ "${{ inputs.provider }}" = "ollama" ]; then
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
               --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
-              --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
+              --timeout 900 --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
           else
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
           fi

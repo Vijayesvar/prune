@@ -94,6 +94,26 @@ and reproducible. Full method and tables: [`docs/benchmarks.md`](docs/benchmarks
 In `research_team` each researcher is safe to cut alone, but removing both drops quality by
 0.5, so Prune keeps one. That is what the overlap check and combination search are for.
 
+### On a real model
+
+Each example also has a realistic task set for real models, in `prune.real.yaml`:
+
+| Example | Tasks | Scored by | Expected outcome |
+|---|---|---|---|
+| `support_team` | 16 customer emails, an order database and a refund policy | right decision and order facts, plus an LLM judge; policy violations are a hard constraint | cut the reviewer; keep the researcher and policy checker |
+| `research_team` | 12 questions about a fictional database, two sources holding the same facts | facts in the answer, plus an LLM judge | cut one researcher, never both |
+| `coding_team` | 10 small Python functions | hidden unit tests run against the crew's code | cut the critic; keep the coder |
+
+```bash
+cd examples/support_team
+PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=sk-... prune audit -c prune.real.yaml
+```
+
+Set `PRUNE_EXAMPLE_BASE_URL` to use any OpenAI-compatible server instead, such as Ollama
+(`http://localhost:11434/v1`). The `coding_team` scorer runs the model's code in a separate,
+isolated Python process with a time limit. Results from the free open-model run are in
+[`docs/benchmarks.md`](docs/benchmarks.md).
+
 ## In CI
 
 ```yaml

@@ -97,6 +97,15 @@ covered by tests unless noted.
     iframe without scripts.
 34. **History limit:** Free sees 30 days of audits; older ones are kept, not deleted, and reappear
     on upgrade.
+35. **Two task sets per example:** `prune.yaml` is the simulated demo with known ground truth;
+    `prune.real.yaml` holds realistic tasks for real models. They are kept apart so the demo
+    numbers stay exact and the real tasks can grow without changing them.
+36. **Real-model scoring is mostly deterministic:** the decision and order facts (support), the
+    facts in the answer (research) and hidden unit tests (coding) carry the weight; the LLM judge
+    is one third of the score where it is used. Small or uncalibrated judges are noisy, and a
+    deterministic check cannot be talked round.
+37. **Scorer weights:** trial quality is the weighted mean of the quality scorers (`weight`,
+    default 1). Trials stored before weights existed keep the plain mean.
 
 ## Open for Vijay (spec section 21)
 

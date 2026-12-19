@@ -195,3 +195,18 @@ def test_quality_uses_scorer_weights():
               weights={"facts": 3.0, "judge": 1.0})
     assert t.quality == 0.75
     assert Trial(variant_id="v", task_id="t", repeat_index=0, scores={"a": 1.0, "b": 0.0}).quality == 0.5
+
+
+def test_high_baseline_failure_rate_is_warned():
+    """A baseline that mostly fails is called out with its commonest error."""
+    from prune_core.engine import Audit
+    from prune_core.models import Trial
+
+    def trial(err):
+        return Trial(variant_id="v", task_id="t", repeat_index=0, error=err)
+
+    base = [trial("timeout after 120.0s")] * 3 + [trial(None)]
+    msg = Audit._baseline_failures(base)
+    assert msg is not None and "75%" in msg and "timeout after 120.0s (3x)" not in msg
+    assert "(3x): timeout after 120.0s" in msg
+    assert Audit._baseline_failures([trial(None)] * 9 + [trial("boom")]) is None

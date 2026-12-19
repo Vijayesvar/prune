@@ -526,6 +526,16 @@ class Audit:
         self.workflow = self.workflow.model_copy(update={"agents": agents})
 
     @staticmethod
+    def _baseline_failures(base: list[Trial], limit: float = 0.2) -> str | None:
+        """A warning when more than ``limit`` of baseline trials failed, naming the commonest error."""
+        errors = [t.error for t in base if t.error is not None]
+        if not base or len(errors) / len(base) <= limit:
+            return None
+        common, count = Counter(e[:160] for e in errors).most_common(1)[0]
+        return (f"{len(errors) / len(base):.0%} of baseline runs failed, so these verdicts are not "
+                f"meaningful. Most common error ({count}x): {common}")
+
+    @staticmethod
     def _idle_agents(findings: list[AgentFinding], base: list[Trial]) -> list[str]:
         """Removable agents that made no model call in any baseline trial.
 
@@ -710,6 +720,9 @@ class Audit:
             n_tasks=len(task_q), n_trials=len(base), cost_known=cost_known, cost_share=self._cost_share(),
         )
         warnings = list(self.warnings)
+        failed = self._baseline_failures(base)
+        if failed:
+            warnings.append(failed)
         idle = self._idle_agents(findings, base)
         if idle:
             warnings.append(
