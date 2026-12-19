@@ -9,13 +9,14 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import TypeAlias
 
 import numpy as np
 from numpy.typing import NDArray
 
 from prune_core.models import Constraint, ConstraintResult, Interval, TaskImpact, Trial, Verdict
 
-FloatArray = NDArray[np.float64]
+FloatArray: TypeAlias = NDArray[np.float64]
 
 WORST_TASK_THRESHOLD = 0.2
 LOW_CONFIDENCE_MISS_RATE = 0.10

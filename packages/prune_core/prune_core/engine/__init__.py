@@ -522,6 +522,18 @@ class Audit:
         ]
         self.workflow = self.workflow.model_copy(update={"agents": agents})
 
+    @staticmethod
+    def _idle_agents(findings: list[AgentFinding], base: list[Trial]) -> list[str]:
+        """Removable agents that made no model call in any baseline trial.
+
+        Empty when the adapter recorded no calls at all, so workflows without
+        per-agent tracking get no false alarm.
+        """
+        called = {c.agent_id for t in base for c in t.calls}
+        if not called:
+            return []
+        return [f.agent_id for f in findings if f.verdict is not Verdict.NOT_REMOVABLE and f.agent_id not in called]
+
     def _cost_share(self) -> dict[str, float]:
         per_agent: dict[str, float] = defaultdict(float)
         trials = self._trials(Variant.of())
@@ -680,6 +692,11 @@ class Audit:
             n_tasks=len(task_q), n_trials=len(base), cost_known=cost_known, cost_share=self._cost_share(),
         )
         warnings = list(self.warnings)
+        idle = self._idle_agents(findings, base)
+        if idle:
+            warnings.append(
+                f"never made a model call in the baseline: {', '.join(idle)}. Their verdicts only reflect how "
+                "removing them rewires the team; check the workflow (or the model) actually routes work to them")
         if not cost_known:
             warnings.append("some models have no known price: savings are shown as token savings")
         miss_rates = {}

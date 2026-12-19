@@ -152,3 +152,17 @@ def test_nothing_to_cut_when_every_agent_helps(tmp_path):
     result, _ = run_audit(world, tmp_path)
     assert {f.verdict for f in result.findings} == {Verdict.KEEP}
     assert result.recommended is None or not result.recommended.removed
+
+
+def test_agents_that_never_ran_are_flagged():
+    """An agent with no model call in the baseline is named; none when nothing was tracked."""
+    from types import SimpleNamespace as NS
+
+    from prune_core.engine import Audit
+
+    findings = [NS(agent_id="triage", verdict=Verdict.INSUFFICIENT),
+                NS(agent_id="writer", verdict=Verdict.INSUFFICIENT),
+                NS(agent_id="sender", verdict=Verdict.NOT_REMOVABLE)]
+    base = [NS(calls=[NS(agent_id="triage")]), NS(calls=[NS(agent_id="triage")])]
+    assert Audit._idle_agents(findings, base) == ["writer"]
+    assert Audit._idle_agents(findings, [NS(calls=[])]) == []
