@@ -21,7 +21,15 @@ WORLD = FakeWorld("support_agents", [
 
 def _model(name: str) -> Any:
     if os.environ.get("PRUNE_EXAMPLE_MODEL"):
-        return os.environ["PRUNE_EXAMPLE_MODEL"]
+        base_url = os.environ.get("PRUNE_EXAMPLE_BASE_URL")
+        if not base_url:
+            return os.environ["PRUNE_EXAMPLE_MODEL"]
+        # OpenAI-compatible server (Ollama, vLLM, ...): these speak Chat Completions, not Responses.
+        from agents import OpenAIChatCompletionsModel
+        from openai import AsyncOpenAI
+
+        return OpenAIChatCompletionsModel(model=os.environ["PRUNE_EXAMPLE_MODEL"],
+                                          openai_client=AsyncOpenAI(base_url=base_url))
     from prune_openai_agents.testing import FakeAgentsModel
 
     return FakeAgentsModel(WORLD.name, name)

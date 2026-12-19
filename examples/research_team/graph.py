@@ -40,7 +40,10 @@ def _model(agent: str) -> Any:
     if os.environ.get("PRUNE_EXAMPLE_MODEL"):
         from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(model=os.environ["PRUNE_EXAMPLE_MODEL"], temperature=0)
+        max_tokens = os.environ.get("PRUNE_EXAMPLE_MAX_TOKENS")
+        return ChatOpenAI(model=os.environ["PRUNE_EXAMPLE_MODEL"], temperature=0,
+                          base_url=os.environ.get("PRUNE_EXAMPLE_BASE_URL") or None,
+                          max_tokens=int(max_tokens) if max_tokens else None)
     return WORLD.langchain_model(agent)
 
 

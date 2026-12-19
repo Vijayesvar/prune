@@ -28,7 +28,11 @@ def _llm(agent: str) -> Any:
     if model:
         from crewai import LLM
 
-        return LLM(model=model, temperature=0)
+        base_url = os.environ.get("PRUNE_EXAMPLE_BASE_URL")
+        max_tokens = os.environ.get("PRUNE_EXAMPLE_MAX_TOKENS")
+        # An OpenAI-compatible server (Ollama, vLLM, ...) is addressed as openai/<model> plus base_url.
+        return LLM(model=f"openai/{model}" if base_url else model, base_url=base_url or None,
+                   temperature=0, max_tokens=int(max_tokens) if max_tokens else None)
     from prune_crewai.testing import FakeCrewLLM
 
     return FakeCrewLLM(WORLD.name, agent)

@@ -51,12 +51,14 @@ def send_email(to: str, body: str) -> dict[str, Any]:
 def _real_step(agent: str, text: str) -> str:
     from openai import OpenAI
 
-    client = OpenAI()
+    client = OpenAI(base_url=os.environ.get("PRUNE_EXAMPLE_BASE_URL") or None)
+    max_tokens = int(os.environ["PRUNE_EXAMPLE_MAX_TOKENS"]) if os.environ.get("PRUNE_EXAMPLE_MAX_TOKENS") else None
     with prune.track(agent):
         resp = client.chat.completions.create(
             model=os.environ["PRUNE_EXAMPLE_MODEL"],
             messages=[{"role": "system", "content": ROLES[agent]}, {"role": "user", "content": text}],
             temperature=0,
+            max_tokens=max_tokens,
         )
     return resp.choices[0].message.content or ""
 
