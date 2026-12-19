@@ -210,3 +210,17 @@ def test_high_baseline_failure_rate_is_warned():
     assert msg is not None and "75%" in msg and "timeout after 120.0s (3x)" not in msg
     assert "(3x): timeout after 120.0s" in msg
     assert Audit._baseline_failures([trial(None)] * 9 + [trial("boom")]) is None
+
+
+def test_insufficient_reason_names_an_unproven_constraint(tmp_path):
+    """When quality is fine but a constraint is uncertain, the reason says which one."""
+    from types import SimpleNamespace as NS
+
+    from prune_core.models import Interval
+
+    audit = make_audit(support_world("reason"), tmp_path)
+    ok_quality = Interval(point=0.02, low=-0.01, high=0.05)
+    unsure = NS(quality=ok_quality, constraints=[NS(metric="policy_violation", passed=False)])
+    assert audit._insufficient_reason(unsure) == "quality holds, but not shown to stay within: policy_violation"
+    wide = NS(quality=Interval(point=0.0, low=-0.2, high=0.1), constraints=[])
+    assert audit._insufficient_reason(wide) == "confidence interval spans the margin"

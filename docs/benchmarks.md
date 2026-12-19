@@ -71,39 +71,57 @@ The engine test suite includes a three-agent team where every agent contributes
 (`test_nothing_to_cut_when_every_agent_helps` in `tests/test_engine_cases.py`): every agent is
 "keep" and the recommendation is to change nothing. Audits of real systems where nothing could be cut belong here too.
 
-## Smoke test on an open model (2026-12-19)
+## Realistic tasks on an open model (2026-12-19)
 
-The `smoke` workflow ([run 50500034419](https://github.com/Vijayesvar/prune/actions/runs/50500034419))
-ran every example against `qwen2.5:1.5b` served by Ollama on a CPU-only GitHub runner. No API
-key, no spend. To fit the runner, each audit used 8 tasks, at most 3 repeats and replies capped at
-160 tokens, and the model was priced like gpt-4o-mini. Quality is the examples' simple keyword
-check, not a judge.
+The `smoke` workflow ran each example's realistic task set (`prune.real.yaml`) on `qwen2.5:3b`
+served by Ollama on CPU-only GitHub runners, with the same model as LLM judge. No API key, no
+spend; the model was priced like gpt-4o-mini. Runs:
+[50506675669](https://github.com/Vijayesvar/prune/actions/runs/50506675669) and, for the
+plain-Python support team after a timeout fix,
+[50521311834](https://github.com/Vijayesvar/prune/actions/runs/50521311834).
 
-| Example | Recommended cut | Cost saving | Quality change | Run time |
-|---|---|---|---|---|
-| support_team (plain Python) | researcher | 8.9% | +0.458 | 14 min |
-| support_team (OpenAI Agents SDK) | none | — | — | 3 min |
-| research_team (LangGraph) | web_researcher | 18.4% | +0.167 | 36 min |
-| coding_team (CrewAI) | critic | 30.2% | +0.167 | 13 min |
+| Example | Tasks | Baseline quality | Recommended cut | Saving | Run time |
+|---|---|---|---|---|---|
+| coding_team (CrewAI) | 10 functions, hidden unit tests | 71% of tests pass | planner | 47.1% | 54 min |
+| research_team (LangGraph) | 12 questions, two sources | 0.54 | none | — | 27 min |
+| support_team (plain Python) | 16 emails, refund policy | 0.37 | none | — | 2 h 9 min |
+| support_team (Agents SDK) | 16 emails, refund policy | 0.23 | none | — | 30 min |
 
-What it showed:
+Verdicts per agent (quality change when removed, 90% interval):
 
-- **The pipeline works on a real model** in all four adapters: real token usage, real noise,
-  adaptive repeats, overlap checks, combination search and final validation all ran, and every
-  audit finished well inside its budget.
-- **CrewAI and LangGraph verdicts are sensible.** `critic` is cut and `planner` kept. In the
-  research team each researcher is safe alone, but removing both was not, so Prune kept one.
-- **A small model can skip agents entirely.** In the Agents SDK example the model never called a
-  handoff tool, so `triage` answered everything and the other three agents never ran. Prune now
-  warns about agents that make no model call in the baseline.
-- **Final validation can overturn a combination.** `web_researcher + reviewer` looked safe after
-  2 repeats and failed at 3; Prune correctly fell back to `web_researcher` alone. The report used
-  to keep showing the pair as "safe to cut, 40%"; it now shows the result with all trials and
-  marks it "failed final validation".
-- **The examples are not a quality benchmark.** In the plain-Python support team, removing the
-  researcher *raised* the keyword score: the raw order data it adds pulls a 1.5B model off topic.
-  Prune measured that correctly, but placeholder tasks scored by one keyword cannot tell whether
-  Prune's cuts are good ones. That needs realistic tasks and a calibrated judge.
+- **Coding:** planner *safe to cut* (+0.13 [−0.02, +0.30]); tester and critic *not enough
+  evidence* (intervals about ±0.13 wide on 10 tasks). Planning adds nothing measurable for
+  ten-line functions, and dropping it nearly halves the cost.
+- **Research:** docs_researcher *keep* (−0.29 [−0.50, −0.10]); web_researcher, writer and reviewer
+  *not enough evidence*. Both sources hold every fact and search returns it, but the 3B model often
+  replies "nothing found" from the web results, so the docs researcher carries the team.
+- **Support (plain Python):** researcher −0.10 [−0.19, −0.01], policy checker −0.04 [−0.14,
+  +0.07], reviewer +0.03 [−0.02, +0.07]: all *not enough evidence*. The reviewer's quality holds,
+  but a rise in policy violations could not be ruled out. On one email the team with the
+  reviewer granted a refund the policy forbids while the team without it refused.
+- **Support (Agents SDK):** all kept. The researcher often answers the customer itself instead of
+  handing off, so the DECISION line is missing and quality is low; removing the reviewer (which
+  ran on under 1% of cost) still clearly raised policy violations, because it also removes the
+  writer's handoff tool and changes how the writer behaves.
+
+What this shows:
+
+- **Prune is conservative when the team is unreliable.** With a 3B model the agents disagree with
+  themselves from run to run (Ollama is not deterministic at temperature 0 under batching), and
+  Prune answers "not enough evidence" rather than guessing. Only the coding team, scored by unit
+  tests, gave a confident cut.
+- **The expected cuts (reviewer, critic, one researcher) were not confirmed on this model.** That
+  needs a capable model (gpt-4o-mini or similar), more tasks or more repeats: run the workflow
+  with `provider=openai`.
+- **Bugs found and fixed along the way:** scorer weights were ignored; a combination that failed
+  final validation was still shown as safe; agents that never run were not flagged; a baseline
+  where 87.5% of runs timed out produced verdicts with no warning (reports now say so and name
+  the error); and an inconclusive verdict caused by an unproven constraint was described as a
+  wide quality interval.
+
+An earlier run on `qwen2.5:1.5b` with placeholder tasks and a one-keyword score
+([50500034419](https://github.com/Vijayesvar/prune/actions/runs/50500034419)) showed why the
+realistic task sets were needed: removing a researcher *raised* the keyword score.
 
 ## Public audits on real models
 

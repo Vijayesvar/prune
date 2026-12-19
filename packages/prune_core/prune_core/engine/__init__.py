@@ -525,6 +525,13 @@ class Audit:
         ]
         self.workflow = self.workflow.model_copy(update={"agents": agents})
 
+    def _insufficient_reason(self, c: Comparison) -> str:
+        """Why a comparison is inconclusive: the quality interval, or a constraint not shown to hold."""
+        unsure = [r.metric for r in c.constraints if not r.passed]
+        if c.quality is not None and c.quality.low > -self.exp.equivalence_margin and unsure:
+            return "quality holds, but not shown to stay within: " + ", ".join(unsure)
+        return "confidence interval spans the margin"
+
     @staticmethod
     def _baseline_failures(base: list[Trial], limit: float = 0.2) -> str | None:
         """A warning when more than ``limit`` of baseline trials failed, naming the commonest error."""
@@ -580,7 +587,7 @@ class Audit:
                 continue
             reason = None
             if c.verdict is Verdict.INSUFFICIENT:
-                reason = "budget" if self.budget_stopped else "confidence interval spans the margin"
+                reason = "budget" if self.budget_stopped else self._insufficient_reason(c)
             elif c.verdict is Verdict.KEEP and c.breaches:
                 reason = "breaks constraints: " + ", ".join(c.breaches)
             out.append(AgentFinding(
