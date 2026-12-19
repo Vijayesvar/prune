@@ -125,6 +125,7 @@ class Audit:
     budget_stopped: bool = field(default=False, init=False)
     cancel: CancellationToken = field(default_factory=CancellationToken, init=False)
     warnings: list[str] = field(default_factory=list, init=False)
+    _failed_validation: set[frozenset[str]] = field(default_factory=set, init=False)
 
     def __post_init__(self) -> None:
         exp = self.config.experiment
@@ -497,6 +498,7 @@ class Audit:
             overlapping = self._overlaps(cuttable, wf)
             cut, tested = await self._greedy(cuttable, overlapping)
             recommended = await self._validate(cut)
+            tested = [self._refresh(c) for c in tested]
             alternatives = [c for c in tested if c.verdict is not None and c.verdict.is_cuttable
                             and c.removed != recommended.removed]
         elif baseline_ok and self.quick:
@@ -605,6 +607,20 @@ class Audit:
             validated=validated, verdict=c.verdict, note=note,
         )
 
+    def _refresh(self, cs: CutSet) -> CutSet:
+        """Recompute a tested combination with every trial gathered so far.
+
+        Validation adds repeats, so a combination that looked safe during the search
+        can fail later. Without this the report would show the stale verdict.
+        """
+        if not cs.removed or not self._trials(Variant.of(cs.removed)):
+            return cs
+        self._compare(cs.removed)  # refreshes the cached comparison _cutset reads
+        note = cs.note
+        if cs.removed in self._failed_validation:
+            note = "; ".join(filter(None, [note, "failed final validation with more repeats"]))
+        return self._cutset(cs.removed, validated=cs.validated, note=note)
+
     async def _evaluate(self, removed: frozenset[str]) -> Comparison:
         if self.budget_stopped:
             return self._compare(removed)
@@ -664,6 +680,7 @@ class Audit:
             c = self._compare(removed)
             if c.verdict.is_cuttable:
                 return self._cutset(removed, validated=True)
+            self._failed_validation.add(removed)
             cut.pop()
         return CutSet(removed=frozenset(), validated=False, note="nothing can be cut")
 

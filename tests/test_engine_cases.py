@@ -166,3 +166,22 @@ def test_agents_that_never_ran_are_flagged():
     base = [NS(calls=[NS(agent_id="triage")]), NS(calls=[NS(agent_id="triage")])]
     assert Audit._idle_agents(findings, base) == ["writer"]
     assert Audit._idle_agents(findings, [NS(calls=[])]) == []
+
+
+def test_combinations_are_refreshed_and_labelled_after_validation(tmp_path):
+    """Tested combinations reflect every trial, and one that failed validation says so."""
+    from prune_core.models import CutSet
+
+    world = FakeWorld("refresh", [FakeAgent("a", 0.3, tokens_per_call=100),
+                                  FakeAgent("b", 0.0, tokens_per_call=200),
+                                  FakeAgent("c", 0.0, tokens_per_call=150)])
+    result, audit = run_audit(world, tmp_path)
+    pair = frozenset({"b", "c"})
+    assert any(c.removed == pair for c in result.combinations_tested)
+    stale = CutSet(removed=pair, cost_saving_pct=99.0, verdict=Verdict.SAFE_TO_CUT)
+    fresh = audit._refresh(stale)
+    assert fresh.cost_saving_pct != 99.0
+    assert fresh.note is None
+    audit._failed_validation.add(pair)
+    assert "failed final validation" in (audit._refresh(stale).note or "")
+    assert audit._refresh(CutSet(removed=frozenset({"zzz"}))).note is None  # untested set is left alone

@@ -71,9 +71,43 @@ The engine test suite includes a three-agent team where every agent contributes
 (`test_nothing_to_cut_when_every_agent_helps` in `tests/test_engine_cases.py`): every agent is
 "keep" and the recommendation is to change nothing. Audits of real systems where nothing could be cut belong here too.
 
+## Smoke test on an open model (2026-12-19)
+
+The `smoke` workflow ([run 50500034419](https://github.com/Vijayesvar/prune/actions/runs/50500034419))
+ran every example against `qwen2.5:1.5b` served by Ollama on a CPU-only GitHub runner. No API
+key, no spend. To fit the runner, each audit used 8 tasks, at most 3 repeats and replies capped at
+160 tokens, and the model was priced like gpt-4o-mini. Quality is the examples' simple keyword
+check, not a judge.
+
+| Example | Recommended cut | Cost saving | Quality change | Run time |
+|---|---|---|---|---|
+| support_team (plain Python) | researcher | 8.9% | +0.458 | 14 min |
+| support_team (OpenAI Agents SDK) | none | — | — | 3 min |
+| research_team (LangGraph) | web_researcher | 18.4% | +0.167 | 36 min |
+| coding_team (CrewAI) | critic | 30.2% | +0.167 | 13 min |
+
+What it showed:
+
+- **The pipeline works on a real model** in all four adapters: real token usage, real noise,
+  adaptive repeats, overlap checks, combination search and final validation all ran, and every
+  audit finished well inside its budget.
+- **CrewAI and LangGraph verdicts are sensible.** `critic` is cut and `planner` kept. In the
+  research team each researcher is safe alone, but removing both was not, so Prune kept one.
+- **A small model can skip agents entirely.** In the Agents SDK example the model never called a
+  handoff tool, so `triage` answered everything and the other three agents never ran. Prune now
+  warns about agents that make no model call in the baseline.
+- **Final validation can overturn a combination.** `web_researcher + reviewer` looked safe after
+  2 repeats and failed at 3; Prune correctly fell back to `web_researcher` alone. The report used
+  to keep showing the pair as "safe to cut, 40%"; it now shows the result with all trials and
+  marks it "failed final validation".
+- **The examples are not a quality benchmark.** In the plain-Python support team, removing the
+  researcher *raised* the keyword score: the raw order data it adds pulls a 1.5B model off topic.
+  Prune measured that correctly, but placeholder tasks scored by one keyword cannot tell whether
+  Prune's cuts are good ones. That needs realistic tasks and a calibrated judge.
+
 ## Public audits on real models
 
 None yet. Each entry should list the system, models, task count, configuration, every verdict
-(including "keep" and "not enough evidence"), audit spend, and a link to the report. The manual
-`smoke` workflow (`.github/workflows/smoke.yml`) runs the examples against a real model with a
-$5 cap and is the place to start.
+(including "keep" and "not enough evidence"), audit spend, and a link to the report. Run the
+`smoke` workflow with `provider=openai` (needs the `OPENAI_API_KEY` secret, $5 cap) for a
+full-size run on a hosted model.
