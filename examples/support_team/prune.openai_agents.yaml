@@ -1,0 +1,20 @@
+# The support team on the OpenAI Agents SDK. Run: prune audit -c prune.openai_agents.yaml
+version: 1
+workflow:
+  adapter: openai_agents
+  target: "agents_app:build_agent"
+  name: support_agents
+dataset:
+  path: tasks.jsonl
+  sample: 16
+scoring:
+  quality:
+    - {name: quality, type: python, path: "agents_app:score"}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.02}
+experiment:
+  min_repeats: 2
+  max_repeats: 3
+  budget_usd: 5.0
+output:
+  dir: .prune/

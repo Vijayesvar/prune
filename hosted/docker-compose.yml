@@ -1,0 +1,50 @@
+# Local stack: docker compose up  (from the hosted/ folder)
+# Then open http://localhost:3000. Email links are only sent when RESEND_API_KEY is set.
+x-api-env: &api-env
+  DATABASE_URL: postgresql+psycopg://prune:prune@db:5432/prune
+  REDIS_URL: redis://redis:6379
+  API_JWT_SECRET: ${API_JWT_SECRET:-local-dev-secret-change-me-32-bytes-min}
+  APP_URL: http://localhost:3000
+  INGEST_INLINE: "false"
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  BILLING_PROVIDER: ${BILLING_PROVIDER:-paddle}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: prune, POSTGRES_PASSWORD: prune, POSTGRES_DB: prune }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prune"]
+      interval: 2s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  api:
+    build: { context: .., dockerfile: hosted/api/Dockerfile }
+    environment: *api-env
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+
+  worker:
+    build: { context: .., dockerfile: hosted/api/Dockerfile }
+    command: ["arq", "prune_api.worker.WorkerSettings"]
+    environment: *api-env
+    depends_on: [api, redis]
+
+  web:
+    build: { context: web }
+    environment:
+      PRUNE_API_URL: http://api:8000
+      API_JWT_SECRET: ${API_JWT_SECRET:-local-dev-secret-change-me-32-bytes-min}
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-local-nextauth-secret}
+      GITHUB_ID: ${GITHUB_ID:-}
+      GITHUB_SECRET: ${GITHUB_SECRET:-}
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

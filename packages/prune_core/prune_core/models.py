@@ -1,0 +1,293 @@
+"""Core data models for Prune (spec section 5).
+
+Every model is frozen except run-time accumulators. ``AuditResult`` is the
+contract written to ``results.json``; its JSON Schema is published at
+``schemas/results.v1.json``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime
+from enum import StrEnum
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+END = "__end__"
+"""Name of the implicit end node in a workflow graph."""
+
+RESULTS_SCHEMA_VERSION = "1"
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class Verdict(StrEnum):
+    """Outcome of removing an agent (spec section 11)."""
+
+    IMPROVES = "improves"
+    SAFE_TO_CUT = "safe_to_cut"
+    KEEP = "keep"
+    INSUFFICIENT = "insufficient"
+    NOT_REMOVABLE = "not_removable"
+
+    @property
+    def is_cuttable(self) -> bool:
+        """True for verdicts that allow the agent to be removed."""
+        return self in (Verdict.IMPROVES, Verdict.SAFE_TO_CUT)
+
+    @property
+    def is_decisive(self) -> bool:
+        """True when more repeats would not change the decision."""
+        return self is not Verdict.INSUFFICIENT
+
+
+class AgentNode(_Frozen):
+    """One agent in a workflow graph."""
+
+    id: str
+    name: str = ""
+    role: str = ""
+    model: str | None = None
+    has_side_effects: bool = False
+    protected: bool = False
+    tools: tuple[str, ...] = ()
+
+
+class Workflow(_Frozen):
+    """An agent team as a directed graph. ``END`` marks the end node."""
+
+    name: str
+    agents: list[AgentNode]
+    edges: list[tuple[str, str]] = Field(default_factory=list)
+    entry: str
+    framework: str = "python"
+
+    def agent(self, agent_id: str) -> AgentNode:
+        """Return the agent with ``agent_id`` or raise ``KeyError``."""
+        for a in self.agents:
+            if a.id == agent_id:
+                return a
+        raise KeyError(agent_id)
+
+    @property
+    def agent_ids(self) -> list[str]:
+        """Agent ids in declaration order."""
+        return [a.id for a in self.agents]
+
+
+class Task(_Frozen):
+    """One test task."""
+
+    id: str
+    input: dict[str, Any] = Field(default_factory=dict)
+    expected: Any = None
+    tags: tuple[str, ...] = ()
+    fixtures_id: str | None = None
+    reference_output: Any = None
+    """Recorded original output, used by ``reference_similarity`` for replayed traces."""
+
+
+def variant_id_for(removed: frozenset[str]) -> str:
+    """Stable id for a set of removed agents."""
+    raw = json.dumps(sorted(removed))
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+class Variant(_Frozen):
+    """A team with some agents removed."""
+
+    id: str
+    removed: frozenset[str]
+    label: str
+
+    @classmethod
+    def of(cls, removed: frozenset[str] | set[str] | list[str] | tuple[str, ...] = ()) -> Variant:
+        """Build a variant with a stable hashed id and a readable label."""
+        fs = frozenset(removed)
+        label = "baseline" if not fs else "-" + "-".join(sorted(fs))
+        return cls(id=variant_id_for(fs), removed=fs, label=label)
+
+    @property
+    def is_baseline(self) -> bool:
+        """True when nothing is removed."""
+        return not self.removed
+
+
+class LLMCall(_Frozen):
+    """Usage of one model call, attributed to an agent."""
+
+    agent_id: str
+    model: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: float | None = 0.0
+    latency_ms: float = 0.0
+
+
+class Trial(_Frozen):
+    """One run of one variant on one task."""
+
+    variant_id: str
+    task_id: str
+    repeat_index: int
+    output: Any = None
+    scores: dict[str, float] = Field(default_factory=dict)
+    constraint_flags: dict[str, bool] = Field(default_factory=dict)
+    constraint_values: dict[str, float] = Field(default_factory=dict)
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: float = 0.0
+    cost_known: bool = True
+    latency_ms: float = 0.0
+    error: str | None = None
+    calls: list[LLMCall] = Field(default_factory=list)
+    fixture_miss: bool = False
+    tool_calls: int = 0
+    fixture_misses: int = 0
+    tools_by_agent: dict[str, list[str]] = Field(default_factory=dict)
+
+    @property
+    def quality(self) -> float:
+        """Mean of quality scores; 0 for failed trials."""
+        if self.error is not None or not self.scores:
+            return 0.0
+        return sum(self.scores.values()) / len(self.scores)
+
+    @property
+    def tokens(self) -> int:
+        """Total tokens used."""
+        return self.tokens_in + self.tokens_out
+
+
+class Metric(_Frozen):
+    """A named measure."""
+
+    name: str
+    kind: Literal["quality", "constraint"] = "quality"
+    higher_is_better: bool = True
+
+
+class Constraint(_Frozen):
+    """A hard limit that must hold whatever the cost saving."""
+
+    metric: str
+    rule: Literal["max_increase", "max_value", "min_value"] = "max_increase"
+    threshold: float = 0.0
+
+
+class Interval(_Frozen):
+    """A point estimate with a confidence interval."""
+
+    point: float
+    low: float
+    high: float
+
+
+class ConstraintResult(_Frozen):
+    """Outcome of one constraint for one variant."""
+
+    metric: str
+    rule: str
+    threshold: float
+    delta: Interval | None
+    passed: bool
+    clear_fail: bool
+    """True when the CI is fully on the failing side of the threshold."""
+
+
+class TaskImpact(_Frozen):
+    """A task where a removal made quality worse."""
+
+    task_id: str
+    delta: float
+    input: Any = None
+    baseline_output: Any = None
+    variant_output: Any = None
+
+
+class AgentFinding(_Frozen):
+    """The verdict and evidence for removing one agent."""
+
+    agent_id: str
+    verdict: Verdict
+    reason: str | None = None
+    quality_delta: Interval | None = None
+    cost_delta: Interval | None = None
+    """Change in cost per task, percent of baseline (negative = saving)."""
+    token_delta: Interval | None = None
+    """Change in tokens per task, percent of baseline."""
+    latency_delta: Interval | None = None
+    """Change in latency per task, percent of baseline."""
+    constraint_results: list[ConstraintResult] = Field(default_factory=list)
+    constraint_breaches: list[str] = Field(default_factory=list)
+    n_tasks: int = 0
+    n_trials: int = 0
+    cost_share: float = 0.0
+    """Share of baseline workflow cost (or tokens) spent by this agent, 0..1."""
+    fixture_miss_rate: float = 0.0
+    low_confidence: bool = False
+    worst_tasks: list[TaskImpact] = Field(default_factory=list)
+
+
+class CutSet(_Frozen):
+    """A set of agents removed together and how that team performed."""
+
+    removed: frozenset[str]
+    quality_delta: Interval | None = None
+    cost_saving_pct: float = 0.0
+    token_saving_pct: float = 0.0
+    latency_saving_pct: float = 0.0
+    passes_constraints: bool = True
+    validated: bool = False
+    verdict: Verdict | None = None
+    note: str | None = None
+
+
+class BaselineSummary(_Frozen):
+    """Quality, cost and speed of the full team."""
+
+    quality_mean: float
+    cost_per_task: float
+    tokens_per_task: float
+    latency_mean_ms: float
+    latency_p95_ms: float
+    failure_rate: float
+    n_tasks: int
+    n_trials: int
+    cost_known: bool = True
+    cost_share: dict[str, float] = Field(default_factory=dict)
+
+
+class AuditResult(_Frozen):
+    """Everything an audit found. Serialised to ``results.json``."""
+
+    schema_version: str = RESULTS_SCHEMA_VERSION
+    workflow: Workflow
+    config_hash: str
+    baseline: BaselineSummary
+    findings: list[AgentFinding]
+    recommended: CutSet
+    alternatives: list[CutSet] = Field(default_factory=list)
+    combinations_tested: list[CutSet] = Field(default_factory=list)
+    overlapping_pairs: list[tuple[str, str]] = Field(default_factory=list)
+    spend_usd: float = 0.0
+    judge_spend_usd: float = 0.0
+    started_at: datetime
+    finished_at: datetime
+    prune_version: str
+    settings: dict[str, Any] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+    stopped_by_budget: bool = False
+    judge_agreement: float | None = None
+    fixture_miss_rates: dict[str, float] = Field(default_factory=dict)
+
+    def finding(self, agent_id: str) -> AgentFinding:
+        """Return the finding for ``agent_id`` or raise ``KeyError``."""
+        for f in self.findings:
+            if f.agent_id == agent_id:
+                return f
+        raise KeyError(agent_id)

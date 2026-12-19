@@ -1,0 +1,29 @@
+site_name: Prune
+site_description: Find the agents your multi-agent system does not need.
+repo_url: https://github.com/Vijayesvar/prune
+edit_uri: edit/main/docs/
+theme:
+  name: material
+  features: [navigation.sections, content.code.copy]
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Concepts: concepts.md
+  - Configuration: configuration.md
+  - Adapters:
+      - Plain Python: adapters/python.md
+      - LangGraph: adapters/langgraph.md
+      - CrewAI: adapters/crewai.md
+      - OpenAI Agents SDK: adapters/openai-agents.md
+  - Datasets and replay: datasets.md
+  - Scoring and calibration: scoring.md
+  - CI: ci.md
+  - Hosted app: hosted.md
+  - FAQ: faq.md
+  - Benchmarks: benchmarks.md
+  - Design decisions: decisions.md

@@ -1,0 +1,21 @@
+# Dogfood: run the Prune action against the support example on pull requests.
+name: prune-check
+on:
+  pull_request:
+    paths: ["examples/support_team/**", "packages/**", "action/**"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ./action
+        with:
+          config: examples/support_team/prune.yaml
+          paths: |
+            examples/support_team/**
+            packages/**
+          prune-version: "-e packages/prune_core -e packages/prune_cli -e ."

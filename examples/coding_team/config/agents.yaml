@@ -1,0 +1,16 @@
+planner:
+  role: Planner
+  goal: Turn the feature request into a short implementation plan
+  backstory: A senior engineer who plans small changes.
+coder:
+  role: Coder
+  goal: Write the code for the plan
+  backstory: A careful Python developer.
+tester:
+  role: Tester
+  goal: Write and run tests for the code
+  backstory: Finds bugs before users do.
+critic:
+  role: Critic
+  goal: Review the code style once more
+  backstory: Likes consistent naming.

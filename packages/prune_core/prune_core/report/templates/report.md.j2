@@ -1,0 +1,108 @@
+# Prune audit: {{ r.workflow.name }}
+
+_Generated {{ generated }} by prune {{ r.prune_version }} · config `{{ r.config_hash }}`_
+
+## Summary
+
+{{ summary }}
+
+| Cost saving | Quality change | Agents removed |
+|---|---|---|
+| {{ "%.1f"|format(cost_saving) }}% {{ "(tokens)" if unit == "tokens" else "" }} | {{ "%+.3f"|format(quality_change) }} | {{ n_removed }} of {{ r.workflow.agents|length }} |
+
+## Recommended team
+
+{% if r.recommended.removed %}
+- **Remove:** {{ r.recommended.removed|sort|join(", ") }}
+- **Keep:** {{ kept|join(", ") }}
+- Quality delta: {{ r.recommended.quality_delta|ci }}
+- Cost saving: {{ "%.1f"|format(r.recommended.cost_saving_pct) }}% · token saving: {{ "%.1f"|format(r.recommended.token_saving_pct) }}% · latency saving: {{ "%.1f"|format(r.recommended.latency_saving_pct) }}%
+- Final validation: {{ "passed" if r.recommended.validated else "not passed" }}{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
+
+{% else %}
+Keep the whole team: {{ kept|join(", ") }}.{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
+
+{% endif %}
+## Per-agent findings
+
+| Agent | Verdict | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Latency change | Cost share | Trials | Notes |
+|---|---|---|---|---|---|---|---|
+{% for f in r.findings %}
+| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ f.latency_delta|ci(true) }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
+{% endfor %}
+
+## Combinations tested
+
+{% if r.combinations_tested %}
+| Removed together | Verdict | Quality delta [CI] | Cost saving | Constraints | Note |
+|---|---|---|---|---|---|
+{% for c in r.combinations_tested %}
+| {{ c.removed|sort|join(" + ") }} | {{ c.verdict|verdict if c.verdict else "—" }} | {{ c.quality_delta|ci }} | {{ "%.1f"|format(c.cost_saving_pct) }}% | {{ "pass" if c.passes_constraints else "fail" }} | {{ c.note or "" }} |
+{% endfor %}
+{% else %}
+No combinations were needed.
+{% endif %}
+{% if r.overlapping_pairs %}
+
+Possibly overlapping agents (tested together): {% for a, b in r.overlapping_pairs %}{{ a }} & {{ b }}{{ ", " if not loop.last }}{% endfor %}.
+{% endif %}
+
+## Constraint results
+
+{% set any_c = namespace(v=false) %}
+| Agent removed | Metric | Rule | Threshold | Delta [CI] | Result |
+|---|---|---|---|---|---|
+{% for f in r.findings %}{% for c in f.constraint_results %}{% set any_c.v = true %}
+| {{ f.agent_id }} | {{ c.metric }} | {{ c.rule }} | {{ c.threshold }} | {{ c.delta|ci }} | {{ "pass" if c.passed else ("fail" if c.clear_fail else "unclear") }} |
+{% endfor %}{% endfor %}
+
+## Tasks most hurt by each cut
+
+{% set hurt = namespace(any=false) %}
+{% for f in r.findings if f.worst_tasks %}{% set hurt.any = true %}
+### Without {{ f.agent_id }}
+
+| Task | Quality drop | Input |
+|---|---|---|
+{% for w in f.worst_tasks %}
+| {{ w.task_id }} | {{ "%+.2f"|format(w.delta) }} | {{ w.input|short(80) }} |
+{% endfor %}
+
+{% endfor %}
+{% if not hurt.any %}
+No task got worse by more than 0.2 when any single agent was removed.
+{% endif %}
+
+## Cost share per agent
+
+| Agent | Share of baseline {{ unit }} |
+|---|---|
+{% for a, s in share.items() %}
+| {{ a }} | {{ "%.1f"|format(s * 100) }}% |
+{% endfor %}
+
+## Method and settings
+
+Every task ran with the full team (baseline) and with each removable agent taken out, {{ r.settings.min_repeats }} to {{ r.settings.max_repeats }} times. Quality deltas are paired by task and their {{ "%.0f"|format(r.settings.confidence * 100) }}% confidence intervals come from a bootstrap over tasks ({{ r.settings.bootstrap_resamples }} resamples). An agent is *safe to cut* when the lower bound of its quality delta is above −{{ r.settings.equivalence_margin }} and every constraint passes.
+
+- Tasks: {{ r.baseline.n_tasks }} · baseline trials: {{ r.baseline.n_trials }} · baseline quality: {{ "%.3f"|format(r.baseline.quality_mean) }}
+- Baseline cost per task: {{ r.baseline.cost_per_task|usd }} · tokens per task: {{ "%.0f"|format(r.baseline.tokens_per_task) }} · latency p95: {{ "%.0f"|format(r.baseline.latency_p95_ms) }} ms · failure rate: {{ "%.1f"|format(r.baseline.failure_rate * 100) }}%
+- Adapter: {{ r.settings.adapter }} · seed: {{ r.settings.seed }} · max combination size: {{ r.settings.max_combination_size }} · pricing table: {{ r.settings.pricing_last_updated }}
+{% if r.judge_agreement is not none %}- Judge agreement with your calibration: {{ "%.0f"|format(r.judge_agreement * 100) }}%
+{% endif %}
+
+## Audit spend
+
+- Workflow runs: {{ (r.spend_usd - r.judge_spend_usd)|usd }}
+- Judge calls: {{ r.judge_spend_usd|usd }}
+- Total: {{ r.spend_usd|usd }} of a {{ r.settings.budget_usd|usd }} budget
+
+## Warnings
+
+{% if r.warnings %}
+{% for w in r.warnings %}
+- {{ w }}
+{% endfor %}
+{% else %}
+None.
+{% endif %}

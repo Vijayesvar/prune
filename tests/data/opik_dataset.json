@@ -1,0 +1,4 @@
+{"items": [
+  {"id": "o1", "data": {"input": {"question": "hi"}, "expected_output": "hello"}, "tags": ["greet"]},
+  {"id": "o2", "input": "plain text", "expected_output": "x"}
+]}

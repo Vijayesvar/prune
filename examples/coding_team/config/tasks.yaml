@@ -1,0 +1,19 @@
+plan:
+  description: "Plan this feature: {request}"
+  expected_output: A numbered plan
+  agent: planner
+code:
+  description: Implement the plan
+  expected_output: Python code
+  agent: coder
+  context: [plan]
+test:
+  description: Test the code
+  expected_output: Test results
+  agent: tester
+  context: [code]
+critique:
+  description: Review the code and tests
+  expected_output: Review notes
+  agent: critic
+  context: [code, test]

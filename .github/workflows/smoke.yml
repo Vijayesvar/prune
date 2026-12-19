@@ -1,0 +1,34 @@
+# Real-model smoke test (spec 18.3). Run manually before each release; $5 budget.
+name: smoke
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Cheap real model
+        default: gpt-4o-mini
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e packages/prune_core -e packages/prune_cli -e packages/prune_langgraph -e packages/prune_crewai -e packages/prune_openai_agents -e . langchain-openai
+      - name: support_team (python adapter)
+        working-directory: examples/support_team
+        run: prune audit --budget 1.5
+      - name: support_team (OpenAI Agents SDK)
+        working-directory: examples/support_team
+        run: prune audit -c prune.openai_agents.yaml --budget 1.0
+      - name: research_team (LangGraph)
+        working-directory: examples/research_team
+        run: prune audit --budget 1.25
+      - name: coding_team (CrewAI)
+        working-directory: examples/coding_team
+        run: prune audit --budget 1.25
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: smoke-reports, path: examples/*/.prune/*/ }

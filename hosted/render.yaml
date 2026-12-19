@@ -1,0 +1,35 @@
+# Render blueprint (alternative to Fly.io). The web app is meant for Vercel (root: hosted/web).
+services:
+  - type: web
+    name: prune-api
+    runtime: docker
+    dockerfilePath: hosted/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - { key: DATABASE_URL, fromDatabase: { name: prune-db, property: connectionString } }
+      - { key: REDIS_URL, fromService: { type: redis, name: prune-redis, property: connectionString } }
+      - { key: INGEST_INLINE, value: "false" }
+      - { key: API_JWT_SECRET, sync: false }
+      - { key: APP_URL, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: PADDLE_API_KEY, sync: false }
+      - { key: PADDLE_WEBHOOK_SECRET, sync: false }
+  - type: worker
+    name: prune-worker
+    runtime: docker
+    dockerfilePath: hosted/api/Dockerfile
+    dockerContext: .
+    dockerCommand: arq prune_api.worker.WorkerSettings
+    envVars:
+      - { key: DATABASE_URL, fromDatabase: { name: prune-db, property: connectionString } }
+      - { key: REDIS_URL, fromService: { type: redis, name: prune-redis, property: connectionString } }
+      - { key: API_JWT_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+  - type: redis
+    name: prune-redis
+    ipAllowList: []
+
+databases:
+  - name: prune-db
+    plan: basic-256mb

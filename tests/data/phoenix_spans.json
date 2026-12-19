@@ -1,0 +1,13 @@
+[
+  {"name": "support", "context": {"trace_id": "tr1", "span_id": "s1"}, "parent_id": null,
+   "attributes": {"openinference": {"span": {"kind": "CHAIN"}},
+                  "input": {"value": "{\"message\": \"Where is order 1001?\"}"},
+                  "output": {"value": "{\"answer\": \"shipped\"}"}}},
+  {"name": "researcher", "context": {"trace_id": "tr1", "span_id": "s2"}, "parent_id": "s1",
+   "attributes": {"openinference": {"span": {"kind": "AGENT"}}, "agent": {"name": "researcher"}}},
+  {"name": "lookup_order", "context": {"trace_id": "tr1", "span_id": "s3"}, "parent_id": "s2",
+   "attributes": {"openinference": {"span": {"kind": "TOOL"}}, "tool": {"name": "lookup_order",
+                  "parameters": "{\"order_id\": \"1001\"}"}, "output": {"value": "{\"status\": \"shipped\"}"}}},
+  {"name": "support", "context": {"trace_id": "tr2", "span_id": "t1"}, "parent_id": null,
+   "attributes": {"openinference.span.kind": "CHAIN", "input.value": "hello"}}
+]

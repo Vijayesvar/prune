@@ -1,0 +1,147 @@
+name: "Prune check"
+description: "Run `prune check` on pull requests that touch your agents, comment the findings and upload the report."
+author: "Prune"
+branding:
+  icon: "scissors"
+  color: "green"
+
+inputs:
+  config:
+    description: "Path to prune.yaml"
+    default: "prune.yaml"
+  paths:
+    description: "Glob(s), one per line or comma-separated: run only when the PR changes matching files"
+    default: "**/*.py\nprune.yaml\nevals/**"
+  max-cost-increase:
+    description: "Fail when baseline cost per task rose more than this"
+    default: "10%"
+  min-saving:
+    description: "Flag agents that are safe to cut with a saving above this"
+    default: "10%"
+  baseline:
+    description: "results.json of the last accepted audit (optional)"
+    default: ""
+  budget:
+    description: "Override experiment.budget_usd"
+    default: ""
+  python-version:
+    description: "Python version"
+    default: "3.12"
+  prune-version:
+    description: "pip requirement for Prune, e.g. prune-agents[langgraph]==0.1.0 (default: install from this action's source)"
+    default: ""
+  extra-install:
+    description: "Extra pip install arguments (your app's requirements)"
+    default: ""
+  comment:
+    description: "Post or update a summary comment on the pull request"
+    default: "true"
+  fail-on-findings:
+    description: "Fail the job when prune check exits 3"
+    default: "false"
+  github-token:
+    description: "Token used to comment"
+    default: ${{ github.token }}
+
+outputs:
+  exit-code:
+    description: "prune check exit code (0 ok, 1 error, 2 budget, 3 something to act on)"
+    value: ${{ steps.check.outputs.exit-code }}
+  skipped:
+    description: "true when no changed file matched `paths`"
+    value: ${{ steps.changes.outputs.skipped }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Match changed files
+      id: changes
+      shell: bash
+      env:
+        PATTERNS: ${{ inputs.paths }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        if [ -z "$BASE_REF" ]; then echo "skipped=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+        git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1 || true
+        git diff --name-only "origin/$BASE_REF"...HEAD > "$RUNNER_TEMP/prune-changed.txt" || git diff --name-only HEAD~1 > "$RUNNER_TEMP/prune-changed.txt"
+        python "${{ github.action_path }}/match_paths.py" "$RUNNER_TEMP/prune-changed.txt" "$PATTERNS" >> "$GITHUB_OUTPUT"
+
+    - name: Install Prune
+      if: steps.changes.outputs.skipped != 'true'
+      shell: bash
+      run: |
+        set -f  # no globbing of extras like prune-agents[all]
+        python -m pip install --upgrade pip
+        if [ -n "${{ inputs.prune-version }}" ]; then
+          python -m pip install ${{ inputs.prune-version }} ${{ inputs.extra-install }}
+        else
+          R="${{ github.action_path }}/.."
+          python -m pip install "$R/packages/prune_core" "$R/packages/prune_cli" "$R/packages/prune_langgraph" \
+            "$R/packages/prune_crewai" "$R/packages/prune_openai_agents" "$R" ${{ inputs.extra-install }}
+        fi
+
+    - name: Run prune check
+      id: check
+      if: steps.changes.outputs.skipped != 'true'
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+        BASELINE: ${{ inputs.baseline }}
+        BUDGET: ${{ inputs.budget }}
+      run: |
+        set +e
+        args=(check --config "$CONFIG" --max-cost-increase "${{ inputs.max-cost-increase }}" --min-saving "${{ inputs.min-saving }}" --summary "$RUNNER_TEMP/prune-summary.md" --out "$RUNNER_TEMP/prune-report")
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        if [ -n "$BUDGET" ]; then args+=(--budget "$BUDGET"); fi
+        prune "${args[@]}"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ -f "$RUNNER_TEMP/prune-summary.md" ]; then cat "$RUNNER_TEMP/prune-summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+        exit 0
+
+    - name: Upload report
+      if: steps.changes.outputs.skipped != 'true' && always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: prune-report
+        path: ${{ runner.temp }}/prune-report
+        if-no-files-found: ignore
+
+    - name: Comment on the pull request
+      if: steps.changes.outputs.skipped != 'true' && inputs.comment == 'true' && github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      env:
+        SUMMARY_PATH: ${{ runner.temp }}/prune-summary.md
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const fs = require('fs');
+          const path = process.env.SUMMARY_PATH;
+          if (!fs.existsSync(path)) { core.info('no summary to post'); return; }
+          const body = fs.readFileSync(path, 'utf8');
+          const marker = '<!-- prune-check -->';
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+          const existing = comments.find(c => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Push results to Prune
+      if: steps.changes.outputs.skipped != 'true' && env.PRUNE_API_KEY != ''
+      shell: bash
+      run: prune push "$RUNNER_TEMP/prune-report/results.json" --source action --commit "$GITHUB_SHA"
+
+    - name: Fail on findings
+      if: steps.changes.outputs.skipped != 'true' && (steps.check.outputs.exit-code == '1' || steps.check.outputs.exit-code == '2' || (inputs.fail-on-findings == 'true' && steps.check.outputs.exit-code == '3'))
+      shell: bash
+      run: |
+        echo "prune check exited ${{ steps.check.outputs.exit-code }}"
+        exit 1

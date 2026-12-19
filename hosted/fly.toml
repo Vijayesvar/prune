@@ -1,0 +1,31 @@
+# Fly.io deployment of the API and worker.
+#   fly launch --no-deploy --copy-config --dockerfile hosted/api/Dockerfile   (from the repo root)
+#   fly secrets set DATABASE_URL=... REDIS_URL=... API_JWT_SECRET=... RESEND_API_KEY=... \
+#     PADDLE_API_KEY=... PADDLE_WEBHOOK_SECRET=... APP_URL=https://app.example.com
+#   fly deploy
+app = "prune-api"
+primary_region = "iad"
+
+[build]
+  dockerfile = "api/Dockerfile"
+
+[env]
+  INGEST_INLINE = "false"
+  PADDLE_ENVIRONMENT = "production"
+
+[processes]
+  app = "sh -c 'alembic upgrade head && uvicorn prune_api.main:app --host 0.0.0.0 --port 8000 --proxy-headers'"
+  worker = "arq prune_api.worker.WorkerSettings"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  processes = ["app"]
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"

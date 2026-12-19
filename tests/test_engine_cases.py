@@ -1,0 +1,154 @@
+"""Spec section 18.2 required cases on the fake provider."""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+from prune_core.engine import AuditCrash
+from prune_core.models import Verdict
+from prune_core.store import Store
+from prune_core.testing.fake_llm import FakeAgent, FakeWorld
+
+from tests.helpers import make_audit, run_audit, support_world
+
+
+def test_redundant_reviewer_is_cut(tmp_path):
+    """Case 1: contribution 0 is safe_to_cut and in the recommended cut."""
+    result, _ = run_audit(support_world("c1"), tmp_path, protected=["manager"])
+    assert result.finding("reviewer").verdict is Verdict.SAFE_TO_CUT
+    assert "reviewer" in result.recommended.removed
+    assert result.recommended.validated
+    assert result.recommended.cost_saving_pct > 0
+    assert result.finding("manager").verdict is Verdict.NOT_REMOVABLE
+
+
+def test_key_researcher_is_kept(tmp_path):
+    """Case 2: contribution 0.3 is keep."""
+    result, _ = run_audit(support_world("c2"), tmp_path)
+    f = result.finding("researcher")
+    assert f.verdict is Verdict.KEEP
+    assert f.quality_delta is not None and f.quality_delta.point == pytest.approx(-0.3)
+    assert "researcher" not in result.recommended.removed
+
+
+def test_overlapping_researchers_only_one_cut(tmp_path):
+    """Case 3: each looks safe alone; the combination check stops cutting both."""
+    world = FakeWorld("c3", [
+        FakeAgent("manager", 0.1, tokens_per_call=50),
+        FakeAgent("res_a", 0.25, overlaps_with="res_b", tokens_per_call=300, role="Researcher"),
+        FakeAgent("res_b", 0.25, overlaps_with="res_a", tokens_per_call=200, role="researcher"),
+        FakeAgent("writer", 0.2),
+    ])
+    result, _ = run_audit(world, tmp_path, protected=["manager"])
+    assert result.finding("res_a").verdict is Verdict.SAFE_TO_CUT
+    assert result.finding("res_b").verdict is Verdict.SAFE_TO_CUT
+    assert ("res_a", "res_b") in result.overlapping_pairs
+    both = [c for c in result.combinations_tested if c.removed == frozenset({"res_a", "res_b"})]
+    assert both and both[0].verdict is Verdict.KEEP
+    assert result.recommended.removed == frozenset({"res_a"})  # larger saving goes first
+
+
+def test_policy_constraint_keeps_agent(tmp_path):
+    """Case 4: removal improves quality and cost but breaks a policy constraint."""
+    world = FakeWorld("c4", [
+        FakeAgent("manager", 0.1),
+        FakeAgent("guard", -0.05, tokens_per_call=400, guards=("policy_violation",)),
+        FakeAgent("writer", 0.3),
+    ])
+    constraints = [{"metric": "policy_violation", "type": "python", "path": "prune_core.testing.fake_llm:violation",
+                    "rule": "max_increase", "threshold": 0.0}]
+    result, _ = run_audit(world, tmp_path, constraints=constraints)
+    f = result.finding("guard")
+    assert f.verdict is Verdict.KEEP
+    assert f.quality_delta.low > 0 and f.cost_delta.point < 0
+    assert f.constraint_breaches == ["policy_violation"]
+    assert "guard" not in result.recommended.removed
+
+
+def test_noise_insufficient_then_resolved(tmp_path):
+    """Case 5: high noise and few repeats give insufficient; adaptive repeats resolve it."""
+    world = FakeWorld("c5", [FakeAgent("manager", 0.3, noise=0.2), FakeAgent("helper", 0.0)])
+    low, _ = run_audit(world, tmp_path / "a", n_tasks=30, min_repeats=2, max_repeats=2, seed=3,
+                       equivalence_margin=0.05)
+    assert low.finding("helper").verdict is Verdict.INSUFFICIENT
+    high, audit = run_audit(world, tmp_path / "b", n_tasks=30, min_repeats=2, max_repeats=12, seed=3,
+                            equivalence_margin=0.05)
+    f = high.finding("helper")
+    assert f.verdict.is_cuttable
+    assert f.n_trials > 60  # extra repeats were added
+
+
+def test_budget_stop_partial_result(tmp_path):
+    """Case 6 (engine side): budget stop returns a valid partial result."""
+    result, audit = run_audit(support_world("c6"), tmp_path, budget_usd=0.05)
+    assert result.stopped_by_budget
+    assert result.spend_usd <= 0.05 + 0.01
+    assert all(f.verdict in (Verdict.INSUFFICIENT, Verdict.NOT_REMOVABLE) for f in result.findings)
+    assert any(f.reason == "budget" for f in result.findings)
+    assert any("budget" in w for w in result.warnings)
+
+
+def test_resume_after_crash_reruns_nothing(tmp_path):
+    """Case 7: resume after a forced crash skips every stored trial."""
+    world = support_world("c7")
+    store = Store(tmp_path / "store.sqlite")
+    audit = make_audit(world, tmp_path, store=store, audit_kwargs={"crash_after": 50})
+    with pytest.raises(AuditCrash):
+        asyncio.run(audit.run())
+    stored = store.count_trials(audit.config_hash)
+    assert stored >= 50
+    stored_keys = {(t.variant_id, t.task_id, t.repeat_index) for t in store.trials(audit.config_hash)}
+
+    resumed = make_audit(world, tmp_path, store=store, audit_kwargs={"resume": True})
+    result = asyncio.run(resumed.run())
+    total = store.count_trials(resumed.config_hash)
+    assert resumed.runs_executed == total - stored
+    after = {(t.variant_id, t.task_id, t.repeat_index): t for t in store.trials(resumed.config_hash)}
+    assert stored_keys <= set(after)
+    assert result.finding("reviewer").verdict is Verdict.SAFE_TO_CUT
+
+
+def test_fresh_audit_without_resume_reruns(tmp_path):
+    world = support_world("c8")
+    store = Store(tmp_path / "s.sqlite")
+    a1 = make_audit(world, tmp_path, store=store)
+    asyncio.run(a1.run())
+    a2 = make_audit(world, tmp_path, store=store)
+    asyncio.run(a2.run())
+    assert a2.runs_executed == a1.runs_executed
+
+
+def test_errors_count_as_failures(tmp_path):
+    world = FakeWorld("c9", [FakeAgent("a", 0.3), FakeAgent("b", 0.2, fails_without=True), FakeAgent("c", 0.0)])
+    result, _ = run_audit(world, tmp_path)
+    f = result.finding("b")
+    assert f.verdict is Verdict.KEEP
+    fr = next(c for c in f.constraint_results if c.metric == "failure_rate")
+    assert not fr.passed and fr.clear_fail
+    assert result.finding("c").verdict is Verdict.SAFE_TO_CUT
+
+
+def test_dry_run_plan(tmp_path):
+    audit = make_audit(support_world("c10"), tmp_path, protected=["manager"])
+    plan = asyncio.run(audit.plan())
+    assert plan.removable == ["researcher", "writer", "reviewer"]
+    assert plan.baseline_runs == 40 and plan.leave_one_out_runs == 120
+    assert plan.cost_per_run and plan.cost_range()[0] > 0
+    assert plan.max_runs > plan.min_runs
+
+
+def test_quick_mode_skips_combinations(tmp_path):
+    result, _ = run_audit(support_world("c11"), tmp_path, audit_kwargs={"quick": True})
+    assert result.combinations_tested == []
+    assert any(c.removed == frozenset({"reviewer"}) for c in result.alternatives)
+
+
+def test_nothing_to_cut_when_every_agent_helps(tmp_path):
+    """Every agent contributes: all keep, and the recommendation is to change nothing."""
+    world = FakeWorld("all_needed", [FakeAgent("a", 0.3, tokens_per_call=100),
+                                     FakeAgent("b", 0.25, tokens_per_call=200),
+                                     FakeAgent("c", 0.2, tokens_per_call=150)])
+    result, _ = run_audit(world, tmp_path)
+    assert {f.verdict for f in result.findings} == {Verdict.KEEP}
+    assert result.recommended is None or not result.recommended.removed

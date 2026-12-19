@@ -1,0 +1,129 @@
+# Prune
+
+**Find the agents your multi-agent system does not need, prove it, and get a smaller team.**
+
+Prune takes each agent out of your team in turn, reruns your evaluation tasks, and compares
+quality, cost and speed against the full team with paired bootstrap statistics. You get a
+verdict per agent (*improves*, *safe to cut*, *keep*, *not enough evidence*, *not removable*),
+a recommended smaller team that has been validated as a whole, and a report you can hand to
+someone else. Prune never changes your live system: it only reads, runs experiments and writes
+files into its own output folder.
+
+Works with LangGraph, CrewAI, the OpenAI Agents SDK and plain Python.
+
+## 60-second quickstart
+
+```bash
+git clone https://github.com/Vijayesvar/prune && cd prune
+uv sync                                   # installs prune from source (needs uv: https://docs.astral.sh/uv/)
+cd examples/support_team && uv run prune audit
+```
+
+Prune is not on PyPI yet. Without uv:
+`pip install ./packages/prune_core ./packages/prune_cli .` from the repository root, then `prune audit`.
+Once released it will be `pip install prune-agents`.
+
+The support example runs on Prune's built-in fake model provider, so it costs nothing and
+needs no API key. In about two seconds you get:
+
+```
+Prune audit: team
+┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Agent          ┃ Verdict       ┃      Quality delta [CI] ┃ Cost saving ┃ Share ┃ Notes                                    ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ manager        │ not removable │                     n/a │         n/a │    7% │ manager is protected                     │
+│ researcher     │ keep          │ -0.300 [-0.300, -0.300] │       33.1% │   33% │                                          │
+│ policy_checker │ keep          │ +0.000 [+0.000, +0.000] │       13.9% │   14% │ breaks constraints: policy_violation     │
+│ writer         │ not removable │                     n/a │         n/a │   22% │ writer calls tools with side effects     │
+│                │               │                         │             │       │ (set allow_side_effect_removal: true)    │
+│ reviewer       │ safe to cut   │ +0.000 [+0.000, +0.000] │       24.6% │   25% │                                          │
+└────────────────┴───────────────┴─────────────────────────┴─────────────┴───────┴──────────────────────────────────────────┘
+Recommended cut: remove reviewer -> 24.6% cost saving, quality +0.000 [+0.000, +0.000] (validated)
+Audit spend: $1.4015
+```
+
+(The fake provider prices its simulated tokens like a real model so cost maths can be tested;
+no money is spent.)
+
+Reports land in `.prune/latest/` (each run also keeps its own timestamped folder):
+`report.html`, `report.md`, `results.json` (schema in
+[`schemas/results.v1.json`](schemas/results.v1.json)) and `prune.lock.yaml`, which your code can
+read to leave the cut agents out:
+
+```python
+import prune
+skip = prune.excluded_agents(".prune/latest/prune.lock.yaml")   # {"reviewer"}
+team = build_team(excluded=skip)
+# OpenAI Agents SDK: agent = prune.apply(build_agent(), ".prune/latest/prune.lock.yaml")
+```
+
+A recording of this run is in [`docs/assets/quickstart.cast`](docs/assets/quickstart.cast)
+(play it with `asciinema play`).
+
+## Audit your own team
+
+```bash
+pip install "prune-agents[langgraph]"      # or [crewai], [openai-agents], [all]
+prune init                                 # detects the framework, writes prune.yaml and evals/tasks.jsonl
+prune discover                             # shows the agents and edges Prune sees
+prune audit --dry-run                      # plan and cost estimate, nothing is run
+prune audit
+```
+
+No evaluation set yet? Import production traces and build one:
+
+```bash
+prune dataset import traces.json --from langsmith   # or otel, opik
+prune dataset build --size 50 --by agent
+```
+
+Tool calls in imported traces become replay fixtures, so audits do not hit your live tools.
+Tools with side effects are always mocked.
+
+## Results on the three examples
+
+All three run on the fake provider (simulated tokens and prices), so the numbers are exact
+and reproducible. Full method and tables: [`docs/benchmarks.md`](docs/benchmarks.md).
+
+| Example | Framework | Agents | Cut | Cost saving | Quality change |
+|---|---|---|---|---|---|
+| `support_team` | Python | 5 | reviewer | 24.6% | +0.000 |
+| `research_team` | LangGraph | 5 | reviewer, web_researcher | 49.9% | +0.000 |
+| `coding_team` | CrewAI | 4 | critic | 20.1% | +0.000 |
+
+In `research_team` each researcher is safe to cut alone, but removing both drops quality by
+0.5, so Prune keeps one. That is what the overlap check and combination search are for.
+
+## In CI
+
+```yaml
+- uses: Vijayesvar/prune/action@main
+  with: { config: prune.yaml, max-cost-increase: 10%, min-saving: 10% }
+  env: { OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
+```
+
+`prune check` exits 3 when cost rose past your limit or an agent became safe to cut, and the
+Action posts one comment on the pull request. See [`action/README.md`](action/README.md).
+
+## Hosted app (optional)
+
+`prune push` sends metrics, verdicts and the report (task inputs and outputs are hashed unless
+you opt in) to the hosted app for history, diffs, live cost share from OpenTelemetry traces,
+alerts, and PDF reports. The hosted app never holds your model keys and never runs your agents.
+
+## Docs
+
+Quickstart, concepts, adapters, datasets and replay, scoring and calibration, CI, hosted app
+and FAQ live in [`docs/`](docs/) (`mkdocs serve` to browse).
+
+## Development
+
+```bash
+uv sync --all-packages --all-extras
+uv run pytest                     # no paid model calls: everything uses the fake provider
+uv run ruff check . && uv run mypy
+```
+
+## Licence
+
+MIT for everything in this repository except `hosted/`, which is private. See [LICENSE](LICENSE).

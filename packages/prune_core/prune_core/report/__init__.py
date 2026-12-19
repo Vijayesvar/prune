@@ -1,0 +1,239 @@
+"""Report writers: Markdown, self-contained HTML, results.json and the lock file (spec 13)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+from jinja2 import Environment, PackageLoader, select_autoescape
+
+from prune_core.models import AgentFinding, AuditResult, Interval, Verdict
+
+VERDICT_LABEL = {
+    Verdict.IMPROVES: "improves when removed",
+    Verdict.SAFE_TO_CUT: "safe to cut",
+    Verdict.KEEP: "keep",
+    Verdict.INSUFFICIENT: "insufficient evidence",
+    Verdict.NOT_REMOVABLE: "not removable",
+}
+
+
+def fmt_ci(ci: Interval | None, pct: bool = False, digits: int = 3) -> str:
+    """``+0.012 [-0.004, +0.030]`` or ``-31.2% [-35.0%, -27.1%]``."""
+    if ci is None:
+        return "n/a"
+    if pct:
+        return f"{ci.point:+.1f}% [{ci.low:+.1f}%, {ci.high:+.1f}%]"
+    return f"{ci.point:+.{digits}f} [{ci.low:+.{digits}f}, {ci.high:+.{digits}f}]"
+
+
+def saving_of(f: AgentFinding) -> float | None:
+    """Cost saving in percent (tokens when cost is unknown)."""
+    ci = f.cost_delta if f.cost_delta is not None else f.token_delta
+    return -ci.point if ci is not None else None
+
+
+def _short(value: Any, limit: int = 160) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, default=str, ensure_ascii=False)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _env() -> Environment:
+    env = Environment(
+        loader=PackageLoader("prune_core.report", "templates"),
+        autoescape=select_autoescape(["html"]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    env.filters["ci"] = fmt_ci
+    env.filters["short"] = _short
+    env.filters["pct"] = lambda v: "n/a" if v is None else f"{v:.1f}%"
+    env.filters["usd"] = lambda v: f"${v:,.4f}" if v < 1 else f"${v:,.2f}"
+    env.filters["verdict"] = lambda v: VERDICT_LABEL.get(Verdict(v), str(v))
+    env.filters["saving"] = saving_of
+    return env
+
+
+def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Template variables shared by the Markdown and HTML reports."""
+    rec = result.recommended
+    agents = result.workflow.agent_ids
+    kept = [a for a in agents if a not in rec.removed]
+    cost_saving = rec.cost_saving_pct if result.baseline.cost_known else rec.token_saving_pct
+    q = rec.quality_delta.point if rec.quality_delta else 0.0
+    if rec.removed:
+        summary = (
+            f"Removing {', '.join(sorted(rec.removed))} from the {len(agents)}-agent team "
+            f"cuts {'cost' if result.baseline.cost_known else 'token use'} by about {cost_saving:.0f}% "
+            f"with a quality change of {q:+.3f} (within the ±{result.settings.get('equivalence_margin', 0):.2f} "
+            f"margin), and every constraint holds."
+        )
+        if not rec.validated:
+            summary += " The combined cut has not passed final validation yet."
+    else:
+        summary = (
+            f"No agent in the {len(agents)}-agent team can be removed without hurting results "
+            "or breaking a constraint, given the evidence collected."
+        )
+    if result.stopped_by_budget:
+        summary += " The audit stopped at its budget, so some verdicts are incomplete."
+    share = result.baseline.cost_share
+    max_share = max(share.values(), default=0.0) or 1.0
+    return {
+        "r": result,
+        "summary": summary,
+        "cost_saving": cost_saving,
+        "quality_change": q,
+        "n_removed": len(rec.removed),
+        "kept": kept,
+        "share": share,
+        "max_share": max_share,
+        "unit": "cost" if result.baseline.cost_known else "tokens",
+        "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "brand": branding or {},
+        "Verdict": Verdict,
+    }
+
+
+def render_markdown(result: AuditResult) -> str:
+    """The Markdown report."""
+    return _env().get_template("report.md.j2").render(**context(result))
+
+
+def render_html(result: AuditResult, branding: dict[str, Any] | None = None) -> str:
+    """The self-contained HTML report (no external assets)."""
+    return _env().get_template("report.html.j2").render(**context(result, branding))
+
+
+def results_json(result: AuditResult) -> str:
+    """``results.json`` text."""
+    return result.model_dump_json(indent=2)
+
+
+def load_results(path: str | Path) -> AuditResult:
+    """Read a ``results.json`` file."""
+    return AuditResult.model_validate_json(Path(path).read_text(encoding="utf-8"))
+
+
+def results_schema() -> dict[str, Any]:
+    """JSON Schema of ``results.json`` (published as ``schemas/results.v1.json``)."""
+    schema = AuditResult.model_json_schema(mode="serialization")
+    schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    schema["$id"] = "https://prune-agents.dev/schemas/results.v1.json"
+    return schema
+
+
+def lock_data(result: AuditResult) -> dict[str, Any]:
+    """Contents of ``prune.lock.yaml``."""
+    return {
+        "version": 1,
+        "workflow": result.workflow.name,
+        "excluded_agents": sorted(result.recommended.removed),
+        "validated": result.recommended.validated,
+        "config_hash": result.config_hash,
+        "generated_by": f"prune {result.prune_version}",
+    }
+
+
+def write_lock(result: AuditResult, out_dir: Path) -> Path:
+    """Write ``prune.lock.yaml``, which the user's factory reads."""
+    p = out_dir / "prune.lock.yaml"
+    header = "# Written by Prune. Your factory can read excluded_agents to build the slimmer team.\n"
+    p.write_text(header + yaml.safe_dump(lock_data(result), sort_keys=False), encoding="utf-8")
+    return p
+
+
+def hash_examples(result: AuditResult) -> AuditResult:
+    """Replace task inputs and outputs with hashes (what ``prune push`` sends by default)."""
+
+    def h(v: Any) -> str | None:
+        if v is None:
+            return None
+        return "sha256:" + hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+    findings = []
+    for f in result.findings:
+        worst = [w.model_copy(update={"input": h(w.input), "baseline_output": h(w.baseline_output),
+                                      "variant_output": h(w.variant_output)}) for w in f.worst_tasks]
+        findings.append(f.model_copy(update={"worst_tasks": worst}))
+    return result.model_copy(update={"findings": findings})
+
+
+def write_outputs(result: AuditResult, out_dir: Path, formats: list[str] | None = None,
+                  extra_files: dict[str, str] | None = None) -> dict[str, Path]:
+    """Write every requested report format plus the lock file; returns paths by name."""
+    formats = formats or ["md", "html", "json"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    if "json" in formats:
+        paths["json"] = out_dir / "results.json"
+        paths["json"].write_text(results_json(result), encoding="utf-8")
+    if "md" in formats:
+        paths["md"] = out_dir / "report.md"
+        paths["md"].write_text(render_markdown(result), encoding="utf-8")
+    if "html" in formats:
+        paths["html"] = out_dir / "report.html"
+        paths["html"].write_text(render_html(result), encoding="utf-8")
+    paths["lock"] = write_lock(result, out_dir)
+    for name, text in (extra_files or {}).items():
+        p = out_dir / name
+        p.write_text(text, encoding="utf-8")
+        paths[name] = p
+    return paths
+
+
+def diff_results(old: AuditResult, new: AuditResult) -> dict[str, Any]:
+    """Agent-by-agent comparison of two audits."""
+    agents = list(dict.fromkeys([*old.workflow.agent_ids, *new.workflow.agent_ids]))
+    rows = []
+    for a in agents:
+        fo = next((f for f in old.findings if f.agent_id == a), None)
+        fn = next((f for f in new.findings if f.agent_id == a), None)
+        rows.append({
+            "agent": a,
+            "status": "added" if fo is None else "removed" if fn is None else "same",
+            "old_verdict": fo.verdict.value if fo else None,
+            "new_verdict": fn.verdict.value if fn else None,
+            "verdict_changed": (fo.verdict if fo else None) != (fn.verdict if fn else None),
+            "old_share": fo.cost_share if fo else None,
+            "new_share": fn.cost_share if fn else None,
+            "old_quality_delta": fo.quality_delta.point if fo and fo.quality_delta else None,
+            "new_quality_delta": fn.quality_delta.point if fn and fn.quality_delta else None,
+        })
+    ob, nb = old.baseline, new.baseline
+    cost_change = ((nb.cost_per_task / ob.cost_per_task - 1) * 100) if ob.cost_per_task > 0 else None
+    token_change = ((nb.tokens_per_task / ob.tokens_per_task - 1) * 100) if ob.tokens_per_task > 0 else None
+    return {
+        "agents": rows,
+        "baseline": {
+            "quality_old": ob.quality_mean, "quality_new": nb.quality_mean,
+            "quality_change": nb.quality_mean - ob.quality_mean,
+            "cost_per_task_old": ob.cost_per_task, "cost_per_task_new": nb.cost_per_task,
+            "cost_change_pct": cost_change, "token_change_pct": token_change,
+        },
+        "recommended_old": sorted(old.recommended.removed),
+        "recommended_new": sorted(new.recommended.removed),
+    }
+
+
+def render_diff_markdown(d: dict[str, Any]) -> str:
+    """Markdown table for ``prune diff``."""
+    b = d["baseline"]
+    lines = ["## Prune audit diff", ""]
+    cc = b["cost_change_pct"]
+    lines.append(f"- Baseline quality: {b['quality_old']:.3f} → {b['quality_new']:.3f} ({b['quality_change']:+.3f})")
+    lines.append(f"- Baseline cost per task: {b['cost_per_task_old']:.5f} → {b['cost_per_task_new']:.5f}"
+                 + (f" ({cc:+.1f}%)" if cc is not None else ""))
+    lines.append(f"- Recommended cut: {', '.join(d['recommended_old']) or 'none'} → "
+                 f"{', '.join(d['recommended_new']) or 'none'}")
+    lines += ["", "| Agent | Change | Old verdict | New verdict | Cost share |", "|---|---|---|---|---|"]
+    for r in d["agents"]:
+        share = ("n/a" if r["old_share"] is None else f"{r['old_share']:.0%}") + " → " + (
+            "n/a" if r["new_share"] is None else f"{r['new_share']:.0%}")
+        change = r["status"] if r["status"] != "same" else ("verdict changed" if r["verdict_changed"] else "—")
+        lines.append(f"| {r['agent']} | {change} | {r['old_verdict'] or '—'} | {r['new_verdict'] or '—'} | {share} |")
+    return "\n".join(lines) + "\n"

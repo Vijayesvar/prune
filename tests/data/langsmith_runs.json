@@ -1,0 +1,19 @@
+[
+  {"id": "run-1", "run_type": "chain", "name": "support", "tags": ["refund"],
+   "inputs": {"message": "I want a refund for order 1002", "order_id": "1002"},
+   "outputs": {"answer": "Your order is past the 30-day window, so no refund."},
+   "child_runs": [
+     {"run_type": "chain", "name": "manager", "inputs": {}, "outputs": {}, "child_runs": [
+       {"run_type": "tool", "name": "lookup_order", "inputs": {"order_id": "1002"},
+        "outputs": {"output": {"status": "delivered", "days_since_purchase": 45}}}
+     ]},
+     {"run_type": "tool", "name": "send_email", "inputs": {"to": "a@example.com", "body": "no"}, "outputs": {"output": "sent"}}
+   ]},
+  {"id": "run-2", "run_type": "chain", "name": "support", "tags": ["shipping"],
+   "inputs": {"message": "Where is order 1001?", "order_id": "1001"},
+   "outputs": {"answer": "It shipped."},
+   "child_runs": [
+     {"run_type": "tool", "name": "lookup_order", "inputs": {"order_id": "1001"},
+      "outputs": {"output": {"status": "shipped"}}}
+   ]}
+]

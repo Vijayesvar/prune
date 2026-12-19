@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune audit: {{ r.workflow.name }}</title>
+<style>
+:root { --ink:#1b1f23; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:{{ brand.primary_color or "#2f6f4f" }};
+  --good:#1f7a4d; --bad:#b42318; --warn:#9a6700; --soft:#f6f8fa; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1040px; margin:0 auto; padding:40px 24px 64px; }
+header { border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-end; }
+header img { max-height:48px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:36px 0 12px; } h3 { font-size:16px; margin:20px 0 8px; }
+.meta { color:var(--muted); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--soft); }
+.card .num { font-size:30px; font-weight:650; } .card .lbl { color:var(--muted); font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); font-weight:600; }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
+.v-keep { background:#fde8e7; color:var(--bad); }
+.v-insufficient { background:#fff4d6; color:var(--warn); }
+.v-not_removable { background:#eceff3; color:var(--muted); }
+.bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
+.bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
+.warn { border-left:4px solid var(--warn); background:#fffaf0; padding:8px 12px; margin:6px 0; }
+.team span { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin:3px; }
+.team .removed { text-decoration:line-through; color:var(--bad); border-color:#f3c7c3; }
+code { background:var(--soft); padding:1px 5px; border-radius:4px; }
+@media print { main { padding:0; } h2 { break-after:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prune audit: {{ r.workflow.name }}</h1>
+    <div class="meta">{% if brand.client_name %}Prepared for {{ brand.client_name }} · {% endif %}{{ generated }} · prune {{ r.prune_version }} · config <code>{{ r.config_hash }}</code></div>
+  </div>
+  {% if brand.logo_data_uri %}<img src="{{ brand.logo_data_uri }}" alt="{{ brand.agency_name or 'logo' }}">{% elif brand.agency_name %}<div class="meta">{{ brand.agency_name }}</div>{% endif %}
+</header>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>{{ summary }}</p>
+<div class="cards">
+  <div class="card"><div class="num">{{ "%.1f"|format(cost_saving) }}%</div><div class="lbl">{{ "cost" if unit == "cost" else "token" }} saving</div></div>
+  <div class="card"><div class="num">{{ "%+.3f"|format(quality_change) }}</div><div class="lbl">quality change</div></div>
+  <div class="card"><div class="num">{{ n_removed }} / {{ r.workflow.agents|length }}</div><div class="lbl">agents removed</div></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Recommended team</h2>
+<div class="team">{% for a in r.workflow.agent_ids %}<span class="{{ 'removed' if a in r.recommended.removed else '' }}">{{ a }}</span>{% endfor %}</div>
+{% if r.recommended.removed %}
+<p>Quality delta {{ r.recommended.quality_delta|ci }} · cost saving {{ "%.1f"|format(r.recommended.cost_saving_pct) }}% · token saving {{ "%.1f"|format(r.recommended.token_saving_pct) }}% · latency saving {{ "%.1f"|format(r.recommended.latency_saving_pct) }}% · final validation <strong>{{ "passed" if r.recommended.validated else "not passed" }}</strong>{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}</p>
+{% else %}<p>Keep the whole team.{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}</p>{% endif %}
+</section>
+
+<section id="findings">
+<h2>Per-agent findings</h2>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Latency change</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+{% for f in r.findings %}
+<tr><td>{{ f.agent_id }}</td><td><span class="pill v-{{ f.verdict.value }}">{{ f.verdict|verdict }}</span></td>
+<td class="num">{{ f.quality_delta|ci }}</td><td class="num">{{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }}</td>
+<td class="num">{{ f.latency_delta|ci(true) }}</td><td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_trials }}</td>
+<td>{{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }}</td></tr>
+{% endfor %}
+</table>
+</section>
+
+<section id="combinations">
+<h2>Combinations tested</h2>
+{% if r.combinations_tested %}
+<table><tr><th>Removed together</th><th>Verdict</th><th>Quality delta [CI]</th><th>Cost saving</th><th>Constraints</th><th>Note</th></tr>
+{% for c in r.combinations_tested %}
+<tr><td>{{ c.removed|sort|join(" + ") }}</td><td>{% if c.verdict %}<span class="pill v-{{ c.verdict.value }}">{{ c.verdict|verdict }}</span>{% else %}—{% endif %}</td>
+<td class="num">{{ c.quality_delta|ci }}</td><td class="num">{{ "%.1f"|format(c.cost_saving_pct) }}%</td><td>{{ "pass" if c.passes_constraints else "fail" }}</td><td>{{ c.note or "" }}</td></tr>
+{% endfor %}</table>
+{% else %}<p>No combinations were needed.</p>{% endif %}
+{% if r.overlapping_pairs %}<p>Possibly overlapping agents (tested together): {% for a, b in r.overlapping_pairs %}{{ a }} &amp; {{ b }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+</section>
+
+<section id="constraints">
+<h2>Constraint results</h2>
+<table><tr><th>Agent removed</th><th>Metric</th><th>Rule</th><th>Threshold</th><th>Delta [CI]</th><th>Result</th></tr>
+{% for f in r.findings %}{% for c in f.constraint_results %}
+<tr><td>{{ f.agent_id }}</td><td>{{ c.metric }}</td><td>{{ c.rule }}</td><td class="num">{{ c.threshold }}</td><td class="num">{{ c.delta|ci }}</td>
+<td><span class="pill {{ 'v-safe_to_cut' if c.passed else ('v-keep' if c.clear_fail else 'v-insufficient') }}">{{ "pass" if c.passed else ("fail" if c.clear_fail else "unclear") }}</span></td></tr>
+{% endfor %}{% endfor %}
+</table>
+</section>
+
+<section id="hurt">
+<h2>Tasks most hurt by each cut</h2>
+{% set hurt = namespace(any=false) %}
+{% for f in r.findings if f.worst_tasks %}{% set hurt.any = true %}
+<h3>Without {{ f.agent_id }}</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without {{ f.agent_id }}</th></tr>
+{% for w in f.worst_tasks %}<tr><td>{{ w.task_id }}</td><td class="num">{{ "%+.2f"|format(w.delta) }}</td><td>{{ w.input|short }}</td><td>{{ w.variant_output|short }}</td></tr>{% endfor %}
+</table>
+{% endfor %}
+{% if not hurt.any %}<p>No task got worse by more than 0.2 when any single agent was removed.</p>{% endif %}
+</section>
+
+<section id="cost-share">
+<h2>Cost share per agent</h2>
+{% for a, s in share.items() %}
+<div class="bar"><div class="name">{{ a }}</div><div class="track"><div class="fill" style="width: {{ "%.1f"|format(s / max_share * 100) }}%"></div></div><div class="val">{{ "%.1f"|format(s * 100) }}%</div></div>
+{% endfor %}
+<p class="meta">Share of baseline {{ unit }} by agent.</p>
+</section>
+
+<section id="method">
+<h2>Method and settings</h2>
+<p>Every task ran with the full team (baseline) and with each removable agent taken out, {{ r.settings.min_repeats }} to {{ r.settings.max_repeats }} times. Quality deltas are paired by task, with {{ "%.0f"|format(r.settings.confidence * 100) }}% confidence intervals from a bootstrap over tasks ({{ r.settings.bootstrap_resamples }} resamples). An agent is <em>safe to cut</em> when the lower bound of its quality delta is above −{{ r.settings.equivalence_margin }} and every constraint passes. Candidates are then combined greedily, largest saving first, and the final team is re-run {{ r.settings.max_repeats }} times on every task.</p>
+<table>
+<tr><th>Tasks</th><td>{{ r.baseline.n_tasks }}</td><th>Baseline quality</th><td>{{ "%.3f"|format(r.baseline.quality_mean) }}</td></tr>
+<tr><th>Cost per task</th><td>{{ r.baseline.cost_per_task|usd }}</td><th>Tokens per task</th><td>{{ "%.0f"|format(r.baseline.tokens_per_task) }}</td></tr>
+<tr><th>Latency p95</th><td>{{ "%.0f"|format(r.baseline.latency_p95_ms) }} ms</td><th>Failure rate</th><td>{{ "%.1f"|format(r.baseline.failure_rate * 100) }}%</td></tr>
+<tr><th>Adapter</th><td>{{ r.settings.adapter }}</td><th>Seed</th><td>{{ r.settings.seed }}</td></tr>
+<tr><th>Pricing table</th><td>{{ r.settings.pricing_last_updated }}</td><th>Judge agreement</th><td>{{ "%.0f%%"|format(r.judge_agreement * 100) if r.judge_agreement is not none else "n/a" }}</td></tr>
+</table>
+</section>
+
+<section id="spend">
+<h2>Audit spend</h2>
+<p>Workflow runs {{ (r.spend_usd - r.judge_spend_usd)|usd }} · judge calls {{ r.judge_spend_usd|usd }} · total <strong>{{ r.spend_usd|usd }}</strong> of a {{ r.settings.budget_usd|usd }} budget.</p>
+</section>
+
+<section id="warnings">
+<h2>Warnings</h2>
+{% for w in r.warnings %}<div class="warn">{{ w }}</div>{% else %}<p>None.</p>{% endfor %}
+</section>
+</main>
+</body>
+</html>

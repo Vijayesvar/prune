@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+}
+
+code {
+  @apply rounded bg-gray-100 px-1 py-0.5 text-[0.85em];
+}
+
+pre code {
+  @apply bg-transparent p-0;
+}

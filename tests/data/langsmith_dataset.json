@@ -1,0 +1,4 @@
+{"examples": [
+  {"id": "ex1", "inputs": {"question": "2+2"}, "outputs": {"answer": "4"}, "metadata": {"tags": ["math"]}},
+  {"id": "ex2", "inputs": "{\"question\": \"capital of France\"}", "outputs": {"answer": "Paris"}}
+]}

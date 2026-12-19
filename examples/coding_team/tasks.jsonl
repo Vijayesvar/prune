@@ -1,0 +1,10 @@
+{"id": "c1", "input": {"request": "add a CSV export"}, "expected": {"keywords": ["def"]}, "tags": ["feature"]}
+{"id": "c2", "input": {"request": "fix the login bug"}, "expected": {"keywords": ["def"]}, "tags": ["bug"]}
+{"id": "c3", "input": {"request": "add pagination"}, "expected": {"keywords": ["def"]}, "tags": ["feature"]}
+{"id": "c4", "input": {"request": "rename a field"}, "expected": {"keywords": ["def"]}, "tags": ["bug"]}
+{"id": "c5", "input": {"request": "add retries"}, "expected": {"keywords": ["def"]}, "tags": ["feature"]}
+{"id": "c6", "input": {"request": "add a CSV export"}, "expected": {"keywords": ["def"]}, "tags": ["bug"]}
+{"id": "c7", "input": {"request": "fix the login bug"}, "expected": {"keywords": ["def"]}, "tags": ["feature"]}
+{"id": "c8", "input": {"request": "add pagination"}, "expected": {"keywords": ["def"]}, "tags": ["bug"]}
+{"id": "c9", "input": {"request": "rename a field"}, "expected": {"keywords": ["def"]}, "tags": ["feature"]}
+{"id": "c10", "input": {"request": "add retries"}, "expected": {"keywords": ["def"]}, "tags": ["bug"]}

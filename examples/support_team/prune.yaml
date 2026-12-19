@@ -1,0 +1,47 @@
+# Prune config for the support team example (generic python adapter).
+version: 1
+workflow:
+  adapter: python
+  target: "team:build"
+  protected: [manager]
+  side_effect_tools: [send_email]
+  agents:
+    - {id: manager, role: "triage", tools: []}
+    - {id: researcher, role: "research", tools: [lookup_order]}
+    - {id: policy_checker, role: "policy"}
+    - {id: writer, role: "writer", tools: [send_email]}
+    - {id: reviewer, role: "proofreader"}
+
+dataset:
+  source: file
+  path: tasks.jsonl
+  sample: 30
+
+scoring:
+  quality:
+    - name: helpful
+      type: python
+      path: "team:score"
+  constraints:
+    - metric: policy_violation
+      type: python
+      path: "team:policy_violation"
+      rule: max_increase
+      threshold: 0.0
+    - metric: failure_rate
+      rule: max_increase
+      threshold: 0.02
+
+experiment:
+  equivalence_margin: 0.02
+  confidence: 0.90
+  min_repeats: 2
+  max_repeats: 4
+  max_combination_size: 3
+  concurrency: 8
+  budget_usd: 5.00
+  seed: 42
+
+output:
+  dir: .prune/
+  formats: [md, html, json]

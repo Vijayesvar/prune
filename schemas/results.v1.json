@@ -1,0 +1,610 @@
+{
+  "$defs": {
+    "AgentFinding": {
+      "description": "The verdict and evidence for removing one agent.",
+      "properties": {
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "quality_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cost_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "token_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "latency_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "constraint_results": {
+          "items": {
+            "$ref": "#/$defs/ConstraintResult"
+          },
+          "title": "Constraint Results",
+          "type": "array"
+        },
+        "constraint_breaches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraint Breaches",
+          "type": "array"
+        },
+        "n_tasks": {
+          "default": 0,
+          "title": "N Tasks",
+          "type": "integer"
+        },
+        "n_trials": {
+          "default": 0,
+          "title": "N Trials",
+          "type": "integer"
+        },
+        "cost_share": {
+          "default": 0.0,
+          "title": "Cost Share",
+          "type": "number"
+        },
+        "fixture_miss_rate": {
+          "default": 0.0,
+          "title": "Fixture Miss Rate",
+          "type": "number"
+        },
+        "low_confidence": {
+          "default": false,
+          "title": "Low Confidence",
+          "type": "boolean"
+        },
+        "worst_tasks": {
+          "items": {
+            "$ref": "#/$defs/TaskImpact"
+          },
+          "title": "Worst Tasks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "agent_id",
+        "verdict"
+      ],
+      "title": "AgentFinding",
+      "type": "object"
+    },
+    "AgentNode": {
+      "description": "One agent in a workflow graph.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "default": "",
+          "title": "Role",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "has_side_effects": {
+          "default": false,
+          "title": "Has Side Effects",
+          "type": "boolean"
+        },
+        "protected": {
+          "default": false,
+          "title": "Protected",
+          "type": "boolean"
+        },
+        "tools": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "AgentNode",
+      "type": "object"
+    },
+    "BaselineSummary": {
+      "description": "Quality, cost and speed of the full team.",
+      "properties": {
+        "quality_mean": {
+          "title": "Quality Mean",
+          "type": "number"
+        },
+        "cost_per_task": {
+          "title": "Cost Per Task",
+          "type": "number"
+        },
+        "tokens_per_task": {
+          "title": "Tokens Per Task",
+          "type": "number"
+        },
+        "latency_mean_ms": {
+          "title": "Latency Mean Ms",
+          "type": "number"
+        },
+        "latency_p95_ms": {
+          "title": "Latency P95 Ms",
+          "type": "number"
+        },
+        "failure_rate": {
+          "title": "Failure Rate",
+          "type": "number"
+        },
+        "n_tasks": {
+          "title": "N Tasks",
+          "type": "integer"
+        },
+        "n_trials": {
+          "title": "N Trials",
+          "type": "integer"
+        },
+        "cost_known": {
+          "default": true,
+          "title": "Cost Known",
+          "type": "boolean"
+        },
+        "cost_share": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Cost Share",
+          "type": "object"
+        }
+      },
+      "required": [
+        "quality_mean",
+        "cost_per_task",
+        "tokens_per_task",
+        "latency_mean_ms",
+        "latency_p95_ms",
+        "failure_rate",
+        "n_tasks",
+        "n_trials"
+      ],
+      "title": "BaselineSummary",
+      "type": "object"
+    },
+    "ConstraintResult": {
+      "description": "Outcome of one constraint for one variant.",
+      "properties": {
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "clear_fail": {
+          "title": "Clear Fail",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "metric",
+        "rule",
+        "threshold",
+        "delta",
+        "passed",
+        "clear_fail"
+      ],
+      "title": "ConstraintResult",
+      "type": "object"
+    },
+    "CutSet": {
+      "description": "A set of agents removed together and how that team performed.",
+      "properties": {
+        "removed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Removed",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "quality_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cost_saving_pct": {
+          "default": 0.0,
+          "title": "Cost Saving Pct",
+          "type": "number"
+        },
+        "token_saving_pct": {
+          "default": 0.0,
+          "title": "Token Saving Pct",
+          "type": "number"
+        },
+        "latency_saving_pct": {
+          "default": 0.0,
+          "title": "Latency Saving Pct",
+          "type": "number"
+        },
+        "passes_constraints": {
+          "default": true,
+          "title": "Passes Constraints",
+          "type": "boolean"
+        },
+        "validated": {
+          "default": false,
+          "title": "Validated",
+          "type": "boolean"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "removed"
+      ],
+      "title": "CutSet",
+      "type": "object"
+    },
+    "Interval": {
+      "description": "A point estimate with a confidence interval.",
+      "properties": {
+        "point": {
+          "title": "Point",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        }
+      },
+      "required": [
+        "point",
+        "low",
+        "high"
+      ],
+      "title": "Interval",
+      "type": "object"
+    },
+    "TaskImpact": {
+      "description": "A task where a removal made quality worse.",
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "delta": {
+          "title": "Delta",
+          "type": "number"
+        },
+        "input": {
+          "default": null,
+          "title": "Input"
+        },
+        "baseline_output": {
+          "default": null,
+          "title": "Baseline Output"
+        },
+        "variant_output": {
+          "default": null,
+          "title": "Variant Output"
+        }
+      },
+      "required": [
+        "task_id",
+        "delta"
+      ],
+      "title": "TaskImpact",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Outcome of removing an agent (spec section 11).",
+      "enum": [
+        "improves",
+        "safe_to_cut",
+        "keep",
+        "insufficient",
+        "not_removable"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "Workflow": {
+      "description": "An agent team as a directed graph. ``END`` marks the end node.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/AgentNode"
+          },
+          "title": "Agents",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "entry": {
+          "title": "Entry",
+          "type": "string"
+        },
+        "framework": {
+          "default": "python",
+          "title": "Framework",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "agents",
+        "entry"
+      ],
+      "title": "Workflow",
+      "type": "object"
+    }
+  },
+  "description": "Everything an audit found. Serialised to ``results.json``.",
+  "properties": {
+    "schema_version": {
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "workflow": {
+      "$ref": "#/$defs/Workflow"
+    },
+    "config_hash": {
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "baseline": {
+      "$ref": "#/$defs/BaselineSummary"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/AgentFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "recommended": {
+      "$ref": "#/$defs/CutSet"
+    },
+    "alternatives": {
+      "items": {
+        "$ref": "#/$defs/CutSet"
+      },
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "combinations_tested": {
+      "items": {
+        "$ref": "#/$defs/CutSet"
+      },
+      "title": "Combinations Tested",
+      "type": "array"
+    },
+    "overlapping_pairs": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Overlapping Pairs",
+      "type": "array"
+    },
+    "spend_usd": {
+      "default": 0.0,
+      "title": "Spend Usd",
+      "type": "number"
+    },
+    "judge_spend_usd": {
+      "default": 0.0,
+      "title": "Judge Spend Usd",
+      "type": "number"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "finished_at": {
+      "format": "date-time",
+      "title": "Finished At",
+      "type": "string"
+    },
+    "prune_version": {
+      "title": "Prune Version",
+      "type": "string"
+    },
+    "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "stopped_by_budget": {
+      "default": false,
+      "title": "Stopped By Budget",
+      "type": "boolean"
+    },
+    "judge_agreement": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Judge Agreement"
+    },
+    "fixture_miss_rates": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Fixture Miss Rates",
+      "type": "object"
+    }
+  },
+  "required": [
+    "workflow",
+    "config_hash",
+    "baseline",
+    "findings",
+    "recommended",
+    "started_at",
+    "finished_at",
+    "prune_version"
+  ],
+  "title": "AuditResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prune-agents.dev/schemas/results.v1.json"
+}

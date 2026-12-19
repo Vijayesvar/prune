@@ -1,0 +1,19 @@
+version: 1
+workflow:
+  adapter: langgraph
+  target: "graph:build_graph"
+  name: research_team
+  protected: [planner]
+dataset:
+  path: tasks.jsonl
+scoring:
+  quality:
+    - {name: quality, type: python, path: "graph:score"}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.02}
+experiment:
+  min_repeats: 2
+  max_repeats: 3
+  budget_usd: 5.0
+output:
+  dir: .prune/

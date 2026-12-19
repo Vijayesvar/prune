@@ -1,0 +1,747 @@
+"""Experiment planner and runner (spec section 10)."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import math
+import random
+from collections import Counter, defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from prune_core import __version__
+from prune_core.adapters.base import CancellationToken, RunContext, UsageCollector
+from prune_core.config import BUILTIN_CONSTRAINT_METRICS, PruneConfig
+from prune_core.cost import Pricer, pricer_from_overrides
+from prune_core.mocking import FixtureStore, Mode, ToolRegistry
+from prune_core.models import (
+    AgentFinding,
+    AuditResult,
+    BaselineSummary,
+    CutSet,
+    Task,
+    Trial,
+    Variant,
+    Verdict,
+    Workflow,
+)
+from prune_core.scoring import Scorer, build_scorer
+from prune_core.scoring.judge import JudgeClient, load_calibration
+from prune_core.stats import Comparison, compare, correlation, task_variance
+from prune_core.store import Store
+
+Progress = Callable[[str, int, int], None]
+
+
+class AuditCrash(Exception):
+    """Raised by tests to simulate a crash mid-audit."""
+
+
+@dataclass
+class Plan:
+    """What an audit will run, for ``--dry-run``."""
+
+    n_tasks: int
+    removable: list[str]
+    not_removable: dict[str, list[str]]
+    baseline_runs: int
+    leave_one_out_runs: int
+    max_adaptive_runs: int
+    max_combination_runs: int
+    max_validation_runs: int
+    cost_per_run: float | None
+    cached_runs: int
+
+    @property
+    def min_runs(self) -> int:
+        """Runs needed when no adaptive repeats or combinations are required."""
+        return self.baseline_runs + self.leave_one_out_runs
+
+    @property
+    def max_runs(self) -> int:
+        """Worst-case number of runs."""
+        return self.min_runs + self.max_adaptive_runs + self.max_combination_runs + self.max_validation_runs
+
+    def cost_range(self) -> tuple[float, float] | None:
+        """Estimated (min, max) workflow cost in USD."""
+        if self.cost_per_run is None:
+            return None
+        return self.min_runs * self.cost_per_run, self.max_runs * self.cost_per_run
+
+
+def normalise_role(role: str) -> str:
+    """Role text compared for overlap: lowercase words, digits and punctuation removed."""
+    words = [w for w in "".join(c.lower() if c.isalpha() else " " for c in role).split() if w]
+    return " ".join(words)
+
+
+def tasks_hash(tasks: list[Task]) -> str:
+    """Hash of task content."""
+    raw = json.dumps([t.model_dump(mode="json") for t in tasks], sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+def _trial_seed(seed: int, variant_id: str, task_id: str, rep: int) -> int:
+    h = hashlib.sha256(f"{seed}|{variant_id}|{task_id}|{rep}".encode()).hexdigest()
+    return int(h[:8], 16) % (2**31)
+
+
+@dataclass
+class _VariantState:
+    variant: Variant
+    runnable: Any = None
+    build_error: str | None = None
+    budget_short: bool = False
+
+
+@dataclass
+class Audit:
+    """Runs the full experiment plan for one workflow."""
+
+    config: PruneConfig
+    adapter: Any
+    target: Any
+    tasks: list[Task]
+    store: Store
+    judge: JudgeClient | None = None
+    pricer: Pricer | None = None
+    progress: Progress | None = None
+    resume: bool = False
+    quick: bool = False
+    """Leave-one-out only (no combinations or final validation); used by ``prune check``."""
+    budget_usd: float | None = None
+    crash_after: int | None = None
+    """Test hook: raise :class:`AuditCrash` after this many new trials."""
+
+    workflow: Workflow | None = field(default=None, init=False)
+    runs_executed: int = field(default=0, init=False)
+    budget_stopped: bool = field(default=False, init=False)
+    cancel: CancellationToken = field(default_factory=CancellationToken, init=False)
+    warnings: list[str] = field(default_factory=list, init=False)
+
+    def __post_init__(self) -> None:
+        exp = self.config.experiment
+        self.exp = exp
+        self.budget = self.budget_usd if self.budget_usd is not None else exp.budget_usd
+        self.pricer = self.pricer or pricer_from_overrides(dict(self.config.pricing.overrides))
+        if self.judge is None and self._needs_judge():
+            self.judge = JudgeClient(self.config.scoring.judge, cache=self.store, pricer=self.pricer)
+        base = self.config.base_dir
+        self.quality_scorers: list[Scorer] = [
+            build_scorer(s, self.judge, base) for s in self.config.scoring.quality
+        ]
+        self.constraint_scorers: list[Scorer] = [
+            build_scorer(c.as_scorer(), self.judge, base)
+            for c in self.config.scoring.constraints
+            if c.metric not in BUILTIN_CONSTRAINT_METRICS
+        ]
+        self.constraints = self.config.constraints()
+        self.config_hash = hashlib.sha256(
+            f"{self.config.run_hash()}|{tasks_hash(self.tasks)}".encode()
+        ).hexdigest()[:16]
+        self.fixtures = FixtureStore(self.store.fixtures())
+        self._tasks = {t.id: t for t in self.tasks}
+        self._variants: dict[str, _VariantState] = {}
+        self._spent_trials = 0.0
+        self._est_per_trial = 0.0
+        self._base_cost = 0.0
+        self._base_n = 0
+        self._semaphore: asyncio.Semaphore | None = None
+        self._lock = asyncio.Lock()
+        self._comparisons: dict[str, Comparison] = {}
+
+    # ------------------------------------------------------------------ setup
+
+    def _needs_judge(self) -> bool:
+        types = [s.type for s in self.config.scoring.quality] + [
+            c.type for c in self.config.scoring.constraints if c.type
+        ]
+        return any(t in ("llm_judge", "reference_similarity") for t in types)
+
+    def discover(self) -> Workflow:
+        """Discover the workflow and apply ``protected`` from the config."""
+        if self.workflow is None:
+            wf = self.adapter.discover(self.target)
+            protected = set(self.config.workflow.protected)
+            unknown = protected - set(wf.agent_ids)
+            if unknown:
+                self.warnings.append(f"protected agents not found in workflow: {', '.join(sorted(unknown))}")
+            agents = [a.model_copy(update={"protected": a.protected or a.id in protected}) for a in wf.agents]
+            self.workflow = wf.model_copy(update={"agents": agents})
+        return self.workflow
+
+    def removal_reasons(self, removed: frozenset[str]) -> list[str]:
+        """Why ``removed`` cannot be taken out (empty when it can)."""
+        wf = self.discover()
+        return list(self.adapter.validate_removal(wf, removed))
+
+    def _state(self, removed: frozenset[str]) -> _VariantState:
+        v = Variant.of(removed)
+        st = self._variants.get(v.id)
+        if st is None:
+            st = _VariantState(variant=v)
+            try:
+                st.runnable = self.adapter.build_variant(self.target, removed)
+            except Exception as e:  # noqa: BLE001
+                st.build_error = f"{type(e).__name__}: {e}"
+            self._variants[v.id] = st
+        return st
+
+    # ------------------------------------------------------------------ trials
+
+    def _spent(self) -> float:
+        return self._spent_trials + (self.judge.spend_usd if self.judge else 0.0)
+
+    def _load_spend(self) -> None:
+        trials = self.store.trials(self.config_hash)
+        self._spent_trials = sum(t.cost_usd for t in trials)
+        base = [t for t in trials if t.variant_id == Variant.of().id]
+        self._base_cost = sum(t.cost_usd for t in base)
+        self._base_n = len(base)
+        if base:
+            self._est_per_trial = self._base_cost / self._base_n
+
+    def _score(self, task: Task, output: Any, error: str | None) -> tuple[dict[str, float], dict[str, float]]:
+        if error is not None:
+            return {}, {}
+        scores: dict[str, float] = {}
+        for s in self.quality_scorers:
+            try:
+                scores[s.name] = float(s.score(task, output))
+            except Exception as e:  # noqa: BLE001
+                scores[s.name] = 0.0
+                msg = f"scorer {s.name} failed: {type(e).__name__}: {e}"
+                if msg not in self.warnings:
+                    self.warnings.append(msg)
+        cvals: dict[str, float] = {}
+        for s in self.constraint_scorers:
+            try:
+                cvals[s.name] = float(s.score(task, output))
+            except Exception as e:  # noqa: BLE001
+                msg = f"constraint scorer {s.name} failed: {type(e).__name__}: {e}"
+                if msg not in self.warnings:
+                    self.warnings.append(msg)
+        return scores, cvals
+
+    async def _run_one(self, st: _VariantState, task: Task, rep: int, mode: Mode) -> Trial | None:
+        cached = self.store.get_trial(self.config_hash, st.variant.id, task.id, rep)
+        if cached is not None:
+            return cached
+        assert self._semaphore is not None
+        async with self._semaphore:
+            if self.cancel.cancelled:
+                return None
+            async with self._lock:
+                est = self._est_per_trial
+                if self._spent() + est > self.budget + 1e-12:
+                    self.budget_stopped = True
+                    st.budget_short = True
+                    return None
+                # Reserve the estimate so concurrent trials do not overshoot.
+                self._spent_trials += est
+            registry = ToolRegistry(
+                task_id=task.fixtures_id or task.id,
+                fixtures=self.fixtures,
+                mode=mode,
+                side_effect_tools=frozenset(self.config.workflow.side_effect_tools),
+                allow_live_reads=self.exp.allow_live_reads,
+            )
+            ctx = RunContext(
+                tools=registry,
+                usage=UsageCollector(self.pricer),
+                timeout_s=self.config.workflow.timeout_s,
+                cancel=self.cancel,
+                seed=_trial_seed(self.exp.seed, st.variant.id, task.id, rep),
+            )
+            if st.build_error is not None:
+                from prune_core.adapters.base import RunOutput
+
+                out = RunOutput(error=f"build failed: {st.build_error}")
+            else:
+                out = await self.adapter.run(st.runnable, task, ctx)
+            scores, cvals = await asyncio.to_thread(self._score, task, out.output, out.error)
+            calls = out.calls
+            cost_known = all(c.cost_usd is not None for c in calls)
+            trial = Trial(
+                variant_id=st.variant.id,
+                task_id=task.id,
+                repeat_index=rep,
+                output=_jsonable(out.output),
+                scores=scores,
+                constraint_values=cvals,
+                constraint_flags={},
+                tokens_in=sum(c.tokens_in for c in calls),
+                tokens_out=sum(c.tokens_out for c in calls),
+                cost_usd=sum(c.cost_usd or 0.0 for c in calls),
+                cost_known=cost_known,
+                latency_ms=out.latency_ms,
+                error=out.error,
+                calls=calls,
+                fixture_miss=registry.misses > 0,
+                tool_calls=registry.calls,
+                fixture_misses=registry.misses,
+                tools_by_agent={k: sorted(v) for k, v in registry.by_agent.items()},
+            )
+            self.store.put_trial(self.config_hash, trial)
+            for key, value in list(self.fixtures.new.items()):
+                self.store.put_fixture(key, value)
+                self.fixtures.new.pop(key, None)
+            async with self._lock:
+                self._spent_trials += trial.cost_usd - est
+                self.runs_executed += 1
+                if st.variant.is_baseline:
+                    self._base_cost += trial.cost_usd
+                    self._base_n += 1
+                    self._est_per_trial = self._base_cost / self._base_n
+                if self.crash_after is not None and self.runs_executed >= self.crash_after:
+                    self.cancel.cancel()
+                    raise AuditCrash(f"simulated crash after {self.runs_executed} trials")
+            return trial
+
+    async def _run_jobs(self, jobs: list[tuple[_VariantState, Task, int, Mode]], label: str) -> None:
+        if not jobs or self.cancel.cancelled:
+            return
+        rng = random.Random(f"{self.exp.seed}|{label}")
+        jobs = list(jobs)
+        rng.shuffle(jobs)
+        total = len(jobs)
+        done = 0
+
+        async def one(job: tuple[_VariantState, Task, int, Mode]) -> None:
+            nonlocal done
+            await self._run_one(*job)
+            done += 1
+            if self.progress:
+                self.progress(label, done, total)
+
+        results = await asyncio.gather(*(one(j) for j in jobs), return_exceptions=True)
+        for r in results:
+            if isinstance(r, AuditCrash):
+                raise r
+            if isinstance(r, BaseException):
+                raise r
+
+    def _trials(self, variant: Variant) -> list[Trial]:
+        return self.store.trials(self.config_hash, variant.id)
+
+    def _repeats_by_task(self, variant: Variant) -> Counter[str]:
+        return Counter(t.task_id for t in self._trials(variant))
+
+    def _mode(self, rep: int, baseline: bool, task: Task | None = None) -> Mode:
+        m = self.exp.mocking
+        if m == "off":
+            return "off"
+        if task is not None and task.fixtures_id:
+            return "replay"  # fixtures imported from traces are replayed, never re-recorded
+        if m == "record_replay" and baseline and rep == 0:
+            return "record"
+        return "replay"
+
+    async def _ensure(self, removed: frozenset[str], repeats: int, task_ids: list[str] | None = None,
+                      label: str = "") -> None:
+        """Make sure every task has at least ``repeats`` trials for this variant."""
+        st = self._state(removed)
+        ids = task_ids if task_ids is not None else [t.id for t in self.tasks]
+        jobs = []
+        for tid in ids:
+            for rep in range(repeats):
+                jobs.append((st, self._tasks[tid], rep, self._mode(rep, st.variant.is_baseline, self._tasks[tid])))
+        if st.variant.is_baseline and self.exp.mocking == "record_replay":
+            await self._run_jobs([j for j in jobs if j[2] == 0], label or "baseline (record)")
+            await self._run_jobs([j for j in jobs if j[2] != 0], label or "baseline")
+        else:
+            await self._run_jobs(jobs, label or st.variant.label)
+
+    def _complete(self, removed: frozenset[str], repeats: int) -> bool:
+        counts = self._repeats_by_task(Variant.of(removed))
+        return all(counts.get(t.id, 0) >= repeats for t in self.tasks)
+
+    def _compare(self, removed: frozenset[str]) -> Comparison:
+        base = self._trials(Variant.of())
+        var = self._trials(Variant.of(removed))
+        seed = int(hashlib.sha256(f"{self.exp.seed}|{sorted(removed)}".encode()).hexdigest()[:8], 16)
+        c = compare(base, var, self.constraints, self.exp.equivalence_margin, self.exp.confidence,
+                    self.exp.bootstrap_resamples, seed)
+        self._comparisons[Variant.of(removed).id] = c
+        return c
+
+    async def _adaptive(self, sets: list[frozenset[str]]) -> dict[frozenset[str], Comparison]:
+        """Compare variants and add repeats where verdicts are insufficient (spec 10.1 step 3)."""
+        base_v = Variant.of()
+        comps = {s: self._compare(s) for s in sets}
+        while not self.budget_stopped and not self.cancel.cancelled:
+            pending = [s for s, c in comps.items() if c.verdict is Verdict.INSUFFICIENT]
+            if not pending:
+                break
+            base_counts = self._repeats_by_task(base_v)
+            base_extra: set[str] = set()
+            jobs: list[tuple[_VariantState, Task, int, Mode]] = []
+            for s in pending:
+                v = Variant.of(s)
+                counts = self._repeats_by_task(v)
+                var_trials = self._trials(v) + self._trials(base_v)
+                variances = task_variance(var_trials)
+                candidates = [t.id for t in self.tasks if counts.get(t.id, 0) < self.exp.max_repeats]
+                if not candidates:
+                    continue
+                candidates.sort(key=lambda k: variances.get(k, 0.0), reverse=True)
+                chosen = candidates[: max(1, math.ceil(len(candidates) / 2))]
+                st = self._state(s)
+                for tid in chosen:
+                    jobs.append((st, self._tasks[tid], counts.get(tid, 0), "replay"))
+                    if base_counts.get(tid, 0) <= counts.get(tid, 0):
+                        base_extra.add(tid)
+            if not jobs:
+                break
+            bst = self._state(frozenset())
+            base_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
+            for tid in sorted(base_extra):
+                rep = base_counts.get(tid, 0)
+                if rep < self.exp.max_repeats:
+                    base_jobs.append((bst, self._tasks[tid], rep, self._mode(rep, True, self._tasks[tid])))
+            await self._run_jobs(base_jobs + jobs, "adaptive repeats")
+            comps = {s: self._compare(s) for s in sets}
+        return comps
+
+    # ------------------------------------------------------------------ plan
+
+    async def plan(self) -> Plan:
+        """Count planned runs and estimate cost (spec 10.2 ``--dry-run``).
+
+        When no baseline trial is stored yet, one baseline trial is run to measure cost;
+        it is stored and reused by the real audit.
+        """
+        wf = self.discover()
+        removable, not_rem = self._removable(wf)
+        n = len(self.tasks)
+        mn, mx = self.exp.min_repeats, self.exp.max_repeats
+        k = len(removable)
+        combos = max(0, min(self.exp.max_combination_size, k) - 1) * k
+        self._load_spend()
+        if self._est_per_trial == 0 and self.tasks:
+            self._semaphore = asyncio.Semaphore(1)
+            st = self._state(frozenset())
+            await self._run_one(st, self.tasks[0], 0, self._mode(0, True, self.tasks[0]))
+            self._load_spend()
+        cost = self._est_per_trial if self._est_per_trial > 0 else None
+        return Plan(
+            n_tasks=n, removable=removable, not_removable=not_rem,
+            baseline_runs=n * mn, leave_one_out_runs=k * n * mn,
+            max_adaptive_runs=(k + 1) * n * (mx - mn),
+            max_combination_runs=0 if self.quick else combos * n * mx,
+            max_validation_runs=0 if self.quick else 2 * n * mx,
+            cost_per_run=cost, cached_runs=self.store.count_trials(self.config_hash),
+        )
+
+    def _removable(self, wf: Workflow) -> tuple[list[str], dict[str, list[str]]]:
+        removable: list[str] = []
+        not_rem: dict[str, list[str]] = {}
+        for a in wf.agent_ids:
+            reasons = self.removal_reasons(frozenset({a}))
+            if reasons:
+                not_rem[a] = reasons
+            else:
+                removable.append(a)
+        return removable, not_rem
+
+    # ------------------------------------------------------------------ run
+
+    async def run(self) -> AuditResult:
+        """Run the audit and return the result (partial when the budget stops it)."""
+        started = datetime.now(UTC)
+        if not self.resume:
+            self.store.delete_trials(self.config_hash)
+        self._semaphore = asyncio.Semaphore(self.exp.concurrency)
+        self._load_spend()
+        wf = self.discover()
+        mn = self.exp.min_repeats
+
+        # 1. Baseline
+        await self._ensure(frozenset(), mn, label="baseline")
+        self._mark_side_effects()
+        wf = self.discover()
+        removable, not_rem = self._removable(wf)
+
+        # 2. Leave-one-out
+        singles = [frozenset({a}) for a in removable]
+        loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
+        for s in singles:
+            st = self._state(s)
+            for t in self.tasks:
+                for rep in range(mn):
+                    loo_jobs.append((st, t, rep, "replay"))
+        await self._run_jobs(loo_jobs, "leave-one-out")
+
+        # 3. Adaptive repeats
+        baseline_ok = self._complete(frozenset(), mn)
+        comps: dict[frozenset[str], Comparison] = {}
+        if baseline_ok:
+            comps = await self._adaptive(singles)
+
+        findings = self._findings(wf, removable, not_rem, comps, baseline_ok)
+
+        # 4-6. Overlap, combinations, validation
+        overlapping: list[tuple[str, str]] = []
+        tested: list[CutSet] = []
+        recommended = CutSet(removed=frozenset(), note="nothing can be cut")
+        alternatives: list[CutSet] = []
+        if baseline_ok and not self.quick:
+            cuttable = [f for f in findings if f.verdict.is_cuttable]
+            overlapping = self._overlaps(cuttable, wf)
+            cut, tested = await self._greedy(cuttable, overlapping)
+            recommended = await self._validate(cut)
+            alternatives = [c for c in tested if c.verdict is not None and c.verdict.is_cuttable
+                            and c.removed != recommended.removed]
+        elif baseline_ok and self.quick:
+            cuttable = [f for f in findings if f.verdict.is_cuttable]
+            alternatives = [self._cutset(frozenset({f.agent_id})) for f in cuttable]
+
+        if self.budget_stopped:
+            self.warnings.append(
+                f"budget of ${self.budget:.2f} reached: unfinished variants are marked insufficient")
+        return self._result(wf, findings, recommended, alternatives, tested, overlapping, started)
+
+    def _mark_side_effects(self) -> None:
+        side = set(self.config.workflow.side_effect_tools)
+        if not side or self.workflow is None:
+            return
+        used: dict[str, set[str]] = defaultdict(set)
+        for t in self._trials(Variant.of()):
+            for agent, tools in t.tools_by_agent.items():
+                used[agent].update(tools)
+        agents = [
+            a.model_copy(update={"has_side_effects": a.has_side_effects or bool(used.get(a.id, set()) & side)})
+            for a in self.workflow.agents
+        ]
+        self.workflow = self.workflow.model_copy(update={"agents": agents})
+
+    def _cost_share(self) -> dict[str, float]:
+        per_agent: dict[str, float] = defaultdict(float)
+        trials = self._trials(Variant.of())
+        use_cost = all(t.cost_known for t in trials) and sum(t.cost_usd for t in trials) > 0
+        for t in trials:
+            for c in t.calls:
+                per_agent[c.agent_id] += (c.cost_usd or 0.0) if use_cost else (c.tokens_in + c.tokens_out)
+        total = sum(per_agent.values())
+        return {k: v / total for k, v in sorted(per_agent.items())} if total > 0 else {}
+
+    def _findings(self, wf: Workflow, removable: list[str], not_rem: dict[str, list[str]],
+                  comps: dict[frozenset[str], Comparison], baseline_ok: bool) -> list[AgentFinding]:
+        share = self._cost_share()
+        out: list[AgentFinding] = []
+        for a in wf.agent_ids:
+            if a in not_rem:
+                out.append(AgentFinding(agent_id=a, verdict=Verdict.NOT_REMOVABLE, reason="; ".join(not_rem[a]),
+                                        cost_share=share.get(a, 0.0)))
+                continue
+            s = frozenset({a})
+            c = comps.get(s)
+            st = self._variants.get(Variant.of(s).id)
+            short = (not baseline_ok) or (st is not None and st.budget_short) or not self._complete(
+                s, self.exp.min_repeats)
+            if c is None or (short and self.budget_stopped):
+                out.append(AgentFinding(
+                    agent_id=a, verdict=Verdict.INSUFFICIENT, reason="budget" if self.budget_stopped else
+                    "no trials", cost_share=share.get(a, 0.0),
+                    quality_delta=c.quality if c else None, n_tasks=c.n_tasks if c else 0,
+                    n_trials=c.n_trials if c else 0))
+                continue
+            reason = None
+            if c.verdict is Verdict.INSUFFICIENT:
+                reason = "budget" if self.budget_stopped else "confidence interval spans the margin"
+            elif c.verdict is Verdict.KEEP and c.breaches:
+                reason = "breaks constraints: " + ", ".join(c.breaches)
+            out.append(AgentFinding(
+                agent_id=a, verdict=c.verdict, reason=reason, quality_delta=c.quality, cost_delta=c.cost,
+                token_delta=c.tokens, latency_delta=c.latency, constraint_results=c.constraints,
+                constraint_breaches=c.breaches, n_tasks=c.n_tasks, n_trials=c.n_trials,
+                cost_share=share.get(a, 0.0), fixture_miss_rate=c.fixture_miss_rate,
+                low_confidence=c.low_confidence, worst_tasks=self._with_inputs(c),
+            ))
+        return out
+
+    def _with_inputs(self, c: Comparison) -> list[Any]:
+        return [w.model_copy(update={"input": self._tasks[w.task_id].input}) for w in c.worst_tasks]
+
+    def _overlaps(self, cuttable: list[AgentFinding], wf: Workflow) -> list[tuple[str, str]]:
+        pairs: list[tuple[str, str]] = []
+        for i, fa in enumerate(cuttable):
+            for fb in cuttable[i + 1:]:
+                ra, rb = normalise_role(wf.agent(fa.agent_id).role), normalise_role(wf.agent(fb.agent_id).role)
+                ca = self._comparisons.get(Variant.of({fa.agent_id}).id)
+                cb = self._comparisons.get(Variant.of({fb.agent_id}).id)
+                corr = correlation(ca.task_deltas, cb.task_deltas) if ca and cb else None
+                if (ra and ra == rb) or (corr is not None and corr > 0.5):
+                    pairs.append((fa.agent_id, fb.agent_id))
+        return pairs
+
+    def _cutset(self, removed: frozenset[str], validated: bool = False, note: str | None = None) -> CutSet:
+        c = self._comparisons.get(Variant.of(removed).id) or self._compare(removed)
+        return CutSet(
+            removed=removed, quality_delta=c.quality,
+            cost_saving_pct=-(c.cost.point) if c.cost is not None else 0.0,
+            token_saving_pct=-(c.tokens.point) if c.tokens is not None else 0.0,
+            latency_saving_pct=-(c.latency.point) if c.latency is not None else 0.0,
+            passes_constraints=all(r.passed for r in c.constraints),
+            validated=validated, verdict=c.verdict, note=note,
+        )
+
+    async def _evaluate(self, removed: frozenset[str]) -> Comparison:
+        if self.budget_stopped:
+            return self._compare(removed)
+        await self._ensure(removed, self.exp.min_repeats, label=Variant.of(removed).label)
+        comps = await self._adaptive([removed])
+        return comps[removed]
+
+    async def _greedy(self, cuttable: list[AgentFinding],
+                      overlapping: list[tuple[str, str]]) -> tuple[list[str], list[CutSet]]:
+        """Greedy combination search (spec 10.1 step 5)."""
+        def saving(f: AgentFinding) -> float:
+            ci = f.cost_delta if f.cost_delta is not None else f.token_delta
+            return -ci.point if ci is not None else 0.0
+
+        order = sorted(cuttable, key=saving, reverse=True)
+        partners: dict[str, set[str]] = defaultdict(set)
+        for a, b in overlapping:
+            partners[a].add(b)
+            partners[b].add(a)
+        cut: list[str] = []
+        tested: list[CutSet] = []
+        for f in order:
+            if len(cut) >= self.exp.max_combination_size or self.budget_stopped:
+                break
+            cand = frozenset([*cut, f.agent_id])
+            if self.removal_reasons(cand):
+                tested.append(CutSet(removed=cand, note="invalid removal: " + "; ".join(self.removal_reasons(cand))))
+                continue
+            ok = True
+            for p in sorted(partners[f.agent_id] & set(cut)):
+                pair = frozenset({p, f.agent_id})
+                if pair == cand:
+                    continue
+                pc = await self._evaluate(pair)
+                tested.append(self._cutset(pair, note="overlapping pair tested together"))
+                if not pc.verdict.is_cuttable:
+                    ok = False
+            if not ok:
+                continue
+            c = await self._evaluate(cand) if len(cand) > 1 else self._comparisons[Variant.of(cand).id]
+            if len(cand) > 1:
+                tested.append(self._cutset(cand))
+            if c.verdict.is_cuttable:
+                cut.append(f.agent_id)
+        return cut, tested
+
+    async def _validate(self, cut: list[str]) -> CutSet:
+        """Final validation with ``max_repeats`` (spec 10.1 step 6)."""
+        cut = list(cut)
+        mx = self.exp.max_repeats
+        while cut:
+            removed = frozenset(cut)
+            await self._ensure(frozenset(), mx, label="validation (baseline)")
+            await self._ensure(removed, mx, label="validation")
+            if self.budget_stopped:
+                return self._cutset(removed, validated=False, note="not validated: budget reached")
+            c = self._compare(removed)
+            if c.verdict.is_cuttable:
+                return self._cutset(removed, validated=True)
+            cut.pop()
+        return CutSet(removed=frozenset(), validated=False, note="nothing can be cut")
+
+    # ------------------------------------------------------------------ result
+
+    def _result(self, wf: Workflow, findings: list[AgentFinding], recommended: CutSet,
+                alternatives: list[CutSet], tested: list[CutSet], overlapping: list[tuple[str, str]],
+                started: datetime) -> AuditResult:
+        base = self._trials(Variant.of())
+        task_q: dict[str, list[float]] = defaultdict(list)
+        task_c: dict[str, list[float]] = defaultdict(list)
+        task_t: dict[str, list[float]] = defaultdict(list)
+        for t in base:
+            task_q[t.task_id].append(t.quality)
+            task_c[t.task_id].append(t.cost_usd)
+            task_t[t.task_id].append(t.tokens)
+        lat = [t.latency_ms for t in base]
+        cost_known = all(t.cost_known for t in base)
+        summary = BaselineSummary(
+            quality_mean=float(np.mean([np.mean(v) for v in task_q.values()])) if task_q else 0.0,
+            cost_per_task=float(np.mean([np.mean(v) for v in task_c.values()])) if task_c else 0.0,
+            tokens_per_task=float(np.mean([np.mean(v) for v in task_t.values()])) if task_t else 0.0,
+            latency_mean_ms=float(np.mean(lat)) if lat else 0.0,
+            latency_p95_ms=float(np.percentile(lat, 95)) if lat else 0.0,
+            failure_rate=float(np.mean([t.error is not None for t in base])) if base else 0.0,
+            n_tasks=len(task_q), n_trials=len(base), cost_known=cost_known, cost_share=self._cost_share(),
+        )
+        warnings = list(self.warnings)
+        if not cost_known:
+            warnings.append("some models have no known price: savings are shown as token savings")
+        miss_rates = {}
+        for st in self._variants.values():
+            trials = self._trials(st.variant)
+            if trials:
+                rate = sum(t.fixture_miss for t in trials) / len(trials)
+                miss_rates[st.variant.label] = rate
+                if rate > 0.10:
+                    warnings.append(f"{st.variant.label}: {rate:.0%} of trials had tool calls with no fixture "
+                                    "(verdicts are low confidence)")
+        agreement = None
+        if self.judge is not None:
+            agreement = load_calibration(self.calibration_path())
+            if agreement is None:
+                warnings.append("LLM judge not calibrated: run `prune calibrate`")
+            elif agreement < 0.8:
+                warnings.append(f"low judge agreement: {agreement:.0%} (under 80%)")
+        spend = sum(t.cost_usd for t in self.store.trials(self.config_hash))
+        return AuditResult(
+            workflow=wf,
+            config_hash=self.config_hash,
+            baseline=summary,
+            findings=findings,
+            recommended=recommended,
+            alternatives=alternatives,
+            combinations_tested=tested,
+            overlapping_pairs=overlapping,
+            spend_usd=spend + (self.judge.spend_usd if self.judge else 0.0),
+            judge_spend_usd=self.judge.spend_usd if self.judge else 0.0,
+            started_at=started,
+            finished_at=datetime.now(UTC),
+            prune_version=__version__,
+            settings={
+                **self.exp.model_dump(mode="json"),
+                "budget_usd": self.budget,
+                "quick": self.quick,
+                "n_tasks": len(self.tasks),
+                "adapter": self.config.workflow.adapter,
+                "scorers": [s.name for s in self.config.scoring.quality],
+                "constraints": [c.model_dump(mode="json") for c in self.constraints],
+                "pricing_last_updated": self.pricer.last_updated if self.pricer else "unknown",
+            },
+            warnings=warnings,
+            stopped_by_budget=self.budget_stopped,
+            judge_agreement=agreement,
+            fixture_miss_rates=miss_rates,
+        )
+
+    def calibration_path(self) -> Path:
+        """Where ``prune calibrate`` stores its result."""
+        return self.config.resolve(self.config.output.dir) / "calibration.json"
+
+
+def _jsonable(value: Any) -> Any:
+    try:
+        json.dumps(value)
+        return value
+    except (TypeError, ValueError):
+        if hasattr(value, "model_dump"):
+            try:
+                return value.model_dump(mode="json")
+            except Exception:  # noqa: BLE001
+                pass
+        return str(value)

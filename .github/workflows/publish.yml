@@ -1,0 +1,32 @@
+# Publish every package to PyPI on a version tag (trusted publishing).
+name: publish
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: |
+          for p in packages/prune_core packages/prune_cli packages/prune_langgraph packages/prune_crewai packages/prune_openai_agents .; do
+            uv build "$p" --out-dir dist
+          done
+      - name: Install the wheels in a clean venv and run the quickstart
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install --find-links dist prune-agents
+          /tmp/clean/bin/pip show prune-agents-cli prune-agents-core
+          cd examples/support_team && /tmp/clean/bin/prune audit
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - uses: pypa/gh-action-pypi-publish@release/v1

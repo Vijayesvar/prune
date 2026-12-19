@@ -1,0 +1,10 @@
+.venv
+**/__pycache__
+**/.prune
+**/node_modules
+hosted/web/.next
+.git
+.mypy_cache
+.pytest_cache
+.ruff_cache
+*.sqlite
