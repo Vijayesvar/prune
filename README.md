@@ -9,7 +9,7 @@ a recommended smaller team that has been validated as a whole, and a report you 
 someone else. Prune never changes your live system: it only reads, runs experiments and writes
 files into its own output folder.
 
-Works with LangGraph, CrewAI, the OpenAI Agents SDK and plain Python.
+Works with LangGraph, CrewAI, the OpenAI Agents SDK and plain Python. Website: <https://prune-agents.vercel.app>
 
 ## 60-second quickstart
 
