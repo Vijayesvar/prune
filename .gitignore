@@ -24,3 +24,6 @@ hosted/web/.next/
 # Local secrets
 .env
 .env.local
+
+# Vercel
+.vercel/
