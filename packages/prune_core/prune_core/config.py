@@ -194,6 +194,16 @@ class PricingConfig(_Strict):
     overrides: dict[str, PriceOverride] = Field(default_factory=dict)
 
 
+class TracesConfig(_Strict):
+    """The ``traces`` section, used by ``prune traces``.
+
+    ``agent_aliases`` maps a name as it appears in your traces to the agent id in your code, for
+    agents whose span or run name differs, e.g. ``{"Customer Triage": triage}``.
+    """
+
+    agent_aliases: dict[str, str] = Field(default_factory=dict)
+
+
 class DowngradeConfig(_Strict):
     """The ``downgrade`` section: try each agent on a cheaper model.
 
@@ -241,6 +251,7 @@ class PruneConfig(_Strict):
     pricing: PricingConfig = Field(default_factory=PricingConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
     downgrade: DowngradeConfig | None = None
+    traces: TracesConfig = Field(default_factory=TracesConfig)
 
     base_dir: Path = Field(default=Path("."), exclude=True)
     """Directory relative paths are resolved against (the config's folder)."""
@@ -266,6 +277,7 @@ class PruneConfig(_Strict):
                 "base_dir": True,
                 "output": True,
                 "downgrade": True,
+                "traces": True,
                 "experiment": {"budget_usd", "concurrency", "min_repeats", "max_repeats",
                                "max_combination_size", "confidence", "equivalence_margin",
                                "bootstrap_resamples"},

@@ -1,0 +1,1034 @@
+[
+ {
+  "id": "o0",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o0-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o0-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o0-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o0-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o0-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o0-d",
+    "name": "reviewer",
+    "type": "general",
+    "output": "ok"
+   }
+  ]
+ },
+ {
+  "id": "o1",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o1-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o1-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o1-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o1-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o1-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o1-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o2",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o2-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o2-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o2-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o2-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o2-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o2-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o3",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o3-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o3-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o3-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o3-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o3-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o3-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o4",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o4-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o4-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o4-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o4-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o4-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o4-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o5",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o5-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o5-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o5-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o5-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o5-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o5-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o6",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o6-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o6-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o6-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o6-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o6-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o6-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o7",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o7-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o7-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o7-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o7-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o7-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o7-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o8",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o8-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o8-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o8-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o8-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o8-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o8-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o9",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o9-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o9-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o9-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o9-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o9-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o9-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o10",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o10-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o10-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o10-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o10-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o10-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o10-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o11",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o11-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o11-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o11-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o11-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o11-c",
+    "name": "writer",
+    "type": "general",
+    "output": ""
+   },
+   {
+    "id": "o11-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o12",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o12-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o12-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o12-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o12-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o12-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o12-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o13",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o13-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o13-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o13-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o13-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o13-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o13-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o14",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o14-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o14-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o14-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o14-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o14-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o14-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o15",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o15-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o15-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o15-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o15-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o15-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o15-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o16",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o16-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o16-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o16-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o16-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o16-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o16-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o17",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o17-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o17-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o17-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o17-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o17-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o17-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o18",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o18-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o18-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o18-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o18-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o18-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o18-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o19",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o19-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o19-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o19-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o19-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o19-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o19-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o20",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o20-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o20-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o20-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o20-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o20-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o20-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o21",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o21-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o21-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o21-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o21-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o21-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o21-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o22",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o22-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o22-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o22-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o22-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o22-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o22-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ },
+ {
+  "id": "o23",
+  "name": "support",
+  "spans": [
+   {
+    "id": "o23-a",
+    "name": "triage",
+    "type": "general",
+    "output": {
+     "route": "research"
+    }
+   },
+   {
+    "id": "o23-a1",
+    "name": "gpt",
+    "type": "llm",
+    "parent_span_id": "o23-a",
+    "usage": {
+     "total_tokens": 100
+    }
+   },
+   {
+    "id": "o23-b",
+    "name": "researcher",
+    "type": "general",
+    "output": {
+     "facts": "x"
+    }
+   },
+   {
+    "id": "o23-c",
+    "name": "writer",
+    "type": "general",
+    "output": "reply"
+   },
+   {
+    "id": "o23-d",
+    "name": "lookup_order",
+    "type": "tool",
+    "output": "x"
+   }
+  ]
+ }
+]

@@ -33,6 +33,18 @@ from prune_core.report import (
     saving_of,
     write_outputs,
 )
+from prune_core.traces import (
+    DEFAULT_MIN_RUNS,
+    NO_CHARGE,
+    STATUS_LABEL,
+    AgentMatcher,
+    TraceReport,
+    TraceStatus,
+    dead_line,
+    read_runs,
+    summarise,
+    write_trace_outputs,
+)
 from rich.console import Console
 from rich.markup import escape
 from rich.progress import BarColumn, Progress, TaskProgressColumn, TextColumn
@@ -457,7 +469,8 @@ def init(
     console.print("Next steps:\n"
                   "  1. Check the target. [bold]prune discover[/] shows your agents.\n"
                   "  2. Replace the TODO tasks, or run [bold]prune dataset import[/].\n"
-                  "  3. Run [bold]prune audit --dry-run[/] to see the run count and cost.")
+                  "  3. Run [bold]prune audit --dry-run[/] to see the run count and cost.\n"
+                  "Have traces? Run [bold]prune traces traces.json --from langsmith[/] first, free.")
 
 
 @app.command()
@@ -495,7 +508,7 @@ def _print_discovery(cfg: PruneConfig) -> None:
 
 
 def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: bool = False,
-               show_progress: bool = True) -> tuple[AuditResult, Any]:
+               show_progress: bool = True, trace_idle: dict[str, str] | None = None) -> tuple[AuditResult, Any]:
     from prune_core.engine import Audit
 
     store = _store(cfg)
@@ -508,7 +521,8 @@ def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: b
         raise
     prog, cb = _progress()
     audit = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store,
-                  progress=cb if show_progress else None, resume=resume, budget_usd=budget, quick=quick)
+                  progress=cb if show_progress else None, resume=resume, budget_usd=budget, quick=quick,
+                  trace_idle=dict(trace_idle or {}))
     try:
         with prog:
             result = asyncio.run(audit.run())
@@ -524,9 +538,14 @@ def audit(
     resume: bool = typer.Option(False, "--resume", help="Skip trials already stored for this config."),
     budget: float | None = typer.Option(None, "--budget", help="Override experiment.budget_usd."),
     out: Path | None = typer.Option(None, "--out", help="Output folder (default: output.dir/<timestamp>)."),
+    traces_file: Path | None = typer.Option(None, "--traces", help="Trace export to check for dead agents "
+                                            "first; they are reported as never ran and not tested."),
+    trace_source: str | None = typer.Option(None, "--from", help="Format of --traces: langsmith, otel, opik."),
 ) -> None:
     """Run the full experiment plan and write outputs."""
     cfg = _load(config)
+    if traces_file is not None and trace_source is None:
+        raise _fail("--traces needs --from langsmith, otel or opik")
     if dry_run:
         from prune_core.engine import Audit
 
@@ -558,9 +577,21 @@ def audit(
             console.print(f"Estimated cost: ${rng[0]:.4f} – ${rng[1]:.4f} "
                           f"(budget ${budget or cfg.experiment.budget_usd:.2f})")
         raise typer.Exit(EXIT_OK)
-    result, adapter = _run_audit(cfg, resume=resume, budget=budget)
+    trace_rep = None
+    idle: dict[str, str] = {}
+    if traces_file is not None and trace_source is not None:
+        trace_rep = _trace_report(cfg, traces_file, trace_source, DEFAULT_MIN_RUNS)
+        for stat in trace_rep.dead:
+            idle[stat.agent_id] = (f"made no call in {trace_rep.n_runs} of {trace_rep.n_runs} runs in "
+                                   f"{traces_file.name} ({stat.note}), so removing it was not tested. Check the "
+                                   "routing before deleting it")
+        if idle:
+            console.print(f"From the traces: {escape(', '.join(idle))} never ran; skipping their removal tests.")
+    result, adapter = _run_audit(cfg, resume=resume, budget=budget, trace_idle=idle)
     out_dir = out or _out_dir(cfg)
     paths = write_outputs(result, out_dir, list(cfg.output.formats), _slim_outputs(adapter, cfg, result))
+    if trace_rep is not None:
+        write_trace_outputs(trace_rep, out_dir)
     print_summary(result)
     console.print(f"Reports written to [bold]{escape(_show(out_dir))}[/]: " + ", ".join(p.name for p in paths.values()))
     if out is None:
@@ -570,6 +601,86 @@ def audit(
     if result.stopped_by_budget:
         err.print("[yellow]The budget stopped the audit. Re-run with --resume and a higher --budget.[/]")
         raise typer.Exit(EXIT_BUDGET)
+
+
+# ---------------------------------------------------------------- traces
+
+
+def _trace_report(cfg: PruneConfig, file: Path, source: str, min_runs: int) -> TraceReport:
+    """Expected agents from the team definition, invoked agents from the trace file."""
+    adapter, target = _adapter_and_target(cfg)
+    try:
+        wf = adapter.discover(target)
+    except Exception as e:  # noqa: BLE001 - the user's code
+        raise _fail(f"could not discover the workflow: {e}") from e
+    match = AgentMatcher(wf.agent_ids, dict(cfg.traces.agent_aliases))
+    try:
+        runs = read_runs(source, file, match)
+    except DatasetError as e:
+        raise _fail(str(e)) from e
+    if not runs:
+        raise _fail(f"{file}: no runs found in this {source} export")
+    return summarise(runs, wf.agent_ids, workflow=wf.name, framework=wf.framework, source=source,
+                     file=file.name, min_runs=min_runs)
+
+
+TRACE_COLOURS = {TraceStatus.DEAD: "bold red", TraceStatus.RARE: "yellow", TraceStatus.ERRORS: "red",
+                 TraceStatus.EMPTY: "yellow", TraceStatus.OK: "green", TraceStatus.UNKNOWN: "dim"}
+
+
+def print_trace_summary(rep: TraceReport, out: Console = console) -> None:
+    """Rich table of agents with their trace status, then one line per dead agent."""
+    table = Table(title=f"Prune traces: {escape(rep.workflow)} ({rep.n_runs} runs)", title_justify="left")
+    _agent_col(table, [a.agent_id for a in rep.agents])
+    for col, just in (("Status", "left"), ("Runs called", "right"), ("Errors", "right"),
+                      ("Empty", "right"), ("Token share", "right")):
+        table.add_column(col, justify=just)  # type: ignore[arg-type]
+    for a in rep.agents:
+        table.add_row(escape(a.agent_id), f"[{TRACE_COLOURS[a.status]}]{STATUS_LABEL[a.status]}[/]",
+                      f"{a.runs_called} / {rep.n_runs}", str(a.runs_errored), str(a.runs_empty),
+                      "n/a" if a.token_share is None else f"{a.token_share:.0%}")
+    out.print(table)
+    if rep.n_runs < rep.min_runs:
+        out.print(f"[yellow]Only {rep.n_runs} runs: Prune needs at least {rep.min_runs} (--min-runs) to call an "
+                  "agent dead or rare, so every status is 'not enough traces'.[/]")
+    for a in rep.dead:
+        out.print(f"[bold red]dead:[/] {escape(dead_line(a, rep.n_runs))}")
+    for a in rep.agents:
+        if a.status is not TraceStatus.DEAD and a.runs_routed_not_run:
+            out.print(f"[yellow]note:[/] {escape(a.agent_id)}: {escape(a.note)}")
+    if rep.unmatched_names:
+        out.print("[dim]Names in the traces that match no agent: " + escape(", ".join(rep.unmatched_names))
+                  + " (map them with traces.agent_aliases in prune.yaml)[/]")
+    out.print(NO_CHARGE)
+
+
+@app.command()
+def traces(
+    file: Path = typer.Argument(..., help="Trace export: JSON or JSONL."),
+    source: str = typer.Option(..., "--from", help="langsmith, otel or opik."),
+    config: Path = CONFIG_OPT,
+    min_runs: int = typer.Option(DEFAULT_MIN_RUNS, "--min-runs", help="Runs needed before an agent is "
+                                                                     "called dead or rare."),
+    fail_on_idle: bool = typer.Option(False, "--fail-on-idle", help="Exit 3 when any agent is dead (for CI "
+                                                                   "and cron)."),
+    out: Path | None = typer.Option(None, "--out", help="Output folder (default: output.dir/traces/<timestamp>)."),
+) -> None:
+    """Find agents that never run, from exported traces. Free: no model calls, no eval set."""
+    cfg = _load(config)
+    rep = _trace_report(cfg, file, source, min_runs)
+    out_dir = out or cfg.resolve(cfg.output.dir) / "traces" / datetime.now().strftime("%Y%m%d-%H%M%S")
+    paths = write_trace_outputs(rep, out_dir)
+    print_trace_summary(rep)
+    console.print(f"Written to [bold]{escape(_show(out_dir))}[/]: " + ", ".join(p.name for p in paths.values()))
+    if out is None:
+        import shutil
+
+        latest = cfg.resolve(cfg.output.dir) / LATEST
+        latest.mkdir(parents=True, exist_ok=True)
+        for p in paths.values():
+            shutil.copyfile(p, latest / p.name)
+    if fail_on_idle and rep.dead:
+        raise typer.Exit(EXIT_CHECK)
 
 
 @app.command()

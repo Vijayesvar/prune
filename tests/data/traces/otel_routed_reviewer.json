@@ -1,0 +1,2356 @@
+{
+ "spans": [
+  {
+   "trace_id": "t0",
+   "span_id": "t0-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-tri",
+   "parent_id": "t0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-tri-llm",
+   "parent_id": "t0-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-res",
+   "parent_id": "t0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-res-llm",
+   "parent_id": "t0-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-wri",
+   "parent_id": "t0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-wri-llm",
+   "parent_id": "t0-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t0",
+   "span_id": "t0-handoff",
+   "parent_id": "t0-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-tri",
+   "parent_id": "t1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-tri-llm",
+   "parent_id": "t1-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-res",
+   "parent_id": "t1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-res-llm",
+   "parent_id": "t1-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-wri",
+   "parent_id": "t1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-wri-llm",
+   "parent_id": "t1-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t1",
+   "span_id": "t1-handoff",
+   "parent_id": "t1-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-tri",
+   "parent_id": "t2-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-tri-llm",
+   "parent_id": "t2-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-res",
+   "parent_id": "t2-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-res-llm",
+   "parent_id": "t2-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-wri",
+   "parent_id": "t2-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-wri-llm",
+   "parent_id": "t2-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t2",
+   "span_id": "t2-handoff",
+   "parent_id": "t2-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-tri",
+   "parent_id": "t3-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-tri-llm",
+   "parent_id": "t3-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-res",
+   "parent_id": "t3-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-res-llm",
+   "parent_id": "t3-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-wri",
+   "parent_id": "t3-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-wri-llm",
+   "parent_id": "t3-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t3",
+   "span_id": "t3-handoff",
+   "parent_id": "t3-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-tri",
+   "parent_id": "t4-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-tri-llm",
+   "parent_id": "t4-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-res",
+   "parent_id": "t4-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-res-llm",
+   "parent_id": "t4-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-wri",
+   "parent_id": "t4-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-wri-llm",
+   "parent_id": "t4-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t4",
+   "span_id": "t4-handoff",
+   "parent_id": "t4-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-tri",
+   "parent_id": "t5-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-tri-llm",
+   "parent_id": "t5-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-res",
+   "parent_id": "t5-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-res-llm",
+   "parent_id": "t5-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-wri",
+   "parent_id": "t5-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-wri-llm",
+   "parent_id": "t5-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t5",
+   "span_id": "t5-handoff",
+   "parent_id": "t5-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-tri",
+   "parent_id": "t6-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-tri-llm",
+   "parent_id": "t6-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-res",
+   "parent_id": "t6-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-res-llm",
+   "parent_id": "t6-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-wri",
+   "parent_id": "t6-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-wri-llm",
+   "parent_id": "t6-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t6",
+   "span_id": "t6-handoff",
+   "parent_id": "t6-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-tri",
+   "parent_id": "t7-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-tri-llm",
+   "parent_id": "t7-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-res",
+   "parent_id": "t7-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-res-llm",
+   "parent_id": "t7-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-wri",
+   "parent_id": "t7-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-wri-llm",
+   "parent_id": "t7-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t7",
+   "span_id": "t7-handoff",
+   "parent_id": "t7-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-tri",
+   "parent_id": "t8-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-tri-llm",
+   "parent_id": "t8-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-res",
+   "parent_id": "t8-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-res-llm",
+   "parent_id": "t8-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-wri",
+   "parent_id": "t8-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-wri-llm",
+   "parent_id": "t8-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t8",
+   "span_id": "t8-handoff",
+   "parent_id": "t8-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-tri",
+   "parent_id": "t9-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-tri-llm",
+   "parent_id": "t9-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-res",
+   "parent_id": "t9-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-res-llm",
+   "parent_id": "t9-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-wri",
+   "parent_id": "t9-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-wri-llm",
+   "parent_id": "t9-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t9",
+   "span_id": "t9-handoff",
+   "parent_id": "t9-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-tri",
+   "parent_id": "t10-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-tri-llm",
+   "parent_id": "t10-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-res",
+   "parent_id": "t10-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-res-llm",
+   "parent_id": "t10-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-wri",
+   "parent_id": "t10-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-wri-llm",
+   "parent_id": "t10-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t10",
+   "span_id": "t10-handoff",
+   "parent_id": "t10-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-tri",
+   "parent_id": "t11-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-tri-llm",
+   "parent_id": "t11-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-res",
+   "parent_id": "t11-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-res-llm",
+   "parent_id": "t11-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-wri",
+   "parent_id": "t11-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-wri-llm",
+   "parent_id": "t11-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t11",
+   "span_id": "t11-handoff",
+   "parent_id": "t11-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-tri",
+   "parent_id": "t12-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-tri-llm",
+   "parent_id": "t12-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-res",
+   "parent_id": "t12-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-res-llm",
+   "parent_id": "t12-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-wri",
+   "parent_id": "t12-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-wri-llm",
+   "parent_id": "t12-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t12",
+   "span_id": "t12-handoff",
+   "parent_id": "t12-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-tri",
+   "parent_id": "t13-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-tri-llm",
+   "parent_id": "t13-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-res",
+   "parent_id": "t13-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-res-llm",
+   "parent_id": "t13-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-wri",
+   "parent_id": "t13-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-wri-llm",
+   "parent_id": "t13-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t13",
+   "span_id": "t13-handoff",
+   "parent_id": "t13-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-tri",
+   "parent_id": "t14-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-tri-llm",
+   "parent_id": "t14-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-res",
+   "parent_id": "t14-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-res-llm",
+   "parent_id": "t14-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-wri",
+   "parent_id": "t14-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-wri-llm",
+   "parent_id": "t14-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t14",
+   "span_id": "t14-handoff",
+   "parent_id": "t14-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-tri",
+   "parent_id": "t15-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-tri-llm",
+   "parent_id": "t15-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-res",
+   "parent_id": "t15-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-res-llm",
+   "parent_id": "t15-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-wri",
+   "parent_id": "t15-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-wri-llm",
+   "parent_id": "t15-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t15",
+   "span_id": "t15-handoff",
+   "parent_id": "t15-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-tri",
+   "parent_id": "t16-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-tri-llm",
+   "parent_id": "t16-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-res",
+   "parent_id": "t16-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-res-llm",
+   "parent_id": "t16-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-wri",
+   "parent_id": "t16-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-wri-llm",
+   "parent_id": "t16-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t16",
+   "span_id": "t16-handoff",
+   "parent_id": "t16-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-tri",
+   "parent_id": "t17-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-tri-llm",
+   "parent_id": "t17-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-res",
+   "parent_id": "t17-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-res-llm",
+   "parent_id": "t17-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-wri",
+   "parent_id": "t17-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-wri-llm",
+   "parent_id": "t17-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t17",
+   "span_id": "t17-handoff",
+   "parent_id": "t17-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-tri",
+   "parent_id": "t18-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-tri-llm",
+   "parent_id": "t18-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-res",
+   "parent_id": "t18-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-res-llm",
+   "parent_id": "t18-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-wri",
+   "parent_id": "t18-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-wri-llm",
+   "parent_id": "t18-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t18",
+   "span_id": "t18-handoff",
+   "parent_id": "t18-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-tri",
+   "parent_id": "t19-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-tri-llm",
+   "parent_id": "t19-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-res",
+   "parent_id": "t19-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-res-llm",
+   "parent_id": "t19-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-wri",
+   "parent_id": "t19-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-wri-llm",
+   "parent_id": "t19-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t19",
+   "span_id": "t19-handoff",
+   "parent_id": "t19-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-tri",
+   "parent_id": "t20-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-tri-llm",
+   "parent_id": "t20-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-res",
+   "parent_id": "t20-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-res-llm",
+   "parent_id": "t20-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-wri",
+   "parent_id": "t20-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-wri-llm",
+   "parent_id": "t20-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t20",
+   "span_id": "t20-handoff",
+   "parent_id": "t20-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-tri",
+   "parent_id": "t21-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-tri-llm",
+   "parent_id": "t21-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-res",
+   "parent_id": "t21-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-res-llm",
+   "parent_id": "t21-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-wri",
+   "parent_id": "t21-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-wri-llm",
+   "parent_id": "t21-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t21",
+   "span_id": "t21-handoff",
+   "parent_id": "t21-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-tri",
+   "parent_id": "t22-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-tri-llm",
+   "parent_id": "t22-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-res",
+   "parent_id": "t22-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-res-llm",
+   "parent_id": "t22-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-wri",
+   "parent_id": "t22-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-wri-llm",
+   "parent_id": "t22-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t22",
+   "span_id": "t22-handoff",
+   "parent_id": "t22-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-root",
+   "parent_id": null,
+   "name": "workflow",
+   "attributes": {},
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-tri",
+   "parent_id": "t23-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "Customer Triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-tri-llm",
+   "parent_id": "t23-tri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 80,
+    "gen_ai.usage.output_tokens": 20
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-res",
+   "parent_id": "t23-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-res-llm",
+   "parent_id": "t23-res",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 250,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-wri",
+   "parent_id": "t23-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer",
+    "output.value": "Dear customer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-wri-llm",
+   "parent_id": "t23-wri",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.usage.input_tokens": 150,
+    "gen_ai.usage.output_tokens": 50
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "t23",
+   "span_id": "t23-handoff",
+   "parent_id": "t23-wri",
+   "name": "execute_tool",
+   "attributes": {
+    "gen_ai.tool.name": "transfer_to_reviewer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  }
+ ]
+}

@@ -130,6 +130,9 @@ class Audit:
     quick: bool = False
     """Leave-one-out only (no combinations or final validation); used by ``prune check``."""
     budget_usd: float | None = None
+    trace_idle: dict[str, str] = field(default_factory=dict)
+    """Agents production traces show never running (agent -> reason). They are reported as never
+    ran and their removal is not tested."""
     crash_after: int | None = None
     """Test hook: raise :class:`AuditCrash` after this many new trials."""
 
@@ -514,6 +517,7 @@ class Audit:
         # 2. Leave-one-out (skipped when the team itself does not work). Agents that
         # never ran in the baseline are reported as such, not tested.
         self._never_ran = set() if self.baseline_failed else set(self._unused(removable, base_trials))
+        self._never_ran |= set(self.trace_idle) & set(removable)
         singles = [frozenset({a}) for a in removable if a not in self._never_ran]
         loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
         for s in ([] if self.baseline_failed else singles):
@@ -770,10 +774,11 @@ class Audit:
                 continue
             if a in self._never_ran:
                 n = len(self._trials(Variant.of()))
-                out.append(AgentFinding(
-                    agent_id=a, verdict=Verdict.NEVER_RAN, cost_share=share.get(a, 0.0),
-                    reason=f"made no model or tool call in {n} baseline runs, so removing it was not tested. "
-                           "It costs nothing today; check the team actually routes work to it"))
+                idle_reason = self.trace_idle.get(a) or (
+                    f"made no model or tool call in {n} baseline runs, so removing it was not tested. "
+                    "It costs nothing today; check the team actually routes work to it")
+                out.append(AgentFinding(agent_id=a, verdict=Verdict.NEVER_RAN, cost_share=share.get(a, 0.0),
+                                        reason=idle_reason))
                 continue
             s = frozenset({a})
             c = comps.get(s)
