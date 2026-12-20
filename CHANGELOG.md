@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-21)
 
 Fixes from a review of a stranger's first run on their own LangGraph app. No new features.
 
