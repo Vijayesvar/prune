@@ -124,7 +124,6 @@
       "type": "string"
     },
     "prune_version": {
-      "default": "0.2.1",
       "title": "Prune Version",
       "type": "string"
     }
@@ -137,7 +136,8 @@
     "n_runs",
     "min_runs",
     "agents",
-    "created_at"
+    "created_at",
+    "prune_version"
   ],
   "title": "TraceReport",
   "type": "object",

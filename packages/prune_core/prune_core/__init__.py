@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 from prune_core.adapters.base import record_llm_call, track  # noqa: E402
 from prune_core.mocking import tool  # noqa: E402

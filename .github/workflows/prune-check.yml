@@ -37,4 +37,4 @@ jobs:
             examples/support_team/**
             packages/**
             .github/workflows/prune-check.yml
-          prune-version: "prune-agents==0.2.1"
+          prune-version: "prune-agents==0.3.0"

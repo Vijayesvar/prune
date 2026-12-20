@@ -1,6 +1,6 @@
 [project]
 name = "prune-agents-langgraph"
-version = "0.2.1"
+version = "0.3.0"
 description = "LangGraph adapter for Prune."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,7 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
-dependencies = ["prune-agents-core==0.2.1", "langgraph>=0.2", "langchain-core>=0.3", "libcst>=1.1"]
+dependencies = ["prune-agents-core==0.3.0", "langgraph>=0.2", "langchain-core>=0.3", "libcst>=1.1"]
 
 [project.entry-points."prune.adapters"]
 langgraph = "prune_langgraph:LangGraphAdapter"

@@ -94,7 +94,7 @@ class TraceReport(_Frozen):
     """Agent-like names in the traces that match no agent in the team definition."""
     has_tokens: bool = False
     created_at: datetime
-    prune_version: str = __version__
+    prune_version: str
 
     @property
     def dead(self) -> list[TraceAgentStat]:
@@ -494,7 +494,7 @@ def summarise(runs: list[RunObs], agents: Iterable[str], *, workflow: str, frame
     unmatched = sorted({u for r in runs for u in r.unmatched})[:20]
     return TraceReport(workflow=workflow, framework=framework, source=source, file=file, n_runs=n,
                        min_runs=min_runs, agents=stats, unmatched_names=unmatched, has_tokens=total_tokens > 0,
-                       created_at=datetime.now(UTC))
+                       created_at=datetime.now(UTC), prune_version=__version__)
 
 
 def dead_line(a: TraceAgentStat, n: int) -> str:

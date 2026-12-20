@@ -1,6 +1,6 @@
 [project]
 name = "prune-agents-crewai"
-version = "0.2.1"
+version = "0.3.0"
 description = "CrewAI adapter for Prune."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,7 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
-dependencies = ["prune-agents-core==0.2.1", "crewai>=0.80"]
+dependencies = ["prune-agents-core==0.3.0", "crewai>=0.80"]
 
 [project.entry-points."prune.adapters"]
 crewai = "prune_crewai:CrewAIAdapter"
