@@ -28,7 +28,7 @@ inputs:
     description: "Python version"
     default: "3.12"
   prune-version:
-    description: "pip requirement for Prune, e.g. prune-agents[langgraph]==0.1.2 (default: install from this action's source)"
+    description: "pip requirement for Prune, e.g. prune-agents[langgraph]==0.2.0 (default: install from this action's source)"
     default: ""
   extra-install:
     description: "Extra pip install arguments (your app's requirements)"
