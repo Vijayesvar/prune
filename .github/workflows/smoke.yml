@@ -30,7 +30,7 @@ on:
         description: Spending cap per audit in USD, model and judge calls included; empty = each audit's default
         default: ""
       downgrade:
-        description: Also try each agent on this cheaper model (e.g. gpt-4.1-nano); empty = no cheaper-model test
+        description: Also try each agent on this cheaper model (e.g. gpt-4o-mini when model=gpt-4o); empty = no cheaper-model test
         default: ""
       only:
         description: Run one audit only (support_team-python, support_team-openai_agents, research_team-langgraph, coding_team-crewai); empty = all

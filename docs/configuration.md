@@ -54,7 +54,7 @@ pricing:
     my-finetune: {input_per_mtok: 0.5, output_per_mtok: 1.5}
 
 downgrade:                      # optional: try agents on a cheaper model, one at a time
-  to: gpt-4.1-nano              # one model for every agent, or a map: {critic: gpt-4.1-nano}
+  to: gpt-4o-mini               # one model for every agent, or a map: {critic: gpt-4o-mini}
   agents: []                    # empty = every agent that made a model call in the baseline
 
 output:

@@ -84,7 +84,7 @@ also runs each agent on a cheaper model, one at a time, and tells you which ones
 
 ```yaml
 downgrade:
-  to: gpt-4.1-nano          # or per agent: {critic: gpt-4.1-nano, writer: gpt-4o-mini}
+  to: gpt-4o-mini           # or per agent: {critic: gpt-4o-mini, writer: gpt-4.1-mini}
 ```
 
 ## Results on the three examples

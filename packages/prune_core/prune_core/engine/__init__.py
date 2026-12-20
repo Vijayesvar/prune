@@ -647,11 +647,22 @@ class Audit:
                 out.append(DowngradeFinding(**base, verdict=DowngradeVerdict.INSUFFICIENT,
                                             reason="budget" if self.budget_stopped else "no trials"))
                 continue
+            failed = [t.error for t in trials if t.error is not None]
+            if len(failed) == len(trials):
+                common = Counter(e[:240] for e in failed).most_common(1)[0][0]
+                out.append(DowngradeFinding(
+                    **base, verdict=DowngradeVerdict.NOT_APPLIED, n_tasks=c.n_tasks, n_trials=c.n_trials,
+                    reason=f"every run with this agent on {target} failed, so nothing was compared. "
+                           f"Most common error: {common}. Check the model name, that your key can use it, "
+                           "and that it accepts the settings your code sends (some newer models reject "
+                           "temperature or max_tokens)"))
+                continue
             if not any(self._same_model(x.model, target) for x in mine):
                 got = sorted({x.model for x in mine})
                 out.append(DowngradeFinding(
                     **base, verdict=DowngradeVerdict.NOT_APPLIED, n_tasks=c.n_tasks, n_trials=c.n_trials,
-                    reason=(f"its calls still used {', '.join(got)}" if got else "it made no model call")
+                    reason=(f"its calls still used {', '.join(got)}" if got
+                            else "it made no model call in these runs")
                     + f": Prune could not switch this agent to {target}. Set the model in your code "
                       "and audit again, or use a supported client (see docs/configuration.md)"))
                 continue

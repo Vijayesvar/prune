@@ -135,3 +135,21 @@ def test_client_wrapper_switches_model_for_the_swapped_agent_only():
     wrapped(model="big", messages=[])  # outside an audit nothing changes
     assert seen == ["small", "big", "small", "big"]
     assert [(c.agent_id, c.model) for c in ctx.usage.calls][:2] == [("critic", "small"), ("writer", "big")]
+
+
+def test_downgrade_reports_the_error_when_every_run_fails(tmp_path, monkeypatch):
+    """A retired or unavailable model makes every run fail: say so, with the error."""
+    import prune_core.testing.fake_llm as fake
+
+    real = fake.FakeWorld.complete
+
+    def complete(self, agent_id, prompt):
+        if fake.swapped_model(agent_id or fake.current_agent()):
+            raise RuntimeError("NotFoundError: The model `fake-mini` has been deprecated")
+        return real(self, agent_id, prompt)
+
+    monkeypatch.setattr(fake.FakeWorld, "complete", complete)
+    result, _ = _run(_world("dg7"), tmp_path, DowngradeConfig(to="fake-mini", agents=["critic"]))
+    (d,) = result.downgrades
+    assert d.verdict is DowngradeVerdict.NOT_APPLIED
+    assert "every run" in d.reason and "has been deprecated" in d.reason
