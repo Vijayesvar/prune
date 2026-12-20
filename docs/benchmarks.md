@@ -186,6 +186,30 @@ is not counted as evidence, for two reasons:
 No human check has been done. The pair builder now hides those fields, and the game rubric is
 stricter, so a later check can start from [`scripts/judge_pairs.py`](../scripts/judge_pairs.py).
 
+## Cheaper models: gpt-4o to gpt-4o-mini (2026-12-20)
+
+The cheaper-model test (`downgrade` in `prune.yaml`) on two examples run on gpt-4o, each agent
+tried alone on gpt-4o-mini. To keep the cost down each audit used 6 tasks and a $0.40 cap; the
+two cost $0.51 together. Cost change is per task, against the full team on gpt-4o.
+
+| Team | Agent | Quality change [90% CI] | Cost change | Result |
+|---|---|---|---|---|
+| research_team (LangGraph) | planner | +0.000 [+0.000, +0.000] | −17.9% | safe to downgrade |
+| research_team (LangGraph) | web_researcher | +0.000 [+0.000, +0.000] | −16.9% | safe to downgrade |
+| research_team (LangGraph) | reviewer | +0.000 [+0.000, +0.000] | −21.0% | safe to downgrade |
+| support_team (Agents SDK) | triage | −0.009 [−0.042, +0.028] | −22.6% | safe to downgrade |
+| support_team (Agents SDK) | researcher | −0.065 [−0.194, +0.065] | −31.9% | not enough evidence |
+| support_team (Agents SDK) | writer | +0.000 [−0.167, +0.185] | −46.1% | not enough evidence |
+
+Limits: 6 tasks is few, so two of the support agents stay undecided. The research tasks are too
+easy to separate the models (every run scored 1.0), so those three results are weak evidence.
+Agents the recommended cut removes are not tried. Runs:
+[research_team](https://github.com/Vijayesvar/prune/actions/runs/50633154016),
+[support_team](https://github.com/Vijayesvar/prune/actions/runs/50633141021).
+
+A first attempt targeted gpt-4.1-nano, which OpenAI has retired: every run on it failed. Prune
+now reports that case with the provider's error instead of a verdict.
+
 ## Public audits on real models
 
 The three public templates above. Each entry lists the system, models, task count,
