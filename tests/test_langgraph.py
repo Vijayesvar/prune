@@ -71,8 +71,10 @@ def test_invalid_removal_reported_not_crashed(example):
     wf = ad.discover(graph.build_graph)
     assert ad.validate_removal(wf, frozenset(wf.agent_ids))
     assert ad.validate_removal(wf, frozenset({"nope"}))
+    # A compiled graph is read through the builder it keeps.
+    assert ad.discover(lambda: graph.build_graph().compile()).agent_ids == wf.agent_ids
     with pytest.raises(TypeError):
-        ad.discover(lambda: graph.build_graph().compile())
+        ad.discover(lambda: {"not": "a graph"})
 
 
 def test_tool_record_and_replay(example):

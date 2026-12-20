@@ -135,7 +135,7 @@ runs:
           }
 
     - name: Push results to Prune
-      if: steps.changes.outputs.skipped != 'true' && env.PRUNE_API_KEY != ''
+      if: steps.changes.outputs.skipped != 'true' && env.PRUNE_API_KEY != '' && env.PRUNE_API_URL != ''
       shell: bash
       run: prune push "$RUNNER_TEMP/prune-report/results.json" --source action --commit "$GITHUB_SHA"
 

@@ -34,6 +34,7 @@ from prune_core.report import (
     write_outputs,
 )
 from rich.console import Console
+from rich.markup import escape
 from rich.progress import BarColumn, Progress, TaskProgressColumn, TextColumn
 from rich.table import Table
 
@@ -66,13 +67,13 @@ def _exit_if_baseline_failed(result: AuditResult) -> None:
         err.print("[bold red]error:[/] the full team's runs failed or could not be scored, so no agent "
                   "was tested.")
         for w in result.warnings:
-            if "Prune stopped without testing" in w or "baseline runs failed" in w:
-                err.print(f"  {w}")
+            if _is_baseline_warning(w):
+                err.print(f"  {escape(w)}")
         raise typer.Exit(EXIT_BASELINE)
 
 
 def _fail(msg: str, code: int = EXIT_USER) -> typer.Exit:
-    err.print(f"[bold red]error:[/] {msg}")
+    err.print(f"[bold red]error:[/] {escape(str(msg))}")
     return typer.Exit(code)
 
 
@@ -202,54 +203,97 @@ def _progress() -> tuple[Progress, Any]:
     return prog, cb
 
 
+def _is_baseline_warning(w: str) -> bool:
+    return "Prune stopped without testing" in w or "baseline runs failed" in w
+
+
+def spend_line(result: AuditResult) -> str:
+    """The audit's spend, worded so simulated runs never read as real money."""
+    if result.simulated:
+        return f"Simulated spend: ${result.spend_usd:.2f} (fake provider, nothing charged)"
+    return (f"Audit spend: ${result.spend_usd:.4f}"
+            + (f" (judge ${result.judge_spend_usd:.4f})" if result.judge_spend_usd else ""))
+
+
+NARROW = 100
+"""Below this terminal width the tables drop intervals, the share column and inline notes."""
+
+
 def print_summary(result: AuditResult, out: Console = console) -> None:
     """Rich table of agents with verdicts and the recommended cut."""
+    narrow = out.width < NARROW
+    if not result.baseline_failed:
+        _print_findings(result, out, narrow)
+    out.print(spend_line(result))
+    for w in result.warnings:
+        if result.baseline_failed and _is_baseline_warning(w):
+            continue  # printed once by _exit_if_baseline_failed
+        out.print(f"[yellow]warning:[/] {escape(w)}")
+
+
+def _agent_col(table: Table, names: list[str]) -> None:
+    table.add_column("Agent", no_wrap=True, overflow="fold", min_width=min(max(map(len, names), default=5), 30))
+
+
+def _print_findings(result: AuditResult, out: Console, narrow: bool) -> None:
     unit = "cost" if result.baseline.cost_known else "tokens"
-    table = Table(title=f"Prune audit: {result.workflow.name}", title_justify="left")
-    table.add_column("Agent")
+    notes: list[str] = []
+
+    def note(text: str) -> str:
+        if not text:
+            return ""
+        if not narrow:
+            return escape(text)
+        notes.append(text)
+        return f"[{len(notes)}]"
+
+    def quality(ci: Any) -> str:
+        return (f"{ci.point:+.3f}" if ci is not None else "n/a") if narrow else fmt_ci(ci)
+
+    table = Table(title=f"Prune audit: {escape(result.workflow.name)}", title_justify="left")
+    _agent_col(table, [f.agent_id for f in result.findings])
     table.add_column("Verdict")
-    table.add_column("Quality delta [CI]", justify="right")
+    table.add_column("Quality delta" if narrow else "Quality delta [CI]", justify="right")
     table.add_column(f"{unit.title()} saving", justify="right")
-    table.add_column("Share", justify="right")
+    if not narrow:
+        table.add_column("Share", justify="right")
     table.add_column("Notes")
     colours = {Verdict.SAFE_TO_CUT: "green", Verdict.IMPROVES: "green", Verdict.KEEP: "red",
                Verdict.INSUFFICIENT: "yellow", Verdict.NOT_REMOVABLE: "dim", Verdict.NEVER_RAN: "dim"}
     for f in result.findings:
         s = saving_of(f)
-        table.add_row(
-            f.agent_id,
-            f"[{colours[f.verdict]}]{VERDICT_LABEL[f.verdict]}[/]",
-            fmt_ci(f.quality_delta),
-            "n/a" if s is None else f"{s:.1f}%",
-            f"{f.cost_share:.0%}",
-            (f.reason or "") + (" (low confidence)" if f.low_confidence else ""),
-        )
+        row = [escape(f.agent_id), f"[{colours[f.verdict]}]{VERDICT_LABEL[f.verdict]}[/]", quality(f.quality_delta),
+               "n/a" if s is None else f"{s:.1f}%"]
+        if not narrow:
+            row.append(f"{f.cost_share:.0%}")
+        row.append(note((f.reason or "") + (" (low confidence)" if f.low_confidence else "")))
+        table.add_row(*row)
     out.print(table)
     rec = result.recommended
     if rec.removed:
         saving = rec.cost_saving_pct if unit == "cost" else rec.token_saving_pct
         status = "validated" if rec.validated else "not validated"
-        out.print(f"[bold]Recommended cut:[/] remove {', '.join(sorted(rec.removed))} -> "
+        out.print(f"[bold]Recommended cut:[/] remove {escape(', '.join(sorted(rec.removed)))} -> "
                   f"{saving:.1f}% {unit} saving, quality {fmt_ci(rec.quality_delta)} ({status})")
     else:
         out.print("[bold]Recommended cut:[/] none — keep the whole team")
     if result.downgrades:
         dg = Table(title="Cheaper models (one agent at a time)", title_justify="left")
-        for col, just in (("Agent", "left"), ("Tried", "left"), ("Verdict", "left"),
-                          ("Quality delta [CI]", "right"), ("Cost change", "right"), ("Notes", "left")):
+        _agent_col(dg, [d.agent_id for d in result.downgrades])
+        for col, just in (("Tried", "left"), ("Verdict", "left"),
+                          ("Quality delta" if narrow else "Quality delta [CI]", "right"),
+                          ("Cost change", "right"), ("Notes", "left")):
             dg.add_column(col, justify=just)  # type: ignore[arg-type]
         dg_colours = {DowngradeVerdict.SAFE: "green", DowngradeVerdict.KEEP: "red",
                       DowngradeVerdict.INSUFFICIENT: "yellow", DowngradeVerdict.NOT_APPLIED: "dim",
                       DowngradeVerdict.NOT_CHEAPER: "dim"}
         for d in result.downgrades:
-            dg.add_row(d.agent_id, d.to_model, f"[{dg_colours[d.verdict]}]{DOWNGRADE_LABELS[d.verdict]}[/]",
-                       fmt_ci(d.quality_delta),
-                       "n/a" if d.cost_delta is None else f"{d.cost_delta.point:+.1f}%", d.reason or "")
+            dg.add_row(escape(d.agent_id), escape(d.to_model),
+                       f"[{dg_colours[d.verdict]}]{DOWNGRADE_LABELS[d.verdict]}[/]", quality(d.quality_delta),
+                       "n/a" if d.cost_delta is None else f"{d.cost_delta.point:+.1f}%", note(d.reason or ""))
         out.print(dg)
-    out.print(f"Audit spend: ${result.spend_usd:.4f}"
-              + (f" (judge ${result.judge_spend_usd:.4f})" if result.judge_spend_usd else ""))
-    for w in result.warnings:
-        out.print(f"[yellow]warning:[/] {w}")
+    for i, text in enumerate(notes, start=1):
+        out.print(f"  [{i}] {escape(text)}", highlight=False)
 
 
 def _slim_outputs(adapter: Any, cfg: PruneConfig, result: AuditResult) -> dict[str, str]:
@@ -259,7 +303,7 @@ def _slim_outputs(adapter: Any, cfg: PruneConfig, result: AuditResult) -> dict[s
     try:
         return dict(fn(cfg, result))
     except Exception as e:  # noqa: BLE001
-        err.print(f"[yellow]warning:[/] could not write slimmed team files: {e}")
+        err.print(f"[yellow]warning:[/] could not write slimmed team files: {escape(str(e))}")
         return {}
 
 
@@ -291,19 +335,69 @@ def _detect_framework(root: Path) -> str:
     return "python"
 
 
+TODO_MESSAGE = ("evals/tasks.jsonl still has TODO placeholders. Replace them with real examples, or build "
+                "tasks from traces: prune dataset import traces.json --from langsmith")
+NO_TARGET_MESSAGE = ("Couldn't find your workflow. Set workflow.target in prune.yaml to the function that builds "
+                     "your team, e.g. graph:build_graph")
+PLACEHOLDER_TARGET = "my_app.team:build"
+
+
+def _todo_tasks(keys: list[str]) -> list[Task]:
+    from prune_cli.init_scan import TODO_VALUE
+
+    return [Task(id=f"t{i}", input={k: TODO_VALUE for k in keys}, expected="TODO") for i in (1, 2, 3)]
+
+
+def _reject_todo_tasks(tasks: list[Task]) -> None:
+    """Stop before any model call while the task file still holds ``prune init`` placeholders."""
+    for t in tasks:
+        if "TODO" in json.dumps(t.input, ensure_ascii=False, default=str) or \
+                "TODO" in json.dumps(t.expected, ensure_ascii=False, default=str):
+            raise _fail(TODO_MESSAGE)
+
+
+def _with_target_notes(text: str, others: list[str], field_note: bool) -> str:
+    lines = text.split("\n")
+    out = []
+    for line in lines:
+        out.append(line)
+        if line.lstrip().startswith("target:") and others:
+            indent = line[: len(line) - len(line.lstrip())]
+            out.append(f"{indent}# other candidates Prune found:")
+            out.extend(f"{indent}#   target: \"{o}\"" for o in others)
+        if field_note and line.lstrip().startswith("field:"):
+            out[-1] = line.split("#")[0].rstrip() + "   # check: the state key that holds the final answer"
+    return "\n".join(out)
+
+
 @app.command()
 def init(
     path: Path = typer.Option(Path("."), "--dir", help="Project folder."),
     adapter: str | None = typer.Option(None, help="Force an adapter: langgraph, crewai, openai_agents, python."),
-    target: str = typer.Option("my_app.team:build", help="Import path of your workflow factory."),
+    target: str | None = typer.Option(None, help="Import path of your workflow factory (default: found by "
+                                                 "scanning your code)."),
     force: bool = typer.Option(False, help="Overwrite existing files."),
 ) -> None:
-    """Detect the framework, write a commented prune.yaml and a sample evals/tasks.jsonl."""
+    """Detect the framework and team, write a commented prune.yaml and a starter evals/tasks.jsonl."""
+    from prune_cli.init_scan import find_targets, langgraph_io_keys, pick_output_field
+
     path.mkdir(parents=True, exist_ok=True)
     framework = adapter or _detect_framework(path)
     cfg_path = path / "prune.yaml"
     if cfg_path.exists() and not force:
         raise _fail(f"{cfg_path} already exists (use --force to overwrite)")
+    console.print(f"Detected framework: [bold]{framework}[/]")
+    others: list[str] = []
+    if target is None:
+        found = find_targets(path, framework) if framework != "python" else []
+        if found:
+            target, others = found[0], found[1:]
+            console.print(f"Found your team: [bold]{escape(target)}[/]"
+                          + (f" (and {len(others)} other candidate(s), listed in prune.yaml)" if others else ""))
+        else:
+            target = PLACEHOLDER_TARGET
+            if framework != "python":
+                console.print(f"[yellow]{NO_TARGET_MESSAGE}[/]")
     agents_block = ""
     if framework == "python":
         agents_block = ("  agents:                    # the python adapter needs your agents, in run order\n"
@@ -311,26 +405,68 @@ def init(
                         "    - {id: researcher, role: \"finds facts\"}\n"
                         "    - {id: writer, role: \"writes the answer\"}\n")
     field = OUTPUT_FIELD.get(framework, "answer")
-    cfg_path.write_text(DEFAULT_CONFIG_TEMPLATE.format(adapter=framework, target=target, field=field,
-                                                       agents_block=agents_block), encoding="utf-8")
+    field_note = False
+    input_keys = ["question"]
+    loaded = None
+    if target != PLACEHOLDER_TARGET:
+        from prune_core.adapters import load_target
+
+        base = str(path.resolve())
+        if base not in sys.path:
+            sys.path.insert(0, base)
+        try:
+            loaded = load_target(target)
+        except Exception as e:  # noqa: BLE001 - the user's code; report and carry on
+            err.print(f"[yellow]Could not import {escape(target)}:[/] {escape(f'{type(e).__name__}: {e}')}")
+    if framework == "langgraph":
+        field_note = True
+        if loaded is not None:
+            try:
+                ins, outs = langgraph_io_keys(loaded)
+                field, field_note = pick_output_field(outs)
+                # One shared state lists the answer as an input too; the graph produces it.
+                input_keys = [k for k in ins if k != field] or ins or input_keys
+            except Exception as e:  # noqa: BLE001
+                err.print(f"[yellow]Could not read the graph's state keys:[/] {escape(str(e))}")
+    text = DEFAULT_CONFIG_TEMPLATE.format(adapter=framework, target=target, field=field, agents_block=agents_block)
+    cfg_path.write_text(_with_target_notes(text, others, field_note), encoding="utf-8")
     tasks_path = path / "evals" / "tasks.jsonl"
     if not tasks_path.exists() or force:
-        write_jsonl([
-            Task(id="t1", input={"question": "How do I reset my password?"},
-                 expected="reset link", tags=("account",)),
-            Task(id="t2", input={"question": "Can I get a refund after 30 days?"},
-                 expected="no", tags=("refund",)),
-            Task(id="t3", input={"question": "Where is my order #1234?"},
-                 expected="shipped", tags=("shipping",)),
-        ], tasks_path)
-    console.print(f"Detected framework: [bold]{framework}[/]")
-    console.print(f"Wrote {cfg_path} and {tasks_path}. Edit them, then run [bold]prune discover[/].")
+        if framework == "python":
+            write_jsonl([
+                Task(id="t1", input={"question": "How do I reset my password?"},
+                     expected="reset link", tags=("account",)),
+                Task(id="t2", input={"question": "Can I get a refund after 30 days?"},
+                     expected="no", tags=("refund",)),
+                Task(id="t3", input={"question": "Where is my order #1234?"},
+                     expected="shipped", tags=("shipping",)),
+            ], tasks_path)
+            body = tasks_path.read_text(encoding="utf-8")
+            tasks_path.write_text("// Sample tasks from prune init: replace them with examples from your own app.\n"
+                                  + body, encoding="utf-8")
+        else:
+            keys = {"crewai": ["topic"], "openai_agents": ["input"]}.get(framework, input_keys)
+            write_jsonl(_todo_tasks(keys), tasks_path)
+    console.print(f"Wrote {escape(str(cfg_path))} and {escape(str(tasks_path))}.")
+    if loaded is not None:
+        try:
+            _print_discovery(load_config(cfg_path))
+        except (Exception, typer.Exit) as e:  # noqa: BLE001
+            if not isinstance(e, typer.Exit):
+                err.print(f"[yellow]Could not list the agents yet:[/] {escape(str(e))}")
+    console.print("Next steps:\n"
+                  "  1. Check the target. [bold]prune discover[/] shows your agents.\n"
+                  "  2. Replace the TODO tasks, or run [bold]prune dataset import[/].\n"
+                  "  3. Run [bold]prune audit --dry-run[/] to see the run count and cost.")
 
 
 @app.command()
 def discover(config: Path = CONFIG_OPT) -> None:
     """Print the agents and edges Prune sees, and which are removable."""
-    cfg = _load(config)
+    _print_discovery(_load(config))
+
+
+def _print_discovery(cfg: PruneConfig) -> None:
     adapter, target = _adapter_and_target(cfg)
     from prune_core.engine import Audit
 
@@ -346,10 +482,11 @@ def discover(config: Path = CONFIG_OPT) -> None:
             table.add_column(col)
         for a in wf.agents:
             reasons = audit.removal_reasons(frozenset({a.id}))
-            table.add_row(a.id + (" (entry)" if a.id == wf.entry else ""), a.role or "", a.model or "",
-                          "[red]no[/]" if reasons else "[green]yes[/]", "; ".join(reasons))
+            table.add_row(escape(a.id + (" (entry)" if a.id == wf.entry else "")), escape(a.role or ""),
+                          escape(a.model or ""), "[red]no[/]" if reasons else "[green]yes[/]",
+                          escape("; ".join(reasons)))
         console.print(table)
-        console.print("Edges: " + ", ".join(f"{a} -> {b}" for a, b in wf.edges))
+        console.print("Edges: " + escape(", ".join(f"{a} -> {b}" for a, b in wf.edges)))
     finally:
         store.close()
 
@@ -361,9 +498,14 @@ def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: b
                show_progress: bool = True) -> tuple[AuditResult, Any]:
     from prune_core.engine import Audit
 
-    adapter, target = _adapter_and_target(cfg)
     store = _store(cfg)
-    tasks = _tasks(cfg, store)
+    try:
+        tasks = _tasks(cfg, store)
+        _reject_todo_tasks(tasks)
+        adapter, target = _adapter_and_target(cfg)
+    except BaseException:
+        store.close()
+        raise
     prog, cb = _progress()
     audit = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store,
                   progress=cb if show_progress else None, resume=resume, budget_usd=budget, quick=quick)
@@ -388,10 +530,11 @@ def audit(
     if dry_run:
         from prune_core.engine import Audit
 
-        adapter, target = _adapter_and_target(cfg)
         store = _store(cfg)
         try:
             tasks = _tasks(cfg, store)
+            _reject_todo_tasks(tasks)
+            adapter, target = _adapter_and_target(cfg)
             a = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store, resume=True,
                       budget_usd=budget)
             plan = asyncio.run(a.plan())
@@ -400,7 +543,7 @@ def audit(
         console.print(f"Tasks: {plan.n_tasks} · removable agents: {len(plan.removable)} "
                       f"({', '.join(plan.removable) or 'none'})")
         for agent, reasons in plan.not_removable.items():
-            console.print(f"  not removable: {agent} — {'; '.join(reasons)}")
+            console.print(f"  not removable: {escape(agent)} — {escape('; '.join(reasons))}")
         console.print(f"Planned runs: {plan.min_runs} minimum, up to {plan.max_runs} "
                       f"(baseline {plan.baseline_runs}, leave-one-out {plan.leave_one_out_runs}, adaptive ≤"
                       f"{plan.max_adaptive_runs}, combinations ≤{plan.max_combination_runs}, "
@@ -419,10 +562,10 @@ def audit(
     out_dir = out or _out_dir(cfg)
     paths = write_outputs(result, out_dir, list(cfg.output.formats), _slim_outputs(adapter, cfg, result))
     print_summary(result)
-    console.print(f"Reports written to [bold]{_show(out_dir)}[/]: " + ", ".join(p.name for p in paths.values()))
+    console.print(f"Reports written to [bold]{escape(_show(out_dir))}[/]: " + ", ".join(p.name for p in paths.values()))
     if out is None:
         latest = _copy_to_latest(cfg, out_dir)
-        console.print(f"Latest run: [bold]{_show(latest / 'report.html')}[/]")
+        console.print(f"Latest run: [bold]{escape(_show(latest / 'report.html'))}[/]")
     _exit_if_baseline_failed(result)
     if result.stopped_by_budget:
         err.print("[yellow]The budget stopped the audit. Re-run with --resume and a higher --budget.[/]")
@@ -502,8 +645,8 @@ def check(
         summary.write_text(md, encoding="utf-8")
     print_summary(result)
     for p in problems:
-        console.print(f"[bold red]action:[/] {p}", markup=True)
-    console.print(f"Reports written to {out_dir}")
+        console.print(f"[bold red]action:[/] {escape(p)}", markup=True)
+    console.print(f"Reports written to {escape(str(out_dir))}")
     _exit_if_baseline_failed(result)
     if result.stopped_by_budget:
         raise typer.Exit(EXIT_BUDGET)
@@ -531,7 +674,7 @@ def check_summary_markdown(result: AuditResult, problems: list[str], cost_change
         lines.append(f"| {f.agent_id} | {VERDICT_LABEL[f.verdict]} | {q} | {fmt_ci(f.quality_delta)} | "
                      f"{'n/a' if s is None else f'{s:.1f}%'} | {'n/a' if k is None else f'${k:.2f}'} | "
                      f"{f.cost_share:.0%} |")
-    lines += ["", f"_Audit spend ${result.spend_usd:.4f} · prune {result.prune_version}_"]
+    lines += ["", f"_{spend_line(result)} · prune {result.prune_version}_"]
     return "\n".join(lines) + "\n"
 
 
@@ -573,12 +716,12 @@ def calibrate(
             s = judge.score(task, trial.output)
             reason = judge.judge.decisions[-1]["reason"] if judge.judge.decisions else ""
             console.rule(f"Task {task.id}")
-            console.print(f"[bold]Input:[/] {json.dumps(task.input, ensure_ascii=False)[:400]}", markup=True)
-            console.print(f"[bold]Output:[/] {json.dumps(trial.output, ensure_ascii=False, default=str)[:600]}",
+            console.print(f"[bold]Input:[/] {escape(json.dumps(task.input, ensure_ascii=False)[:400])}", markup=True)
+            console.print(f"[bold]Output:[/] {escape(json.dumps(trial.output, ensure_ascii=False, default=str)[:600])}",
                           markup=True)
             if task.expected is not None:
-                console.print(f"[bold]Expected:[/] {json.dumps(task.expected, ensure_ascii=False)[:300]}")
-            console.print(f"[bold]Judge ({judge.name}):[/] score {s:.2f} — {reason}")
+                console.print(f"[bold]Expected:[/] {escape(json.dumps(task.expected, ensure_ascii=False)[:300])}")
+            console.print(f"[bold]Judge ({escape(judge.name)}):[/] score {s:.2f} — {escape(str(reason))}")
             ok = typer.confirm("Do you agree with the judge?", default=True)
             agreed += int(ok)
             total += 1
@@ -663,15 +806,21 @@ def _credentials_path() -> Path:
     return Path(os.environ.get("PRUNE_HOME") or (Path.home() / ".prune")) / "credentials.json"
 
 
-DEFAULT_API = "https://api.prune-agents.dev"
+NO_HOSTED_APP = ("The hosted app isn't available yet. "
+                 "Follow https://github.com/Vijayesvar/prune/issues/2 for news.")
+"""There is no default API URL: the hosted app is planned, not live, so ``login`` and ``push`` take the
+URL only from ``--api-url`` or ``PRUNE_API_URL`` and never guess one."""
 
 
 @app.command()
 def login(
     api_key: str | None = typer.Option(None, "--api-key", help="Project API key from the hosted app."),
-    api_url: str = typer.Option(DEFAULT_API, "--api-url", help="Hosted API base URL."),
+    api_url: str | None = typer.Option(None, "--api-url", envvar="PRUNE_API_URL",
+                                       help="Hosted API base URL (no default)."),
 ) -> None:
-    """Save a hosted-app API key for `prune push`."""
+    """Save a hosted-app API key for `prune push` (hosted app planned, not available yet)."""
+    if not api_url:
+        raise _fail(NO_HOSTED_APP)
     key = api_key or typer.prompt("API key", hide_input=True)
     if not key.startswith("prn_"):
         raise _fail("that does not look like a Prune API key (they start with prn_)")
@@ -693,9 +842,11 @@ def _credentials() -> tuple[str, str]:
         data = json.loads(p.read_text())
         key = key or data.get("api_key")
         url = url or data.get("api_url")
+    if not url:
+        raise _fail(NO_HOSTED_APP)
     if not key:
         raise _fail("not logged in: run `prune login` or set PRUNE_API_KEY")
-    return key, (url or DEFAULT_API).rstrip("/")
+    return key, url.rstrip("/")
 
 
 @app.command()
@@ -707,7 +858,7 @@ def push(
     source: str = typer.Option("cli", help="cli or action"),
     commit: str | None = typer.Option(None, help="Commit SHA to attach."),
 ) -> None:
-    """Send results to the hosted app (metrics, verdicts and the report only)."""
+    """Send results to the hosted app (hosted app planned, not available yet)."""
     import httpx
 
     key, url = _credentials()

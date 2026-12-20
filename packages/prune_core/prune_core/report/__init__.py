@@ -185,7 +185,7 @@ def results_schema() -> dict[str, Any]:
     """JSON Schema of ``results.json`` (published as ``schemas/results.v1.json``)."""
     schema = AuditResult.model_json_schema(mode="serialization")
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-    schema["$id"] = "https://prune-agents.dev/schemas/results.v1.json"
+    schema["$id"] = "https://raw.githubusercontent.com/Vijayesvar/prune/main/schemas/results.v1.json"
     return schema
 
 

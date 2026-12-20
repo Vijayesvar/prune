@@ -57,7 +57,7 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
   <div class="card"><div class="num">{{ "%.1f"|format(cost_saving) }}%</div><div class="lbl">{{ "cost" if unit == "cost" else "token" }} saving</div></div>
   <div class="card"><div class="num">{{ "%.3f"|format(quality_base) }} → {{ "%.3f"|format(quality_after) }}</div><div class="lbl">quality, full team → after the cut{% if r.recommended.removed %} (change {{ r.recommended.quality_delta|ci }}){% endif %}</div></div>
   <div class="card"><div class="num">{{ n_removed }} / {{ r.workflow.agents|length }}</div><div class="lbl">agents removed</div></div>
-  <div class="card"><div class="num">{{ r.spend_usd|usd }}</div><div class="lbl">audit cost · pays for itself after {{ payback|tasks }}</div></div>
+  <div class="card"><div class="num">{{ r.spend_usd|usd }}</div><div class="lbl">{{ "simulated audit cost, nothing charged" if r.simulated else "audit cost" }} · pays for itself after {{ payback|tasks }}</div></div>
 </div>
 </section>
 
@@ -163,6 +163,7 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 
 <section id="spend">
 <h2>Audit spend</h2>
+{% if r.simulated %}<p><strong>Simulated spend: ${{ "%.2f"|format(r.spend_usd) }} (fake provider, nothing charged)</strong></p>{% endif %}
 <p>Workflow runs {{ (r.spend_usd - r.judge_spend_usd)|usd }} · judge calls {{ r.judge_spend_usd|usd }} · total <strong>{{ r.spend_usd|usd }}</strong> of a {{ r.settings.budget_usd|usd }} budget.</p>
 </section>
 
