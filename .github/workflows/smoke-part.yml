@@ -9,6 +9,7 @@ on:
       provider: { type: string, required: true }
       model: { type: string, required: true }
       sample: { type: string, required: true }
+      budget: { type: string, required: false, default: "" }
       part: { type: number, required: true }
       part_minutes: { type: string, required: true }
     secrets:
@@ -92,7 +93,7 @@ jobs:
           if [ "${{ inputs.provider }}" = "openai" ]; then export OPENAI_API_KEY="$OPENAI_API_KEY_SECRET"; fi
           resume=""; if [ "${{ inputs.part }}" != "1" ]; then resume="--resume"; fi
           set +e
-          timeout "${AUDIT_MINUTES}m" prune audit -c smoke.yaml $resume --budget "${{ matrix.budget }}" --out "$RUNNER_TEMP/out"
+          timeout "${AUDIT_MINUTES}m" prune audit -c smoke.yaml $resume --budget "${{ inputs.budget || matrix.budget }}" --out "$RUNNER_TEMP/out"
           code=$?
           set -e
           if [ "$code" = "124" ]; then

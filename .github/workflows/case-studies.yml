@@ -21,6 +21,9 @@ on:
       part_minutes:
         description: Minutes part 1 may run before saving progress for part 2 (lower it only to test)
         default: "320"
+      budget:
+        description: Spending cap per audit in USD, model and judge calls included; empty = each audit's default
+        default: ""
       only:
         description: Run one case study only (game_builder, screenplay_writer, langgraph_supervisor); empty = all
         default: ""
@@ -61,6 +64,7 @@ jobs:
       provider: ${{ inputs.provider }}
       model: ${{ inputs.model }}
       sample: ${{ inputs.sample }}
+      budget: ${{ inputs.budget }}
       part: 1
       part_minutes: ${{ inputs.part_minutes }}
     secrets:
@@ -75,6 +79,7 @@ jobs:
       provider: ${{ inputs.provider }}
       model: ${{ inputs.model }}
       sample: ${{ inputs.sample }}
+      budget: ${{ inputs.budget }}
       part: 2
       part_minutes: "320"
     secrets:
