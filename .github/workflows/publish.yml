@@ -2,7 +2,7 @@
 name: publish
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*.*.*"]   # release tags like v0.1.0; the Action's moving v1 tag does not publish
 jobs:
   build:
     runs-on: ubuntu-latest
