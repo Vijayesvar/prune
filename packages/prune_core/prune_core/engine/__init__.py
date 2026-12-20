@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable
@@ -40,6 +41,7 @@ from prune_core.scoring import Scorer, build_scorer, get_field
 from prune_core.scoring.judge import JudgeClient, load_calibration
 from prune_core.stats import Comparison, compare, correlation, task_variance
 from prune_core.store import Store
+from prune_core.testing.fake_llm import FAKE_MODEL
 
 Progress = Callable[[str, int, int], None]
 
@@ -714,9 +716,12 @@ class Audit:
                         f"has (outputs have: {have}). Set scoring.quality[].field in prune.yaml to one of "
                         f"those, or remove it to score the whole output.")
         if all(t.quality == 0 for t in ok):
-            return ("Every run of the full team scored 0 on quality, so no agent can be judged. Check "
-                    "scoring.quality in prune.yaml against a real output: run prune audit --dry-run and "
-                    "look at the probe task's output.")
+            sample = ok[0].output
+            have = (f" (outputs have: {', '.join(sorted(map(str, sample)))})" if isinstance(sample, dict)
+                    else "")
+            return ("Every run of the full team scored 0 on quality, so no agent can be judged" + have + ". "
+                    "Check scoring.quality in prune.yaml against a real output: run prune audit --dry-run "
+                    "and look at the probe task's output.")
         return None
 
     @staticmethod
@@ -983,7 +988,12 @@ class Audit:
                 warnings.append("LLM judge not calibrated: run `prune calibrate`")
             elif agreement < 0.8:
                 warnings.append(f"low judge agreement: {agreement:.0%} (under 80%)")
-        spend = sum(t.cost_usd for t in self.store.trials(self.config_hash))
+        all_trials = self.store.trials(self.config_hash)
+        spend = sum(t.cost_usd for t in all_trials)
+        used_models = {c.model for t in all_trials for c in t.calls}
+        judge_fake = self.judge is None or self.config.scoring.judge.provider == "fake" \
+            or bool(os.environ.get("PRUNE_FAKE_JUDGE"))
+        simulated = bool(used_models) and used_models <= {FAKE_MODEL} and judge_fake
         return AuditResult(
             workflow=wf,
             config_hash=self.config_hash,
@@ -995,6 +1005,7 @@ class Audit:
             overlapping_pairs=overlapping,
             spend_usd=spend + (self.judge.spend_usd if self.judge else 0.0),
             judge_spend_usd=self.judge.spend_usd if self.judge else 0.0,
+            simulated=simulated,
             started_at=started,
             finished_at=datetime.now(UTC),
             prune_version=__version__,

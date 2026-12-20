@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+Fixes from a review of a stranger's first run on their own LangGraph app. No new features.
+
+### Fixed
+
+- **`prune init` finds your team.** It reads your code with `ast` (nothing is imported for this
+  step) and writes the function or graph that builds your team as `workflow.target`, instead of the
+  placeholder `my_app.team:build`. Other candidates are listed as comments under `target:`. If it
+  finds nothing it says so and keeps the placeholder. `--target` still wins.
+- **`prune init` no longer writes tasks that make the first audit fail.** For LangGraph it reads the
+  graph's input and output state keys, writes three `TODO` tasks with those keys, and scores an
+  answer-like output key. CrewAI and Agents SDK projects get `TODO` tasks too. `prune audit`,
+  `prune audit --dry-run` and `prune check` stop with exit 1 before any model call while the task
+  file still has `TODO` placeholders. `init` ends with three numbered next steps.
+- **Error text with square brackets is printed as written.** `pip install 'prune-agents[langgraph]'`
+  was shown as `pip install 'prune-agents'`, and a message containing `[/...]` could crash the
+  CLI. Text Prune did not write is now escaped wherever it is printed.
+- **`prune push` and `prune login` have no default server.** The default pointed at a domain Prune
+  does not own, so an upload with your API key could have gone to whoever registered it. The URL
+  now comes only from `--api-url` or `PRUNE_API_URL`; without one, both exit 1 and send nothing.
+  The Action pushes only when both `PRUNE_API_KEY` and `PRUNE_API_URL` are set. The results schema
+  `$id` now points at the file on GitHub (schema still v1).
+- **A failed baseline prints its reason once**, with no table of "insufficient evidence" rows.
+  Reports keep their full content.
+- **Readable at 80 columns.** Narrow terminals get point values instead of intervals, no share
+  column, and notes as numbered footnotes; agent names are never cut.
+- **Simulated spend is labelled.** With the fake provider the CLI and reports say
+  `Simulated spend: $1.40 (fake provider, nothing charged)`. `results.json` has a new `simulated`
+  flag (schema v1, additive).
+- The LangGraph adapter accepts a compiled graph as the target, read through the builder it keeps.
+
 ## 0.2.0 (2026-12-20)
 
 ### Added

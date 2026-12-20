@@ -341,6 +341,8 @@ class AuditResult(_Frozen):
     overlapping_pairs: list[tuple[str, str]] = Field(default_factory=list)
     spend_usd: float = 0.0
     judge_spend_usd: float = 0.0
+    simulated: bool = False
+    """True when every model call went to Prune's fake provider, so nothing was charged."""
     started_at: datetime
     finished_at: datetime
     prune_version: str

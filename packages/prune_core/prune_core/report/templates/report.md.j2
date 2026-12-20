@@ -8,7 +8,7 @@ _Generated {{ generated }} by prune {{ r.prune_version }} · config `{{ r.config
 
 | Baseline quality | Quality after the cut [CI of the change] | Cost saving | Agents removed | Audit cost | Pays for itself after |
 |---|---|---|---|---|---|
-| {{ "%.3f"|format(quality_base) }} | {{ "%.3f"|format(quality_after) }} ({{ r.recommended.quality_delta|ci if r.recommended.removed else "no change" }}) | {{ "%.1f"|format(cost_saving) }}% {{ "(tokens)" if unit == "tokens" else "" }} | {{ n_removed }} of {{ r.workflow.agents|length }} | {{ r.spend_usd|usd }} | {{ payback|tasks }} |
+| {{ "%.3f"|format(quality_base) }} | {{ "%.3f"|format(quality_after) }} ({{ r.recommended.quality_delta|ci if r.recommended.removed else "no change" }}) | {{ "%.1f"|format(cost_saving) }}% {{ "(tokens)" if unit == "tokens" else "" }} | {{ n_removed }} of {{ r.workflow.agents|length }} | {{ ('simulated, ' ~ (r.spend_usd|usd) ~ ' not charged') if r.simulated else r.spend_usd|usd }} | {{ payback|tasks }} |
 
 ## Recommended team
 
@@ -119,6 +119,10 @@ Every task ran with the full team (baseline) and with each removable agent taken
 
 ## Audit spend
 
+{% if r.simulated -%}
+Simulated spend: ${{ "%.2f"|format(r.spend_usd) }} (fake provider, nothing charged)
+
+{% endif -%}
 - Workflow runs: {{ (r.spend_usd - r.judge_spend_usd)|usd }}
 - Judge calls: {{ r.judge_spend_usd|usd }}
 - Total: {{ r.spend_usd|usd }} of a {{ r.settings.budget_usd|usd }} budget

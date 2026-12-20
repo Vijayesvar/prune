@@ -1,6 +1,6 @@
 """LangGraph adapter for Prune (spec 7.3).
 
-``target`` is a function returning an *uncompiled* ``StateGraph`` builder.
+``target`` is a function returning a ``StateGraph`` builder, the builder itself, or a compiled graph.
 """
 
 from __future__ import annotations
@@ -33,9 +33,13 @@ __all__ = ["LangGraphAdapter", "UsageCallback", "rewire_builder", "top_level_nod
 
 
 def _builder(target: Any) -> StateGraph:
-    b = target() if callable(target) and not isinstance(target, StateGraph) else target
+    is_graph = isinstance(target, StateGraph) or isinstance(getattr(target, "builder", None), StateGraph)
+    b = target() if callable(target) and not is_graph else target
+    if not isinstance(b, StateGraph) and isinstance(getattr(b, "builder", None), StateGraph):
+        b = b.builder  # a compiled graph keeps the builder it was compiled from
     if not isinstance(b, StateGraph):
-        raise TypeError("the LangGraph target must return an uncompiled StateGraph builder (not compiled)")
+        raise TypeError("the LangGraph target must be a StateGraph builder, a compiled graph, "
+                        "or a function returning one")
     return b
 
 
