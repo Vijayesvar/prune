@@ -93,6 +93,17 @@ def _wrap_tool(tool: BaseTool) -> None:
         pass
 
 
+def _handoffs(builder: StateGraph) -> dict[str, list[str]]:
+    """Destinations a node reaches by returning ``Command(goto=...)``, as declared with ``destinations``."""
+    out: dict[str, list[str]] = {}
+    for name, spec in builder.nodes.items():
+        ends = getattr(spec, "ends", None) or ()
+        targets = list(ends.keys()) if isinstance(ends, dict) else list(ends)
+        if targets:
+            out[name] = [t for t in targets if t != name]
+    return out
+
+
 def _successor_map(builder: StateGraph) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for a, b in sorted(builder.edges):
@@ -102,6 +113,10 @@ def _successor_map(builder: StateGraph) -> dict[str, list[str]]:
             for target in (spec.ends or {}).values():
                 if target not in out.setdefault(a, []):
                     out[a].append(target)
+    for a, targets in _handoffs(builder).items():
+        for target in targets:
+            if target not in out.setdefault(a, []):
+                out[a].append(target)
     return out
 
 
@@ -220,10 +235,12 @@ class LangGraphAdapter:
 
     def __init__(self, config: WorkflowConfig) -> None:
         self.config = config
+        self._handoff_targets: set[str] = set()
 
     def discover(self, target: Any) -> Workflow:
-        """Nodes become agents; normal and conditional edges become edges."""
+        """Nodes become agents; normal and conditional edges and ``Command`` handoffs become edges."""
         b = _builder(target)
+        self._handoff_targets = {t for ts in _handoffs(b).values() for t in ts}
         tool_nodes = _tool_nodes(b)
         ref_tools = _referenced_tools(b)
         side = set(self.config.side_effect_tools)
@@ -247,8 +264,17 @@ class LangGraphAdapter:
                         edges=edges, entry=entry_targets[0], framework=self.framework)
 
     def validate_removal(self, workflow: Workflow, removed: frozenset[str]) -> list[str]:
-        """Shared rules; ToolNode nodes are marked protected in ``discover``."""
-        return default_validate_removal(workflow, removed, self.config.allow_side_effect_removal)
+        """Shared rules; ToolNode nodes are marked protected in ``discover``.
+
+        A node that other nodes hand off to with ``Command(goto=...)`` cannot be rewired around:
+        the handoff would still name it. Such teams need ``workflow.variant``.
+        """
+        reasons = default_validate_removal(workflow, removed, self.config.allow_side_effect_removal)
+        if not self.config.variant:
+            for r in sorted(removed & self._handoff_targets):
+                reasons.append(f"{r} is reached through a handoff (Command); set workflow.variant to a "
+                               "factory that builds the team without it")
+        return reasons
 
     def build_variant(self, target: Any, removed: frozenset[str]) -> Any:
         """Rewire, wrap tools for record/replay, and compile."""

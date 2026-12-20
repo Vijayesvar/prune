@@ -244,3 +244,27 @@ def test_failing_baseline_stops_before_testing_agents(tmp_path):
     assert all(f.reason == "not tested: most baseline runs failed" for f in removable)
     assert audit.runs_executed == result.baseline.n_trials  # no leave-one-out runs
     assert any("stopped without testing any agent" in w and "no credits" in w for w in result.warnings)
+
+
+def test_variant_factory_builds_each_reduced_team(tmp_path):
+    """``workflow.variant`` builds reduced teams for routing Prune cannot rewire itself."""
+    from tests import helpers
+
+    world = support_world("variant")
+    helpers.VARIANT_CALLS.clear()
+    helpers.VARIANT_WORLD["world"] = world
+    audit = make_audit(world, tmp_path, protected=["manager"])
+    audit.config = audit.config.model_copy(update={
+        "workflow": audit.config.workflow.model_copy(update={"variant": "tests.helpers:variant"})})
+    result = asyncio.run(audit.run())
+    assert frozenset({"reviewer"}) in helpers.VARIANT_CALLS
+    assert frozenset() not in helpers.VARIANT_CALLS  # the full team still comes from the target
+    assert result.finding("reviewer").verdict is Verdict.SAFE_TO_CUT
+    assert result.recommended.removed == frozenset({"reviewer"})
+
+
+def test_variant_must_name_a_factory():
+    from prune_core.config import PruneConfig
+
+    with pytest.raises(ValueError, match="variant"):
+        PruneConfig.model_validate({"version": 1, "workflow": {"target": "a:b", "variant": "nocolon"}})

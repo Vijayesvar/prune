@@ -108,6 +108,11 @@ def _adapter_and_target(cfg: PruneConfig) -> tuple[Any, Any]:
         target = load_target(cfg.workflow.target)
     except (ImportError, AttributeError) as e:
         raise _fail(f"cannot import workflow target {cfg.workflow.target!r}: {e}") from e
+    if cfg.workflow.variant:
+        try:
+            load_target(cfg.workflow.variant)
+        except (ImportError, AttributeError) as e:
+            raise _fail(f"cannot import workflow variant {cfg.workflow.variant!r}: {e}") from e
     return adapter, target
 
 

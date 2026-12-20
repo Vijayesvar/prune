@@ -77,3 +77,14 @@ def support_world(name: str = "support") -> FakeWorld:
         FakeAgent("writer", 0.2, tokens_per_call=200, role="writer"),
         FakeAgent("reviewer", 0.0, tokens_per_call=250, role="reviewer"),
     ])
+
+
+VARIANT_CALLS: list[frozenset[str]] = []
+VARIANT_WORLD: dict[str, FakeWorld] = {}
+
+
+def variant(removed: frozenset[str]):
+    """A ``workflow.variant`` factory: the team built without ``removed``, as a user would write it."""
+    VARIANT_CALLS.append(removed)
+    build = factory(VARIANT_WORLD["world"])
+    return lambda excluded: build(set(excluded) | set(removed))

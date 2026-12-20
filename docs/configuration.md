@@ -13,6 +13,7 @@ workflow:
   side_effect_tools: [send_email, create_ticket]   # always mocked; their callers are not removable
   allow_side_effect_removal: false
   timeout_s: 120                # per trial
+  variant: null                 # optional module:factory(removed) -> team without those agents
   # python adapter only: list the agents, and edges if not a straight pipeline
   agents: [{id: researcher, role: research, tools: [search]}]
   edges: []

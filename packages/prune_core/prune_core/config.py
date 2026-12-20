@@ -52,6 +52,10 @@ class WorkflowConfig(_Strict):
     edges: list[tuple[str, str]] | None = None
     entry: str | None = None
     timeout_s: float = 120.0
+    variant: str | None = None
+    """Optional ``package.module:factory``: called with the frozenset of removed agent ids, it returns
+    the target without them. For teams whose routing Prune cannot rewire on its own, such as
+    LangGraph supervisors that hand off through tools."""
 
     @field_validator("agents", mode="before")
     @classmethod
@@ -60,11 +64,11 @@ class WorkflowConfig(_Strict):
             return [{"id": a} if isinstance(a, str) else a for a in v]
         return v
 
-    @field_validator("target")
+    @field_validator("target", "variant")
     @classmethod
-    def _target_has_colon(cls, v: str) -> str:
-        if ":" not in v:
-            raise ValueError("target must look like 'package.module:factory'")
+    def _target_has_colon(cls, v: str | None) -> str | None:
+        if v is not None and ":" not in v:
+            raise ValueError("target and variant must look like 'package.module:factory'")
         return v
 
 

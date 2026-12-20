@@ -187,13 +187,22 @@ class Audit:
         wf = self.discover()
         return list(self.adapter.validate_removal(wf, removed))
 
+    def _build(self, removed: frozenset[str]) -> Any:
+        """The adapter's variant, or the user's ``workflow.variant`` factory's team when one is set."""
+        factory = self.config.workflow.variant
+        if factory and removed:
+            from prune_core.adapters import load_target
+
+            return self.adapter.build_variant(load_target(factory)(frozenset(removed)), frozenset())
+        return self.adapter.build_variant(self.target, removed)
+
     def _state(self, removed: frozenset[str]) -> _VariantState:
         v = Variant.of(removed)
         st = self._variants.get(v.id)
         if st is None:
             st = _VariantState(variant=v)
             try:
-                st.runnable = self.adapter.build_variant(self.target, removed)
+                st.runnable = self._build(removed)
             except Exception as e:  # noqa: BLE001
                 st.build_error = f"{type(e).__name__}: {e}"
             self._variants[v.id] = st

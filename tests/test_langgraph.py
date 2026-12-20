@@ -146,3 +146,39 @@ def test_rewire_two_removed_nodes_behind_unmapped_conditional():
     g = rewire_builder(b, frozenset({"x", "y"})).compile()
     assert g.invoke({"n": 1, "path": []})["path"] == ["a"]          # x -> END
     assert g.invoke({"n": 0, "path": []})["path"] == ["a", "z"]     # y -> z
+
+
+def _handoff_graph():
+    from langgraph.graph import END as LG_END
+    from langgraph.graph import START, MessagesState, StateGraph
+    from langgraph.types import Command
+
+    def supervisor(state: MessagesState) -> Command:
+        return Command(goto="math_expert")
+
+    def worker(state: MessagesState) -> dict:
+        return {"messages": []}
+
+    b = StateGraph(MessagesState)
+    b.add_node("supervisor", supervisor, destinations=("research_expert", "math_expert", LG_END))
+    b.add_node("research_expert", worker)
+    b.add_node("math_expert", worker)
+    b.add_edge(START, "supervisor")
+    b.add_edge("research_expert", "supervisor")
+    b.add_edge("math_expert", "supervisor")
+    return b
+
+
+def test_handoff_destinations_are_edges_and_need_a_variant():
+    from prune_core.config import WorkflowConfig
+
+    adapter = LangGraphAdapter(WorkflowConfig(adapter="langgraph", target="m:f", protected=["supervisor"]))
+    wf = adapter.discover(_handoff_graph())
+    assert ("supervisor", "math_expert") in wf.edges
+    assert ("supervisor", "research_expert") in wf.edges
+    reasons = adapter.validate_removal(wf, frozenset({"math_expert"}))
+    assert any("workflow.variant" in r for r in reasons)
+
+    with_variant = LangGraphAdapter(WorkflowConfig(adapter="langgraph", target="m:f", variant="m:g"))
+    wf2 = with_variant.discover(_handoff_graph())
+    assert not with_variant.validate_removal(wf2, frozenset({"math_expert"}))
