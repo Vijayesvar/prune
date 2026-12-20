@@ -180,3 +180,28 @@ def test_crewai_shared_llm_counts_each_agent(crew_example):
         tokens[c.agent_id] = tokens.get(c.agent_id, 0) + c.tokens_out
     assert set(tokens) == {"planner", "coder", "tester", "critic"}
     assert len(set(tokens.values())) == 1  # same fake model, one call each: equal, and none dropped
+
+
+def test_model_swaps_reach_each_framework(crew_example, agents_example):
+    """The cheaper-model test switches one agent's model; usage shows the new model."""
+    from prune_crewai import CrewAIAdapter
+    from prune_openai_agents import OpenAIAgentsAdapter
+
+    cfg, mod = crew_example
+    ad = CrewAIAdapter(cfg.workflow)
+    ctx = _ctx()
+    ctx.models = {"tester": "fake-mini"}
+    out = asyncio.run(ad.run(ad.build_variant(mod.build_crew, frozenset()), Task(id="t", input={"request": "x"}), ctx))
+    assert out.error is None, out.error
+    models = {c.agent_id: c.model for c in out.calls}
+    assert models["tester"] == "fake-mini" and models["coder"] != "fake-mini"
+
+    cfg, mod = agents_example
+    ad2 = OpenAIAgentsAdapter(cfg.workflow)
+    ctx = _ctx()
+    ctx.models = {"writer": "fake-mini"}
+    out = asyncio.run(ad2.run(ad2.build_variant(mod.build_agent, frozenset()), Task(id="t", input={"message": "hi"}),
+                              ctx))
+    assert out.error is None, out.error
+    models = {c.agent_id: c.model for c in out.calls}
+    assert models["writer"] == "fake-mini" and models["triage"] == "fake-model"

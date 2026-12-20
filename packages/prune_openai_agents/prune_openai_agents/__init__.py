@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 import time
 import uuid
@@ -51,14 +52,28 @@ def _walk(start: Agent[Any]) -> list[Agent[Any]]:
     return list(seen.values())
 
 
-def strip_handoffs(start: Agent[Any], removed: frozenset[str]) -> Agent[Any]:
+def with_model(current: Any, model: str) -> Any:
+    """``current`` switched to ``model``: a string, or a copy of a model object that keeps its client."""
+    if current is None or isinstance(current, str):
+        return model
+    try:
+        c = copy.copy(current)
+        c.model = model
+    except Exception:  # noqa: BLE001 - an unknown model object: fall back to the name
+        return model
+    return c
+
+
+def strip_handoffs(start: Agent[Any], removed: frozenset[str],
+                   models: dict[str, str] | None = None) -> Agent[Any]:
     """Clone the agent graph without ``removed`` agents.
 
     Handoffs to a removed agent are replaced by that agent's own handoffs, so paths stay
     connected; an agent keeps every other handoff. If ``start`` is removed, its single
-    successor becomes the start.
+    successor becomes the start. Agents named in ``models`` are switched to that model.
     """
     clones: dict[str, Agent[Any]] = {}
+    models = models or {}
 
     def resolve(h: Any, seen: frozenset[str]) -> list[Any]:
         a = _agent_of(h)
@@ -75,7 +90,7 @@ def strip_handoffs(start: Agent[Any], removed: frozenset[str]) -> Agent[Any]:
     def clone(a: Agent[Any]) -> Agent[Any]:
         if a.name in clones:
             return clones[a.name]
-        c = a.clone()
+        c = a.clone(model=with_model(a.model, models[a.name])) if a.name in models else a.clone()
         clones[a.name] = c
         new: list[Any] = []
         names: set[str] = set()
@@ -239,6 +254,8 @@ class OpenAIAgentsAdapter:
         proc.register(trace_id, ctx.usage)
         text = task.input.get("input") if isinstance(task.input.get("input"), str) else None
         prompt = text or task.input.get("message") or str(task.input)
+        if ctx.models:  # the cheaper-model test switches some agents' models
+            runnable = strip_handoffs(runnable, frozenset(), ctx.models)
         try:
             with ctx.activate(), trace("prune-audit", trace_id=trace_id):
                 result = await asyncio.wait_for(

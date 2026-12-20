@@ -194,6 +194,27 @@ class PricingConfig(_Strict):
     overrides: dict[str, PriceOverride] = Field(default_factory=dict)
 
 
+class DowngradeConfig(_Strict):
+    """The ``downgrade`` section: try each agent on a cheaper model.
+
+    ``to`` is one model for every agent, or a map from agent id to model. ``agents`` limits the
+    test to some agents; by default every agent that made a model call in the baseline is tried.
+    Each agent is switched alone, with the rest of the team unchanged, and compared with the full
+    team using the same statistics as a removal.
+    """
+
+    to: str | dict[str, str]
+    agents: list[str] = Field(default_factory=list)
+
+    def target_for(self, agent_id: str) -> str | None:
+        """The model to try for ``agent_id``, or ``None`` when it is not part of the test."""
+        if self.agents and agent_id not in self.agents:
+            return None
+        if isinstance(self.to, str):
+            return self.to
+        return self.to.get(agent_id)
+
+
 OutputFormat = Literal["md", "html", "json"]
 
 
@@ -219,6 +240,7 @@ class PruneConfig(_Strict):
     experiment: ExperimentConfig = Field(default_factory=ExperimentConfig)
     pricing: PricingConfig = Field(default_factory=PricingConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
+    downgrade: DowngradeConfig | None = None
 
     base_dir: Path = Field(default=Path("."), exclude=True)
     """Directory relative paths are resolved against (the config's folder)."""
@@ -243,6 +265,7 @@ class PruneConfig(_Strict):
             exclude={
                 "base_dir": True,
                 "output": True,
+                "downgrade": True,
                 "experiment": {"budget_usd", "concurrency", "min_repeats", "max_repeats",
                                "max_combination_size", "confidence", "equivalence_margin",
                                "bootstrap_resamples"},

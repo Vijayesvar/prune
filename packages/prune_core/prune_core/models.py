@@ -99,24 +99,48 @@ def variant_id_for(removed: frozenset[str]) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 
+SWAP = "\u21d2"
+"""Separator of a model-swap key, ``agent⇒model``. Keys without it name removed agents."""
+
+
+def swap_key(agent_id: str, model: str) -> str:
+    """The variant key for running ``agent_id`` on ``model`` instead of its own model."""
+    return f"{agent_id}{SWAP}{model}"
+
+
+def split_key(key: frozenset[str] | set[str] | list[str] | tuple[str, ...]) -> tuple[frozenset[str], dict[str, str]]:
+    """Split a variant key into removed agents and model swaps (agent -> model)."""
+    removed = frozenset(k for k in key if SWAP not in k)
+    models = dict(k.split(SWAP, 1) for k in key if SWAP in k)
+    return removed, models
+
+
 class Variant(_Frozen):
-    """A team with some agents removed."""
+    """A team with some agents removed, or some agents switched to another model."""
 
     id: str
     removed: frozenset[str]
     label: str
+    models: dict[str, str] = Field(default_factory=dict)
+    """Agents run on another model: agent id -> model."""
 
     @classmethod
     def of(cls, removed: frozenset[str] | set[str] | list[str] | tuple[str, ...] = ()) -> Variant:
-        """Build a variant with a stable hashed id and a readable label."""
+        """Build a variant with a stable hashed id and a readable label.
+
+        ``removed`` may also hold swap keys from :func:`swap_key`.
+        """
         fs = frozenset(removed)
-        label = "baseline" if not fs else "-" + "-".join(sorted(fs))
-        return cls(id=variant_id_for(fs), removed=fs, label=label)
+        gone, models = split_key(fs)
+        parts = (["-" + "-".join(sorted(gone))] if gone else []) + [
+            f"{a}\u2192{m}" for a, m in sorted(models.items())]
+        label = " ".join(parts) if parts else "baseline"
+        return cls(id=variant_id_for(fs), removed=gone, label=label, models=models)
 
     @property
     def is_baseline(self) -> bool:
-        """True when nothing is removed."""
-        return not self.removed
+        """True when nothing is removed or switched."""
+        return not self.removed and not self.models
 
 
 class LLMCall(_Frozen):
@@ -242,6 +266,38 @@ class AgentFinding(_Frozen):
     """What the audit spent running the team without this agent (workflow runs, not the judge)."""
 
 
+class DowngradeVerdict(StrEnum):
+    """Outcome of running one agent on a cheaper model."""
+
+    SAFE = "safe_to_downgrade"
+    """Quality holds (or improves) and constraints hold on the cheaper model."""
+    KEEP = "keep_model"
+    """Quality or a constraint got worse on the cheaper model."""
+    INSUFFICIENT = "insufficient"
+    NOT_APPLIED = "not_applied"
+    """The agent's calls never used the cheaper model, so the switch could not be tested."""
+    NOT_CHEAPER = "not_cheaper"
+    """The model to try costs the same or more than the agent's own model."""
+
+
+class DowngradeFinding(_Frozen):
+    """The evidence for running one agent on a cheaper model."""
+
+    agent_id: str
+    to_model: str
+    from_models: list[str] = Field(default_factory=list)
+    """Models the agent used in the baseline."""
+    verdict: DowngradeVerdict
+    reason: str | None = None
+    quality_delta: Interval | None = None
+    cost_delta: Interval | None = None
+    """Change in cost per task, percent of baseline (negative = saving)."""
+    constraint_breaches: list[str] = Field(default_factory=list)
+    n_tasks: int = 0
+    n_trials: int = 0
+    audit_cost_usd: float = 0.0
+
+
 class CutSet(_Frozen):
     """A set of agents removed together and how that team performed."""
 
@@ -294,6 +350,8 @@ class AuditResult(_Frozen):
     baseline_failed: bool = False
     judge_agreement: float | None = None
     fixture_miss_rates: dict[str, float] = Field(default_factory=dict)
+    downgrades: list[DowngradeFinding] = Field(default_factory=list)
+    """Agents tried on a cheaper model (the ``downgrade`` section), one at a time."""
 
     def finding(self, agent_id: str) -> AgentFinding:
         """Return the finding for ``agent_id`` or raise ``KeyError``."""

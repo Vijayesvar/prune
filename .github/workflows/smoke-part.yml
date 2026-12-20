@@ -10,6 +10,7 @@ on:
       model: { type: string, required: true }
       sample: { type: string, required: true }
       budget: { type: string, required: false, default: "" }
+      downgrade: { type: string, required: false, default: "" }
       part: { type: number, required: true }
       part_minutes: { type: string, required: true }
     secrets:
@@ -73,13 +74,15 @@ jobs:
       - name: Write smoke config
         if: steps.go.outputs.run == 'true'
         working-directory: ${{ matrix.dir }}
+        env:
+          DOWNGRADE: ${{ inputs.downgrade }}
         run: |
           if [ "${{ inputs.provider }}" = "ollama" ]; then
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
               --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
-              --timeout "${{ matrix.timeout || 900 }}" --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
+              --timeout "${{ matrix.timeout || 900 }}" --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60" ${DOWNGRADE:+--downgrade "$DOWNGRADE"}
           else
-            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
+            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}" ${DOWNGRADE:+--downgrade "$DOWNGRADE"}
           fi
           cat smoke.yaml
 

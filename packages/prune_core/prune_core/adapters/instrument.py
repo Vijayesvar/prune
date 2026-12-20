@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from prune_core.adapters.base import current_collector, current_seed
+from prune_core.adapters.base import current_collector, current_seed, swapped_model
 
 _done: set[str] = set()
 
@@ -64,6 +64,9 @@ def wrap(fn: Callable[..., Any], kind: str) -> Callable[..., Any]:
         seed = current_seed()
         if seed is not None and kind == "openai" and "seed" not in kwargs:
             kwargs["seed"] = seed
+        swap = swapped_model()
+        if swap and "model" in kwargs:
+            kwargs["model"] = swap
 
     if asyncio.iscoroutinefunction(fn):
 

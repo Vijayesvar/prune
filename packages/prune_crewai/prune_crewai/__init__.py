@@ -59,6 +59,17 @@ def _own_llm(llm: Any) -> Any:
     return c
 
 
+def _llm_with_model(llm: Any, model: str) -> Any:
+    """A copy of ``llm`` that calls ``model``, with its own token counter; ``None`` when it cannot be made."""
+    try:
+        c = llm.model_copy(update={"model": model})
+        c.__pydantic_private__ = dict(c.__pydantic_private__ or {})
+        c._token_usage = copy.deepcopy(llm._token_usage)
+    except Exception:  # noqa: BLE001
+        return None
+    return c
+
+
 def _hierarchical(crew: Crew) -> bool:
     return crew.process == Process.hierarchical
 
@@ -168,6 +179,12 @@ class CrewAIAdapter:
         start = time.perf_counter()
         out = RunOutput()
         crew = await asyncio.to_thread(runnable) if callable(runnable) and not isinstance(runnable, Crew) else runnable
+        for a in crew.agents:  # model swaps for the cheaper-model test
+            new_model = ctx.models.get(agent_id(a))
+            if new_model and getattr(a, "llm", None) is not None:
+                swapped = _llm_with_model(a.llm, new_model)
+                if swapped is not None:
+                    a.llm = swapped
         seen: set[int] = set()
         for a in crew.agents:
             llm = getattr(a, "llm", None)

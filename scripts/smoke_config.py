@@ -68,9 +68,12 @@ def main() -> None:
     ap.add_argument("--timeout", type=float)
     ap.add_argument("--judge-model")
     ap.add_argument("--price", action="append", default=[], type=_price)
+    ap.add_argument("--downgrade", help="also try each agent on this cheaper model (the downgrade section)")
     a = ap.parse_args()
     cfg = yaml.safe_load(a.src.read_text(encoding="utf-8"))
     new = shrink(cfg, a.sample, a.max_repeats, a.concurrency, dict(a.price), a.judge_model, a.timeout)
+    if a.downgrade:
+        new["downgrade"] = {"to": a.downgrade}
     a.dest.write_text(yaml.safe_dump(new, sort_keys=False), encoding="utf-8")
     print(f"wrote {a.dest}")
 

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
-from prune_core.adapters.base import current_agent, current_seed, record_llm_call, track
+from prune_core.adapters.base import current_agent, current_seed, record_llm_call, swapped_model, track
 
 FAKE_MODEL = "fake-model"
 
@@ -43,6 +43,8 @@ class FakeAgent:
     """If true, the run raises an error when this agent did not run."""
     never_runs: bool = False
     """If true, the pipeline never routes work to this agent (a dead agent)."""
+    downgrade_penalty: float = 0.0
+    """Quality lost when this agent runs on any model other than the world's own."""
 
 
 @dataclass
@@ -78,7 +80,7 @@ class FakeWorld:
         tokens_out = spec.tokens_per_call
         if spec.latency_ms:
             time.sleep(spec.latency_ms / 1000)
-        record_llm_call(self.model, tokens_in, tokens_out, spec.latency_ms, agent_id=aid)
+        record_llm_call(swapped_model(aid) or self.model, tokens_in, tokens_out, spec.latency_ms, agent_id=aid)
         return f"[{aid}] {prompt[:60]}", tokens_in, tokens_out
 
     def run_agent(self, agent_id: str, prompt: str) -> str:
@@ -101,17 +103,20 @@ class FakeWorld:
             guards = [a.id for a in self.agents if metric in a.guards]
             if not any(g in ran for g in guards):
                 violations[metric] = 1.0
+        downgraded = sorted(a for a in ran if swapped_model(a))
         return {
             "world": self.name,
-            "answer": "ok" if self.quality_of(ran, noise) >= 0.5 else "weak",
+            "answer": "ok" if self.quality_of(ran, noise, downgraded) >= 0.5 else "weak",
             "ran": list(ran),
+            "downgraded": downgraded,
             "noise": noise,
             "violations": violations,
         }
 
-    def quality_of(self, ran: list[str], noise: float = 0.0) -> float:
-        """Score for a set of agents that ran."""
-        total = self.base_quality
+    def quality_of(self, ran: list[str], noise: float = 0.0, downgraded: list[str] | None = None) -> float:
+        """Score for a set of agents that ran (``downgraded`` ones ran on a cheaper model)."""
+        total = self.base_quality - sum(self._by_id[a].downgrade_penalty for a in downgraded or []
+                                        if a in self._by_id)
         ran_set = set(ran)
         for a in self.agents:
             credited = a.id in ran_set or (a.overlaps_with is not None and a.overlaps_with in ran_set)
@@ -185,7 +190,8 @@ def score(task: Any, output: Any) -> float:
     if not isinstance(output, dict) or "world" not in output:
         return 0.0
     world = get_world(output["world"])
-    return world.quality_of(list(output.get("ran", [])), float(output.get("noise", 0.0)))
+    return world.quality_of(list(output.get("ran", [])), float(output.get("noise", 0.0)),
+                            list(output.get("downgraded", [])))
 
 
 def violation(task: Any, output: Any) -> float:

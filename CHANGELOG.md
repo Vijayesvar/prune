@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+### Added
+
+- **Cheaper-model test.** A new `downgrade` section in `prune.yaml` runs each agent on a cheaper
+  model, one at a time, with the rest of the team unchanged, and gives each a result: safe to
+  downgrade, keep current model, not enough evidence, could not switch, or not cheaper. It uses
+  the same paired statistics and constraints as a removal, and shows the quality change with its
+  interval, the cost change and what the test spent. Works with CrewAI, the OpenAI Agents SDK,
+  LangGraph and plain Python. Prune checks the recorded calls and never reports a result for an
+  agent whose model it could not switch. `--dry-run` counts these runs. See
+  [docs/configuration.md](docs/configuration.md#cheaper-models).
+- `results.json` has a new `downgrades` list (schema v1, additive).
+
 ## 0.1.2 (2026-12-20)
 
 Fixes found by installing Prune from PyPI into a new project, as a first-time user would.

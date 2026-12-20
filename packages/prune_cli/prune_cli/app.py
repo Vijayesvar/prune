@@ -19,8 +19,9 @@ import typer
 from prune_core import __version__
 from prune_core.config import DEFAULT_CONFIG_TEMPLATE, ConfigError, PruneConfig, load_config
 from prune_core.datasets import DatasetError, load_jsonl, sample_tasks, write_jsonl
-from prune_core.models import AuditResult, Task, Verdict
+from prune_core.models import AuditResult, DowngradeVerdict, Task, Verdict
 from prune_core.report import (
+    DOWNGRADE_LABELS,
     VERDICT_LABEL,
     diff_results,
     fmt_ci,
@@ -232,6 +233,19 @@ def print_summary(result: AuditResult, out: Console = console) -> None:
                   f"{saving:.1f}% {unit} saving, quality {fmt_ci(rec.quality_delta)} ({status})")
     else:
         out.print("[bold]Recommended cut:[/] none — keep the whole team")
+    if result.downgrades:
+        dg = Table(title="Cheaper models (one agent at a time)", title_justify="left")
+        for col, just in (("Agent", "left"), ("Tried", "left"), ("Verdict", "left"),
+                          ("Quality delta [CI]", "right"), ("Cost change", "right"), ("Notes", "left")):
+            dg.add_column(col, justify=just)  # type: ignore[arg-type]
+        dg_colours = {DowngradeVerdict.SAFE: "green", DowngradeVerdict.KEEP: "red",
+                      DowngradeVerdict.INSUFFICIENT: "yellow", DowngradeVerdict.NOT_APPLIED: "dim",
+                      DowngradeVerdict.NOT_CHEAPER: "dim"}
+        for d in result.downgrades:
+            dg.add_row(d.agent_id, d.to_model, f"[{dg_colours[d.verdict]}]{DOWNGRADE_LABELS[d.verdict]}[/]",
+                       fmt_ci(d.quality_delta),
+                       "n/a" if d.cost_delta is None else f"{d.cost_delta.point:+.1f}%", d.reason or "")
+        out.print(dg)
     out.print(f"Audit spend: ${result.spend_usd:.4f}"
               + (f" (judge ${result.judge_spend_usd:.4f})" if result.judge_spend_usd else ""))
     for w in result.warnings:
@@ -390,7 +404,10 @@ def audit(
         console.print(f"Planned runs: {plan.min_runs} minimum, up to {plan.max_runs} "
                       f"(baseline {plan.baseline_runs}, leave-one-out {plan.leave_one_out_runs}, adaptive ≤"
                       f"{plan.max_adaptive_runs}, combinations ≤{plan.max_combination_runs}, "
-                      f"validation ≤{plan.max_validation_runs}); {plan.cached_runs} already stored")
+                      f"validation ≤{plan.max_validation_runs}"
+                      + (f", cheaper models ≤{plan.downgrade_runs + plan.max_downgrade_adaptive_runs}"
+                         if plan.downgrade_runs else "")
+                      + f"); {plan.cached_runs} already stored")
         rng = plan.cost_range()
         if rng is None:
             console.print("Estimated cost: unknown (model prices unknown)")

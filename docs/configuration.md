@@ -53,11 +53,45 @@ pricing:
   overrides:
     my-finetune: {input_per_mtok: 0.5, output_per_mtok: 1.5}
 
+downgrade:                      # optional: try agents on a cheaper model, one at a time
+  to: gpt-4o-mini               # one model for every agent, or a map: {critic: gpt-4o-mini}
+  agents: []                    # empty = every agent that made a model call in the baseline
+
 output:
   dir: .prune/
   formats: [md, html, json]
   share_examples: false         # prune push sends hashes of task inputs/outputs unless true
 ```
+
+## Cheaper models
+
+With a `downgrade` section, after the removal tests Prune runs each agent on the cheaper model,
+one at a time, with the rest of the full team unchanged, on the same tasks and with the same
+statistics as a removal. Each agent gets one of these results:
+
+| Result | Meaning |
+|---|---|
+| **safe to downgrade** | quality stays within the margin and every constraint holds |
+| **keep current model** | quality or a constraint gets worse on the cheaper model |
+| **not enough evidence** | the interval spans the margin after `max_repeats`, or the budget ran out |
+| **could not switch** | the agent's calls never used the cheaper model, so nothing was tested |
+| **not cheaper** | the model costs as much as or more than the agent's own, or it already uses it |
+
+Agents the recommended cut removes, and agents that never ran, are not tried. Downgrades are not
+tested together or combined with the cut: apply one, then audit again.
+
+How the model is switched, per framework:
+
+- **CrewAI:** the agent's `llm` is copied with the new `model`.
+- **OpenAI Agents SDK:** the agent is cloned with the new model. A model object, such as
+  `OpenAIChatCompletionsModel` pointing at another provider, keeps its client.
+- **LangGraph and plain Python:** calls made through the OpenAI, Anthropic or LiteLLM clients
+  have their `model` replaced for the agent that makes them. LangGraph names the agent by its
+  graph node; plain Python by `prune.track("agent")`.
+
+Prune checks the recorded calls. If an agent's calls never used the cheaper model, for example
+because the model is chosen somewhere Prune cannot reach, it reports **could not switch** rather
+than a result. The cheaper model must be served by the same provider and key as the agent's own.
 
 Unknown keys and bad values are reported with the line they are on:
 

@@ -192,3 +192,26 @@ def test_calls_inside_subgraphs_count_for_the_top_level_node():
     assert top_level_node({"langgraph_node": "writer", "langgraph_checkpoint_ns": "writer:9c3"}) == "writer"
     assert top_level_node({"langgraph_node": "writer"}) == "writer"
     assert top_level_node(None) == "unknown"
+
+
+def test_current_node_names_the_running_node():
+    """The cheaper-model test needs to know which node made a model call."""
+    from typing import TypedDict
+
+    from langgraph.graph import END as G_END
+    from langgraph.graph import START as G_START
+    from langgraph.graph import StateGraph
+    from prune_langgraph import current_node
+
+    class S(TypedDict):
+        who: str
+
+    def alpha(state: S) -> S:
+        return {"who": current_node() or ""}
+
+    g = StateGraph(S)
+    g.add_node("alpha", alpha)
+    g.add_edge(G_START, "alpha")
+    g.add_edge("alpha", G_END)
+    assert g.compile().invoke({"who": ""})["who"] == "alpha"
+    assert current_node() is None

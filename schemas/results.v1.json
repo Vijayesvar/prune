@@ -362,6 +362,104 @@
       "title": "CutSet",
       "type": "object"
     },
+    "DowngradeFinding": {
+      "description": "The evidence for running one agent on a cheaper model.",
+      "properties": {
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "to_model": {
+          "title": "To Model",
+          "type": "string"
+        },
+        "from_models": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From Models",
+          "type": "array"
+        },
+        "verdict": {
+          "$ref": "#/$defs/DowngradeVerdict"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "quality_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cost_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "constraint_breaches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraint Breaches",
+          "type": "array"
+        },
+        "n_tasks": {
+          "default": 0,
+          "title": "N Tasks",
+          "type": "integer"
+        },
+        "n_trials": {
+          "default": 0,
+          "title": "N Trials",
+          "type": "integer"
+        },
+        "audit_cost_usd": {
+          "default": 0.0,
+          "title": "Audit Cost Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "agent_id",
+        "to_model",
+        "verdict"
+      ],
+      "title": "DowngradeFinding",
+      "type": "object"
+    },
+    "DowngradeVerdict": {
+      "description": "Outcome of running one agent on a cheaper model.",
+      "enum": [
+        "safe_to_downgrade",
+        "keep_model",
+        "insufficient",
+        "not_applied",
+        "not_cheaper"
+      ],
+      "title": "DowngradeVerdict",
+      "type": "string"
+    },
     "Interval": {
       "description": "A point estimate with a confidence interval.",
       "properties": {
@@ -602,6 +700,13 @@
       },
       "title": "Fixture Miss Rates",
       "type": "object"
+    },
+    "downgrades": {
+      "items": {
+        "$ref": "#/$defs/DowngradeFinding"
+      },
+      "title": "Downgrades",
+      "type": "array"
     }
   },
   "required": [
