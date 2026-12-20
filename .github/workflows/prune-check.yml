@@ -1,13 +1,15 @@
 # Dogfood: run the Prune action against the support example on pull requests.
+#   source:    the action and packages from this checkout, to test changes before release.
+#   published: exactly what users get, the @v1 action with prune-agents from PyPI.
 name: prune-check
 on:
   pull_request:
-    paths: ["examples/support_team/**", "packages/**", "action/**"]
+    paths: ["examples/support_team/**", "packages/**", "action/**", ".github/workflows/prune-check.yml"]
 permissions:
   contents: read
   pull-requests: write
 jobs:
-  check:
+  source:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,4 +20,21 @@ jobs:
           paths: |
             examples/support_team/**
             packages/**
+            action/**
+            .github/workflows/prune-check.yml
           prune-version: "-e packages/prune_core -e packages/prune_cli -e ."
+          comment: "false"
+
+  published:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: Vijayesvar/prune/action@v1
+        with:
+          config: examples/support_team/prune.yaml
+          paths: |
+            examples/support_team/**
+            packages/**
+            .github/workflows/prune-check.yml
+          prune-version: "prune-agents==0.1.0"
