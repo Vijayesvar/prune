@@ -33,6 +33,8 @@ class Verdict(StrEnum):
     KEEP = "keep"
     INSUFFICIENT = "insufficient"
     NOT_REMOVABLE = "not_removable"
+    NEVER_RAN = "never_ran"
+    """Made no model or tool call in any baseline run, so removing it was not tested."""
 
     @property
     def is_cuttable(self) -> bool:
@@ -236,6 +238,8 @@ class AgentFinding(_Frozen):
     fixture_miss_rate: float = 0.0
     low_confidence: bool = False
     worst_tasks: list[TaskImpact] = Field(default_factory=list)
+    audit_cost_usd: float = 0.0
+    """What the audit spent running the team without this agent (workflow runs, not the judge)."""
 
 
 class CutSet(_Frozen):

@@ -111,6 +111,11 @@
           },
           "title": "Worst Tasks",
           "type": "array"
+        },
+        "audit_cost_usd": {
+          "default": 0.0,
+          "title": "Audit Cost Usd",
+          "type": "number"
         }
       },
       "required": [
@@ -419,7 +424,8 @@
         "safe_to_cut",
         "keep",
         "insufficient",
-        "not_removable"
+        "not_removable",
+        "never_ran"
       ],
       "title": "Verdict",
       "type": "string"

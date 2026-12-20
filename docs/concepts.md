@@ -34,8 +34,11 @@ cheaper team. It is on the scale of your quality score (usually 0 to 1). Removin
 | **keep** | CI upper bound below `-margin` (clearly worse), or a constraint clearly fails |
 | **not enough evidence** | none of the above after `max_repeats`, or the budget ran out |
 | **not removable** | protected, calls a side-effect tool, or removing it would disconnect the workflow |
+| **never ran** | made no model or tool call in any baseline run. Found from the traces alone; Prune does not test removing it, because cutting an agent that never runs saves nothing today. Check the team routes work to it, or delete it as dead code |
 
 `confidence` (default 0.90) sets the interval width.
+
+Every result row shows the quality of the full team and of the team without the agent, the change with its interval, what the cut saves per 1,000 tasks at baseline cost, and what the audit spent testing it. The summary says how many tasks the slimmer team must run before the audit has paid for itself.
 
 ## Adaptive repeats
 

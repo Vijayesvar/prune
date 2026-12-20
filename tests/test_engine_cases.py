@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 from prune_core.engine import AuditCrash
-from prune_core.models import Verdict
+from prune_core.models import Variant, Verdict
 from prune_core.store import Store
 from prune_core.testing.fake_llm import FakeAgent, FakeWorld
 
@@ -185,6 +185,26 @@ def test_combinations_are_refreshed_and_labelled_after_validation(tmp_path):
     audit._failed_validation.add(pair)
     assert "failed final validation" in (audit._refresh(stale).note or "")
     assert audit._refresh(CutSet(removed=frozenset({"zzz"}))).note is None  # untested set is left alone
+
+
+def test_agents_that_never_run_get_their_own_verdict(tmp_path):
+    """A dead agent is reported from the baseline traces, not ablated, and never recommended."""
+    from prune_core.report import render_markdown
+
+    world = FakeWorld("dead", [FakeAgent("a", 0.3, tokens_per_call=100),
+                               FakeAgent("b", 0.0, tokens_per_call=200),
+                               FakeAgent("ghost", 0.0, tokens_per_call=300, never_runs=True)])
+    result, audit = run_audit(world, tmp_path)
+    by = {f.agent_id: f for f in result.findings}
+    assert by["ghost"].verdict is Verdict.NEVER_RAN
+    assert by["ghost"].n_trials == 0 and by["ghost"].audit_cost_usd == 0
+    assert not audit._trials(Variant.of(frozenset({"ghost"})))
+    assert "ghost" not in result.recommended.removed and result.recommended.removed == frozenset({"b"})
+    assert by["b"].audit_cost_usd > 0
+    assert not any("ghost" in w for w in result.warnings)  # reported as a verdict, not a warning
+    md = render_markdown(result)
+    assert "## Agents that never ran" in md and "ghost never ran in the baseline" in md
+    assert "Pays for itself after" in md and "Quality without it" in md
 
 
 def test_single_agents_are_rechecked_after_validation(tmp_path):

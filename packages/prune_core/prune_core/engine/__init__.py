@@ -130,6 +130,7 @@ class Audit:
     cancel: CancellationToken = field(default_factory=CancellationToken, init=False)
     warnings: list[str] = field(default_factory=list, init=False)
     _failed_validation: set[frozenset[str]] = field(default_factory=set, init=False)
+    _never_ran: set[str] = field(default_factory=set, init=False)
 
     def __post_init__(self) -> None:
         exp = self.config.experiment
@@ -487,8 +488,10 @@ class Audit:
         self.baseline_failed = bool(base_trials) and (
             sum(t.error is not None for t in base_trials) / len(base_trials) > BASELINE_FAILURE_LIMIT)
 
-        # 2. Leave-one-out (skipped when the team itself does not work)
-        singles = [frozenset({a}) for a in removable]
+        # 2. Leave-one-out (skipped when the team itself does not work). Agents that
+        # never ran in the baseline are reported as such, not tested.
+        self._never_ran = set() if self.baseline_failed else set(self._unused(removable, base_trials))
+        singles = [frozenset({a}) for a in removable if a not in self._never_ran]
         loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
         for s in ([] if self.baseline_failed else singles):
             st = self._state(s)
@@ -573,7 +576,8 @@ class Audit:
         called = {c.agent_id for t in base for c in t.calls}
         if not called:
             return []
-        return [f.agent_id for f in findings if f.verdict is not Verdict.NOT_REMOVABLE and f.agent_id not in called]
+        return [f.agent_id for f in findings
+                if f.verdict not in (Verdict.NOT_REMOVABLE, Verdict.NEVER_RAN) and f.agent_id not in called]
 
     def _cost_share(self) -> dict[str, float]:
         per_agent: dict[str, float] = defaultdict(float)
@@ -593,6 +597,13 @@ class Audit:
             if a in not_rem:
                 out.append(AgentFinding(agent_id=a, verdict=Verdict.NOT_REMOVABLE, reason="; ".join(not_rem[a]),
                                         cost_share=share.get(a, 0.0)))
+                continue
+            if a in self._never_ran:
+                n = len(self._trials(Variant.of()))
+                out.append(AgentFinding(
+                    agent_id=a, verdict=Verdict.NEVER_RAN, cost_share=share.get(a, 0.0),
+                    reason=f"made no model or tool call in {n} baseline runs, so removing it was not tested. "
+                           "It costs nothing today; check the team actually routes work to it"))
                 continue
             s = frozenset({a})
             c = comps.get(s)
@@ -618,8 +629,22 @@ class Audit:
                 constraint_breaches=c.breaches, n_tasks=c.n_tasks, n_trials=c.n_trials,
                 cost_share=share.get(a, 0.0), fixture_miss_rate=c.fixture_miss_rate,
                 low_confidence=c.low_confidence, worst_tasks=self._with_inputs(c),
+                audit_cost_usd=sum(t.cost_usd for t in self._trials(Variant.of(s))),
             ))
         return out
+
+    @staticmethod
+    def _unused(agents: list[str], base: list[Trial]) -> list[str]:
+        """Agents with no model call and no tool call in any baseline trial.
+
+        Empty when the adapter recorded no calls at all, so workflows without
+        per-agent tracking are never reported as idle.
+        """
+        called = {c.agent_id for t in base for c in t.calls}
+        if not called:
+            return []
+        tooled = {a for t in base for a, tools in t.tools_by_agent.items() if tools}
+        return [a for a in agents if a not in called and a not in tooled]
 
     def _revalidated(self, wf: Workflow, removable: list[str], not_rem: dict[str, list[str]],
                      comps: dict[frozenset[str], Comparison], baseline_ok: bool,

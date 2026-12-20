@@ -25,7 +25,7 @@ td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
 .v-keep { background:#fde8e7; color:var(--bad); }
 .v-insufficient { background:#fff4d6; color:var(--warn); }
-.v-not_removable { background:#eceff3; color:var(--muted); }
+.v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
 .bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
 .bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
 .bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
@@ -51,8 +51,9 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 <p>{{ summary }}</p>
 <div class="cards">
   <div class="card"><div class="num">{{ "%.1f"|format(cost_saving) }}%</div><div class="lbl">{{ "cost" if unit == "cost" else "token" }} saving</div></div>
-  <div class="card"><div class="num">{{ "%+.3f"|format(quality_change) }}</div><div class="lbl">quality change</div></div>
+  <div class="card"><div class="num">{{ "%.3f"|format(quality_base) }} → {{ "%.3f"|format(quality_after) }}</div><div class="lbl">quality, full team → after the cut{% if r.recommended.removed %} (change {{ r.recommended.quality_delta|ci }}){% endif %}</div></div>
   <div class="card"><div class="num">{{ n_removed }} / {{ r.workflow.agents|length }}</div><div class="lbl">agents removed</div></div>
+  <div class="card"><div class="num">{{ r.spend_usd|usd }}</div><div class="lbl">audit cost · pays for itself after {{ payback|tasks }}</div></div>
 </div>
 </section>
 
@@ -67,14 +68,24 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 <section id="findings">
 <h2>Per-agent findings</h2>
 <table>
-<tr><th>Agent</th><th>Verdict</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Latency change</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+<p class="meta">Baseline quality {{ "%.3f"|format(quality_base) }}. "Without it" is the quality of the team with that agent removed.</p>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
 {% for f in r.findings %}
+{% set s = per_1k(f|saving) %}
 <tr><td>{{ f.agent_id }}</td><td><span class="pill v-{{ f.verdict.value }}">{{ f.verdict|verdict }}</span></td>
+<td class="num">{{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }}</td>
 <td class="num">{{ f.quality_delta|ci }}</td><td class="num">{{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }}</td>
-<td class="num">{{ f.latency_delta|ci(true) }}</td><td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_trials }}</td>
+<td class="num">{{ s|usd if s is not none else "n/a" }}</td><td class="num">{{ f.audit_cost_usd|usd }}</td>
+<td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_trials }}</td>
 <td>{{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }}</td></tr>
 {% endfor %}
 </table>
+{% if never_ran %}
+<h3>Agents that never ran</h3>
+<p>These made no model or tool call in any baseline run. Prune found them from the traces alone, without extra runs, and did not test removing them: removing an agent that never runs saves nothing today. Check that the team routes work to them, or delete them as dead code.</p>
+<ul>{% for f in never_ran %}<li><strong>{{ f.agent_id }}</strong>: {{ f.reason }}</li>{% endfor %}</ul>
+{% endif %}
 </section>
 
 <section id="combinations">

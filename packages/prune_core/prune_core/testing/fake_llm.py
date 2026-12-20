@@ -41,6 +41,8 @@ class FakeAgent:
     role: str = ""
     fails_without: bool = False
     """If true, the run raises an error when this agent did not run."""
+    never_runs: bool = False
+    """If true, the pipeline never routes work to this agent (a dead agent)."""
 
 
 @dataclass
@@ -122,7 +124,7 @@ class FakeWorld:
         ran: list[str] = []
         text = str(task_input)
         for aid in order:
-            if aid in excluded:
+            if aid in excluded or (aid in self._by_id and self._by_id[aid].never_runs):
                 continue
             text = self.run_agent(aid, text)
             ran.append(aid)

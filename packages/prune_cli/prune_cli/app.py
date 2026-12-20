@@ -28,6 +28,7 @@ from prune_core.report import (
     load_results,
     render_diff_markdown,
     render_html,
+    saved_per_1k,
     saving_of,
     write_outputs,
 )
@@ -208,7 +209,7 @@ def print_summary(result: AuditResult, out: Console = console) -> None:
     table.add_column("Share", justify="right")
     table.add_column("Notes")
     colours = {Verdict.SAFE_TO_CUT: "green", Verdict.IMPROVES: "green", Verdict.KEEP: "red",
-               Verdict.INSUFFICIENT: "yellow", Verdict.NOT_REMOVABLE: "dim"}
+               Verdict.INSUFFICIENT: "yellow", Verdict.NOT_REMOVABLE: "dim", Verdict.NEVER_RAN: "dim"}
     for f in result.findings:
         s = saving_of(f)
         table.add_row(
@@ -493,11 +494,17 @@ def check_summary_markdown(result: AuditResult, problems: list[str], cost_change
         lines += ["No agent can be cut and cost is within limits. ✅", ""]
     if cost_change is not None:
         lines.append(f"Baseline {unit.lower()} per task changed {cost_change:+.1f}% against the last audit.\n")
-    lines += [f"| Agent | Verdict | Quality delta [CI] | {unit} saving | Share |", "|---|---|---|---|---|"]
+    base_q = result.baseline.quality_mean
+    lines += [f"Baseline quality {base_q:.3f}.", "",
+              f"| Agent | Verdict | Quality without it | Change [CI] | {unit} saving | Saves per 1,000 tasks | Share |",
+              "|---|---|---|---|---|---|---|"]
     for f in result.findings:
         s = saving_of(f)
-        lines.append(f"| {f.agent_id} | {VERDICT_LABEL[f.verdict]} | {fmt_ci(f.quality_delta)} | "
-                     f"{'n/a' if s is None else f'{s:.1f}%'} | {f.cost_share:.0%} |")
+        k = saved_per_1k(result, s)
+        q = "n/a" if f.quality_delta is None else f"{base_q + f.quality_delta.point:.3f}"
+        lines.append(f"| {f.agent_id} | {VERDICT_LABEL[f.verdict]} | {q} | {fmt_ci(f.quality_delta)} | "
+                     f"{'n/a' if s is None else f'{s:.1f}%'} | {'n/a' if k is None else f'${k:.2f}'} | "
+                     f"{f.cost_share:.0%} |")
     lines += ["", f"_Audit spend ${result.spend_usd:.4f} · prune {result.prune_version}_"]
     return "\n".join(lines) + "\n"
 

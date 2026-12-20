@@ -19,6 +19,7 @@ VERDICT_LABEL = {
     Verdict.KEEP: "keep",
     Verdict.INSUFFICIENT: "insufficient evidence",
     Verdict.NOT_REMOVABLE: "not removable",
+    Verdict.NEVER_RAN: "never ran",
 }
 
 
@@ -35,6 +36,27 @@ def saving_of(f: AgentFinding) -> float | None:
     """Cost saving in percent (tokens when cost is unknown)."""
     ci = f.cost_delta if f.cost_delta is not None else f.token_delta
     return -ci.point if ci is not None else None
+
+
+def saved_per_1k(result: AuditResult, saving_pct: float | None) -> float | None:
+    """Dollars saved per 1,000 tasks at the baseline cost, or ``None`` when cost is unknown."""
+    if saving_pct is None or not result.baseline.cost_known:
+        return None
+    return result.baseline.cost_per_task * saving_pct / 100 * 1000
+
+
+def payback_tasks(result: AuditResult, saving_pct: float | None) -> float | None:
+    """Tasks the slimmer team must run before the audit has paid for itself."""
+    per_task = (saved_per_1k(result, saving_pct) or 0.0) / 1000
+    return result.spend_usd / per_task if per_task > 0 else None
+
+
+def fmt_tasks(n: float | None) -> str:
+    """``~1,200 tasks``, or ``n/a``."""
+    if n is None:
+        return "n/a"
+    rounded = int(float(f"{n:.2g}")) if n >= 100 else max(1, round(n))
+    return f"~{rounded:,} tasks"
 
 
 def _short(value: Any, limit: int = 160) -> str:
@@ -55,6 +77,7 @@ def _env() -> Environment:
     env.filters["usd"] = lambda v: f"${v:,.4f}" if v < 1 else f"${v:,.2f}"
     env.filters["verdict"] = lambda v: VERDICT_LABEL.get(Verdict(v), str(v))
     env.filters["saving"] = saving_of
+    env.filters["tasks"] = fmt_tasks
     return env
 
 
@@ -79,6 +102,12 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
             f"No agent in the {len(agents)}-agent team can be removed without hurting results "
             "or breaking a constraint, given the evidence collected."
         )
+    never_ran = [f.agent_id for f in result.findings if f.verdict is Verdict.NEVER_RAN]
+    if never_ran and not result.baseline_failed:
+        one = len(never_ran) == 1
+        summary += (f" {', '.join(never_ran)} never ran in the baseline: {'it costs' if one else 'they cost'} "
+                    f"nothing today, so Prune did not test removing {'it' if one else 'them'}. "
+                    "Check the team routes work to {}.".format("it" if one else "them"))
     if result.stopped_by_budget:
         summary += " The audit stopped at its budget, so some verdicts are incomplete."
     if result.baseline_failed:
@@ -91,6 +120,11 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
         "summary": summary,
         "cost_saving": cost_saving,
         "quality_change": q,
+        "quality_base": result.baseline.quality_mean,
+        "quality_after": result.baseline.quality_mean + q,
+        "never_ran": [f for f in result.findings if f.verdict is Verdict.NEVER_RAN],
+        "per_1k": lambda pct: saved_per_1k(result, pct),
+        "payback": payback_tasks(result, cost_saving if rec.removed else None),
         "n_removed": len(rec.removed),
         "kept": kept,
         "share": share,

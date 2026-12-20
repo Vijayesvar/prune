@@ -6,9 +6,9 @@ _Generated {{ generated }} by prune {{ r.prune_version }} · config `{{ r.config
 
 {{ summary }}
 
-| Cost saving | Quality change | Agents removed |
-|---|---|---|
-| {{ "%.1f"|format(cost_saving) }}% {{ "(tokens)" if unit == "tokens" else "" }} | {{ "%+.3f"|format(quality_change) }} | {{ n_removed }} of {{ r.workflow.agents|length }} |
+| Baseline quality | Quality after the cut [CI of the change] | Cost saving | Agents removed | Audit cost | Pays for itself after |
+|---|---|---|---|---|---|
+| {{ "%.3f"|format(quality_base) }} | {{ "%.3f"|format(quality_after) }} ({{ r.recommended.quality_delta|ci if r.recommended.removed else "no change" }}) | {{ "%.1f"|format(cost_saving) }}% {{ "(tokens)" if unit == "tokens" else "" }} | {{ n_removed }} of {{ r.workflow.agents|length }} | {{ r.spend_usd|usd }} | {{ payback|tasks }} |
 
 ## Recommended team
 
@@ -23,13 +23,27 @@ _Generated {{ generated }} by prune {{ r.prune_version }} · config `{{ r.config
 Keep the whole team: {{ kept|join(", ") }}.{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
 
 {% endif %}
+
 ## Per-agent findings
 
-| Agent | Verdict | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Latency change | Cost share | Trials | Notes |
-|---|---|---|---|---|---|---|---|
+Baseline quality is {{ "%.3f"|format(quality_base) }}. "Without it" is the quality of the team with that agent removed.
+
+| Agent | Verdict | Quality without it | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Saves per 1,000 tasks | Audit cost | Cost share | Trials | Notes |
+|---|---|---|---|---|---|---|---|---|---|
 {% for f in r.findings %}
-| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ f.latency_delta|ci(true) }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
+{% set s = per_1k(f|saving) %}
+| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ s|usd if s is not none else "n/a" }} | {{ f.audit_cost_usd|usd }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
 {% endfor %}
+{% if never_ran %}
+
+## Agents that never ran
+
+These made no model or tool call in any baseline run. Prune found them from the traces alone, without extra runs, and did not test removing them: removing an agent that never runs saves nothing today. Check that the team routes work to them, or delete them as dead code.
+
+{% for f in never_ran %}
+- **{{ f.agent_id }}**: {{ f.reason }}
+{% endfor %}
+{% endif %}
 
 ## Combinations tested
 
