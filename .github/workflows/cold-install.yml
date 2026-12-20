@@ -1,0 +1,112 @@
+# A first-time user's path: install Prune from PyPI into a brand-new project that is not in
+# this repository, follow docs/quickstart.md, and audit a new CrewAI crew on gpt-4o-mini.
+# Nothing from this checkout is installed or imported.
+name: cold-install
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: prune-agents version from PyPI
+        default: "0.1.2"
+      budget:
+        description: Audit budget in USD
+        default: "0.15"
+
+permissions:
+  contents: read
+
+jobs:
+  cold-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install from PyPI (quickstart step 2)
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet "prune-agents[crewai]==${{ inputs.version }}"
+          echo "/tmp/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Write a new crew (a user's own project)
+        run: |
+          mkdir -p /tmp/trivia && cd /tmp/trivia
+          cat > trivia_crew.py <<'PY'
+          from crewai import Agent, Crew, Process, Task
+
+          MODEL = "gpt-4o-mini"
+
+
+          def build():
+              researcher = Agent(role="Researcher", goal="Find the facts needed to answer the question",
+                                 backstory="You look facts up carefully.", llm=MODEL)
+              answerer = Agent(role="Answerer", goal="Answer the question in one short sentence",
+                               backstory="You write short, direct answers.", llm=MODEL)
+              checker = Agent(role="Fact Checker", goal="Make sure the final answer is correct",
+                              backstory="You double-check answers before they go out.", llm=MODEL)
+              research = Task(description="Collect the key facts for this question: {question}",
+                              expected_output="A few bullet points of facts.", agent=researcher)
+              answer = Task(description="Answer the question: {question}",
+                            expected_output="One short sentence that answers the question.",
+                            agent=answerer, context=[research])
+              check = Task(description="Check the answer to '{question}' and return the final answer.",
+                           expected_output="The final one-sentence answer.", agent=checker, context=[answer])
+              return Crew(agents=[researcher, answerer, checker], tasks=[research, answer, check],
+                          process=Process.sequential)
+          PY
+
+      - name: prune init
+        working-directory: /tmp/trivia
+        run: |
+          prune init --target trivia_crew:build
+          echo "----- prune.yaml as written by prune init -----"
+          cat prune.yaml
+
+      - name: Edit the three things the quickstart says to edit
+        working-directory: /tmp/trivia
+        run: |
+          # dataset: real tasks; scoring: keep the contains scorer init chose; budget: small
+          cat > evals/tasks.jsonl <<'JSONL'
+          {"id": "q1", "input": {"question": "What is the capital of Australia?"}, "expected": "Canberra"}
+          {"id": "q2", "input": {"question": "Which planet is known as the Red Planet?"}, "expected": "Mars"}
+          {"id": "q3", "input": {"question": "Who wrote the play Romeo and Juliet?"}, "expected": "Shakespeare"}
+          {"id": "q4", "input": {"question": "What is the chemical symbol for gold?"}, "expected": "Au"}
+          {"id": "q5", "input": {"question": "How many continents are there?"}, "expected": "seven"}
+          {"id": "q6", "input": {"question": "What is the largest ocean on Earth?"}, "expected": "Pacific"}
+          {"id": "q7", "input": {"question": "In which country is the city of Kyoto?"}, "expected": "Japan"}
+          {"id": "q8", "input": {"question": "What gas do plants absorb from the air for photosynthesis?"}, "expected": "carbon dioxide"}
+          JSONL
+          sed -i 's/budget_usd: 25.00/budget_usd: ${{ inputs.budget }}/' prune.yaml
+          grep -n "budget_usd\|field:" prune.yaml
+
+      - name: prune discover
+        working-directory: /tmp/trivia
+        run: prune discover
+
+      - name: prune audit --dry-run
+        working-directory: /tmp/trivia
+        run: prune audit --dry-run
+
+      - name: prune audit
+        working-directory: /tmp/trivia
+        run: |
+          set +e
+          prune audit
+          echo "exit code: $?"
+          echo "----- report.md -----"
+          cat .prune/latest/report.md
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-install
+          path: |
+            /tmp/trivia/prune.yaml
+            /tmp/trivia/.prune/latest
+          if-no-files-found: warn
