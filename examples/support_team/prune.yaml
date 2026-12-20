@@ -3,6 +3,7 @@ version: 1
 workflow:
   adapter: python
   target: "team:build"
+  name: support_team
   protected: [manager]
   side_effect_tools: [send_email]
   agents:
