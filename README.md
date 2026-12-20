@@ -38,15 +38,14 @@ Prune audit: team
 │ reviewer       │ safe to cut   │ +0.000 [+0.000, +0.000] │       24.6% │   25% │                                          │
 └────────────────┴───────────────┴─────────────────────────┴─────────────┴───────┴──────────────────────────────────────────┘
 Recommended cut: remove reviewer -> 24.6% cost saving, quality +0.000 [+0.000, +0.000] (validated)
-Audit spend: $1.4015
+Simulated spend: $1.40 (fake provider, nothing charged)
 ```
 
-(The fake provider prices its simulated tokens like a real model so cost maths can be tested;
-no money is spent.)
+(The fake provider prices its simulated tokens like a real model so the cost maths can be tested.)
 
 Reports land in `.prune/latest/` (each run also keeps its own timestamped folder):
 `report.html`, `report.md`, `results.json` (schema in
-[`schemas/results.v1.json`](schemas/results.v1.json)) and `prune.lock.yaml`, which your code can
+[`schemas/results.v1.json`](https://github.com/Vijayesvar/prune/blob/main/schemas/results.v1.json)) and `prune.lock.yaml`, which your code can
 read to leave the cut agents out:
 
 ```python
@@ -63,8 +62,9 @@ A recording of this run is in [`docs/assets/quickstart.cast`](https://github.com
 
 ```bash
 pip install "prune-agents[langgraph]"      # or [crewai], [openai-agents], [all]
-prune init                                 # detects the framework, writes prune.yaml and evals/tasks.jsonl
+prune init                                 # finds your team, writes prune.yaml and TODO tasks in evals/tasks.jsonl
 prune discover                             # shows the agents and edges Prune sees
+# replace the TODO tasks with real examples (or import traces, below)
 prune audit --dry-run                      # plan and cost estimate, nothing is run
 prune audit
 ```
@@ -87,10 +87,29 @@ downgrade:
   to: gpt-4o-mini           # or per agent: {critic: gpt-4o-mini, writer: gpt-4.1-mini}
 ```
 
-## Results on the three examples
+## Results on real models
 
-All three run on the fake provider (simulated tokens and prices), so the numbers are exact
-and reproducible. Full method and tables: [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
+Audits on `gpt-4o-mini` through the OpenAI API, December 2026. Three are public templates Prune
+did not write; one is Prune's own example. Reports and `results.json` for each are committed in
+[`case-studies/results/`](https://github.com/Vijayesvar/prune/tree/main/case-studies/results).
+
+| Team | Source | Recommended cut | Cost change | Quality, full team → after the cut |
+|---|---|---|---|---|
+| Game builder (crewAI-examples) | public template | both QA engineers | −74% | 1.000 → 1.000 |
+| LangGraph supervisor quickstart | public template | math expert | +7% | 9/12 → 12/12 correct |
+| Screenplay writer (crewAI-examples) | public template | nothing cut | — | 0.925 |
+| Coding crew (CrewAI) | Prune example | planner, tester, critic | −84% | unit tests 0.953 → 0.986 |
+
+The supervisor result is a quality fix, not a saving: the supervisor sent 3 of 12 questions to the
+math expert, which had no data to answer them. The game builder's tasks were easy enough that the
+full crew scored 1.000 on every game, so treat that row as weak evidence. Method, intervals and
+audit costs (all seven audits together: $0.35):
+[`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md#gpt-4o-mini-examples-and-public-templates-2026-12-20).
+
+## Results on the three examples (simulated)
+
+All three run on the fake provider (simulated tokens and prices, nothing charged), so the numbers
+are exact and reproducible. Full method and tables: [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
 
 | Example | Framework | Agents | Cut | Cost saving | Quality change |
 |---|---|---|---|---|---|
@@ -132,16 +151,15 @@ isolated Python process with a time limit. Results from the free open-model run 
 `prune check` exits 3 when cost rose past your limit or an agent became safe to cut, and the
 Action posts one comment on the pull request. See [`action/README.md`](https://github.com/Vijayesvar/prune/blob/main/action/README.md).
 
-## Hosted app (optional)
+## Hosted app (planned)
 
-`prune push` sends metrics, verdicts and the report (task inputs and outputs are hashed unless
-you opt in) to the hosted app for history, diffs, live cost share from OpenTelemetry traces,
-alerts, and PDF reports. The hosted app never holds your model keys and never runs your agents.
+A hosted app may add audit history and alerts on top of the CLI. It is not available yet, and the
+CLI is complete without it. Follow [issue #2](https://github.com/Vijayesvar/prune/issues/2) for news.
 
 ## Docs
 
-Quickstart, concepts, adapters, datasets and replay, scoring and calibration, CI, hosted app
-and FAQ live in [`docs/`](https://github.com/Vijayesvar/prune/tree/main/docs/) (`mkdocs serve` to browse).
+Quickstart, concepts, adapters, datasets and replay, scoring and calibration, CI, the planned
+hosted app and FAQ live in [`docs/`](https://github.com/Vijayesvar/prune/tree/main/docs/) (`mkdocs serve` to browse).
 
 ## Development
 
@@ -153,4 +171,4 @@ uv run ruff check . && uv run mypy
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The optional hosted app is a separate, closed-source service.
+MIT. See [LICENSE](https://github.com/Vijayesvar/prune/blob/main/LICENSE). The planned hosted app would be a separate, closed-source service.

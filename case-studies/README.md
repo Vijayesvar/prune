@@ -3,7 +3,9 @@
 Prune on public multi-agent templates that other people wrote, not on Prune's own examples. Each
 audit loads the upstream code as published, swaps in the model under test, and scores it on tasks
 written for the template's purpose. Results and their write-ups are in
-[docs/benchmarks.md](../docs/benchmarks.md).
+[docs/benchmarks.md](../docs/benchmarks.md). The reports and `results.json` of each gpt-4o-mini run
+are committed in [results/](results/), with the run link, commit, model and date, so they can be
+read without a GitHub sign-in and outlive the 90-day artifact limit.
 
 | Case study | Upstream | Agents | Tasks | Quality |
 |---|---|---|---|---|

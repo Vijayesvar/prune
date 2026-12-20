@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune audit: coding_team_real</title>
+<style>
+:root { --ink:#1b1f23; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#2f6f4f;
+  --good:#1f7a4d; --bad:#b42318; --warn:#9a6700; --soft:#f6f8fa; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1040px; margin:0 auto; padding:40px 24px 64px; }
+header { border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-end; }
+header img { max-height:48px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:36px 0 12px; } h3 { font-size:16px; margin:20px 0 8px; }
+.meta { color:var(--muted); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--soft); }
+.card .num { font-size:30px; font-weight:650; } .card .lbl { color:var(--muted); font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); font-weight:600; }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
+.v-keep { background:#fde8e7; color:var(--bad); }
+.v-insufficient { background:#fff4d6; color:var(--warn); }
+.v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
+.bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
+.bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
+.warn { border-left:4px solid var(--warn); background:#fffaf0; padding:8px 12px; margin:6px 0; }
+.team span { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin:3px; }
+.team .removed { text-decoration:line-through; color:var(--bad); border-color:#f3c7c3; }
+code { background:var(--soft); padding:1px 5px; border-radius:4px; }
+@media print { main { padding:0; } h2 { break-after:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prune audit: coding_team_real</h1>
+    <div class="meta">2026-12-20 10:46 UTC · prune 0.1.0 · config <code>a8f3146ebf2dc2ae</code></div>
+  </div>
+</header>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>Removing critic, planner, tester from the 4-agent team cuts cost by about 84% with a quality change of +0.033 (within the ±0.05 margin), and every constraint holds.</p>
+<div class="cards">
+  <div class="card"><div class="num">84.2%</div><div class="lbl">cost saving</div></div>
+  <div class="card"><div class="num">0.953 → 0.987</div><div class="lbl">quality, full team → after the cut (change +0.033 [+0.000, +0.100])</div></div>
+  <div class="card"><div class="num">3 / 4</div><div class="lbl">agents removed</div></div>
+  <div class="card"><div class="num">$0.0533</div><div class="lbl">audit cost · pays for itself after ~120 tasks</div></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Recommended team</h2>
+<div class="team"><span class="removed">planner</span><span class="">coder</span><span class="removed">tester</span><span class="removed">critic</span></div>
+<p>Quality delta +0.033 [+0.000, +0.100] · cost saving 84.2% · token saving 86.1% · latency saving 81.6% · final validation <strong>passed</strong></p>
+</section>
+
+<section id="findings">
+<h2>Per-agent findings</h2>
+<table>
+<p class="meta">Baseline quality 0.953. "Without it" is the quality of the team with that agent removed.</p>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>Cost change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+<tr><td>planner</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">0.953</td>
+<td class="num">+0.000 [+0.000, +0.000]</td><td class="num">-38.8% [-44.3%, -33.1%]</td>
+<td class="num">$0.2075</td><td class="num">$0.0085</td>
+<td class="num">30%</td><td class="num">25</td>
+<td></td></tr>
+<tr><td>coder</td><td><span class="pill v-not_removable">not removable</span></td>
+<td class="num">n/a</td>
+<td class="num">n/a</td><td class="num">n/a</td>
+<td class="num">n/a</td><td class="num">$0.0000</td>
+<td class="num">24%</td><td class="num">0</td>
+<td>coder is protected</td></tr>
+<tr><td>tester</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">0.980</td>
+<td class="num">+0.027 [+0.000, +0.080]</td><td class="num">-26.4% [-29.4%, -23.5%]</td>
+<td class="num">$0.1412</td><td class="num">$0.0079</td>
+<td class="num">22%</td><td class="num">20</td>
+<td></td></tr>
+<tr><td>critic</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">1.000</td>
+<td class="num">+0.047 [+0.000, +0.140]</td><td class="num">-25.7% [-27.4%, -24.0%]</td>
+<td class="num">$0.1375</td><td class="num">$0.0080</td>
+<td class="num">25%</td><td class="num">20</td>
+<td></td></tr>
+</table>
+</section>
+
+<section id="combinations">
+<h2>Combinations tested</h2>
+<table><tr><th>Removed together</th><th>Verdict</th><th>Quality delta [CI]</th><th>Cost saving</th><th>Constraints</th><th>Note</th></tr>
+<tr><td>planner + tester</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">-0.013 [-0.040, +0.000]</td><td class="num">65.9%</td><td>pass</td><td></td></tr>
+<tr><td>critic + tester</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">+0.007 [+0.000, +0.020]</td><td class="num">46.4%</td><td>pass</td><td>overlapping pair tested together</td></tr>
+<tr><td>critic + planner + tester</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">+0.033 [+0.000, +0.100]</td><td class="num">84.2%</td><td>pass</td><td></td></tr>
+</table>
+<p>Possibly overlapping agents (tested together): tester &amp; critic.</p></section>
+
+<section id="constraints">
+<h2>Constraint results</h2>
+<table><tr><th>Agent removed</th><th>Metric</th><th>Rule</th><th>Threshold</th><th>Delta [CI]</th><th>Result</th></tr>
+<tr><td>planner</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>tester</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>critic</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+</table>
+</section>
+
+<section id="hurt">
+<h2>Tasks most hurt by each cut</h2>
+<p>No task got worse by more than 0.2 when any single agent was removed.</p></section>
+
+<section id="cost-share">
+<h2>Cost share per agent</h2>
+<div class="bar"><div class="name">coder</div><div class="track"><div class="fill" style="width: 79.5%"></div></div><div class="val">23.6%</div></div>
+<div class="bar"><div class="name">critic</div><div class="track"><div class="fill" style="width: 84.3%"></div></div><div class="val">25.1%</div></div>
+<div class="bar"><div class="name">planner</div><div class="track"><div class="fill" style="width: 100.0%"></div></div><div class="val">29.7%</div></div>
+<div class="bar"><div class="name">tester</div><div class="track"><div class="fill" style="width: 72.7%"></div></div><div class="val">21.6%</div></div>
+<p class="meta">Share of baseline cost by agent.</p>
+</section>
+
+<section id="method">
+<h2>Method and settings</h2>
+<p>Every task ran with the full team (baseline) and with each removable agent taken out, 2 to 3 times. Quality deltas are paired by task, with 90% confidence intervals from a bootstrap over tasks (10000 resamples). An agent is <em>safe to cut</em> when the lower bound of its quality delta is above −0.05 and every constraint passes. Candidates are then combined greedily, largest saving first, and the final team is re-run 3 times on every task.</p>
+<table>
+<tr><th>Tasks</th><td>10</td><th>Baseline quality</th><td>0.953</td></tr>
+<tr><th>Cost per task</th><td>$0.0005</td><th>Tokens per task</th><td>1779</td></tr>
+<tr><th>Latency p95</th><td>15459 ms</td><th>Failure rate</th><td>0.0%</td></tr>
+<tr><th>Adapter</th><td>crewai</td><th>Seed</th><td>42</td></tr>
+<tr><th>Pricing table</th><td>2026-12-01</td><th>Judge agreement</th><td>n/a</td></tr>
+</table>
+</section>
+
+<section id="spend">
+<h2>Audit spend</h2>
+<p>Workflow runs $0.0533 · judge calls $0.0000 · total <strong>$0.0533</strong> of a $0.6000 budget.</p>
+</section>
+
+<section id="warnings">
+<h2>Warnings</h2>
+<p>None.</p></section>
+</main>
+</body>
+</html>

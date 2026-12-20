@@ -74,6 +74,8 @@ covered by tests unless noted.
 
 ## Hosted app
 
+Design notes for the planned hosted app, which is not live (see `docs/hosted.md`).
+
 26. **Auth:** the Next.js app (Auth.js) signs short-lived HS256 tokens for the API with a shared
     secret. Email magic links are issued and verified by the API (so the web app needs no email
     provider), then exchanged for a session by an Auth.js credentials provider.
