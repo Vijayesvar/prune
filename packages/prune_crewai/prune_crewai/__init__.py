@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import os
 import re
 import time
@@ -42,6 +43,20 @@ def _crew(target: Any) -> Crew:
 def _context(task: Any) -> list[Any]:
     ctx = getattr(task, "context", None)
     return list(ctx) if isinstance(ctx, list | tuple) else []
+
+
+def _own_llm(llm: Any) -> Any:
+    """A copy of ``llm`` with its own token counter, or ``None`` when it cannot be copied.
+
+    Agents often share one LLM object; with a copy each, every call counts for the agent that made it.
+    """
+    try:
+        c = llm.model_copy()
+        c.__pydantic_private__ = dict(c.__pydantic_private__ or {})
+        c._token_usage = copy.deepcopy(llm._token_usage)
+    except Exception:  # noqa: BLE001
+        return None
+    return c
 
 
 def _hierarchical(crew: Crew) -> bool:
@@ -153,6 +168,16 @@ class CrewAIAdapter:
         start = time.perf_counter()
         out = RunOutput()
         crew = await asyncio.to_thread(runnable) if callable(runnable) and not isinstance(runnable, Crew) else runnable
+        seen: set[int] = set()
+        for a in crew.agents:
+            llm = getattr(a, "llm", None)
+            if llm is None or not hasattr(llm, "get_token_usage_summary"):
+                continue
+            if id(llm) in seen:
+                own = _own_llm(llm)
+                if own is not None:
+                    a.llm = own
+            seen.add(id(a.llm))
         llms: dict[int, Any] = {}
         users: dict[int, list[str]] = defaultdict(list)
         steps: dict[str, int] = defaultdict(int)

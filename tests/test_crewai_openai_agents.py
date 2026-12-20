@@ -154,3 +154,29 @@ def test_openai_agents_audit(agents_example, tmp_path):
     assert result.finding("researcher").verdict is Verdict.KEEP
     assert result.recommended.removed == frozenset({"reviewer"})
     assert result.baseline.cost_share["reviewer"] > 0.2
+
+
+def test_crewai_shared_llm_counts_each_agent(crew_example):
+    """Agents that share one LLM object still get their own token counts."""
+    from prune_crewai import CrewAIAdapter
+    from prune_crewai.testing import FakeCrewLLM
+
+    cfg, mod = crew_example
+    ad = CrewAIAdapter(cfg.workflow)
+
+    def shared():
+        crew = mod.build_crew()
+        llm = FakeCrewLLM(mod.WORLD.name, "coder")
+        for a in crew.agents:
+            a.llm = llm
+        return crew
+
+    crew = shared()
+    out = asyncio.run(ad.run(crew, Task(id="t", input={"request": "add x"}), _ctx()))
+    assert out.error is None, out.error
+    assert len({id(a.llm) for a in crew.agents}) == 4  # a copy each, with its own counter
+    tokens: dict[str, int] = {}
+    for c in out.calls:
+        tokens[c.agent_id] = tokens.get(c.agent_id, 0) + c.tokens_out
+    assert set(tokens) == {"planner", "coder", "tester", "critic"}
+    assert len(set(tokens.values())) == 1  # same fake model, one call each: equal, and none dropped

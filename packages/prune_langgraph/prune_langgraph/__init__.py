@@ -289,8 +289,12 @@ class LangGraphAdapter:
         return reasons
 
     def build_variant(self, target: Any, removed: frozenset[str]) -> Any:
-        """Rewire, wrap tools for record/replay, and compile."""
-        b = rewire_builder(_builder(target), removed)
+        """Rewire, wrap tools for record/replay, and compile.
+
+        The full team is compiled as built, not deep-copied: a copy can break the sentinels that
+        prebuilt agents and handoff tools compare by identity.
+        """
+        b = rewire_builder(_builder(target), removed) if removed else _builder(target)
         for spec in b.nodes.values():
             for tool in getattr(spec.runnable, "tools_by_name", {}).values():
                 _wrap_tool(tool)
