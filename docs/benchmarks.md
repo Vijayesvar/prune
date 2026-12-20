@@ -160,25 +160,23 @@ Notes:
   Agents SDK reviewer made no model or tool call in 32 baseline runs and is reported as
   *never ran*, not as a saving.
 
-### Judge check by hand
+### Checking the judge
 
-The project owner compared 20 blind pairs from the four judge-scored audits: the full team's
-output and the output without one agent on the same task, in random order, picking the better
-one or a tie without seeing scores. The pairs and the script that builds them are in
-[`scripts/judge_pairs.py`](../scripts/judge_pairs.py). A judge difference of 0.1 or less counts
-as a tie.
+The headline cuts do not rest on the LLM judge: the coding team is scored by unit tests, the
+supervisor by exact answers, and the game builder mostly by running the game (weight 2 of 3).
 
-- **Agreement: 15 of 20 (75%).** The judge never preferred the opposite output.
-- **4 of the 5 disagreements were the judge scoring both outputs 1.0 where the person saw a
-  difference** (3 times the full team was better). The judge's failure mode is a ceiling: it
-  gives full marks too readily, so it can miss a small loss.
-- **For the agents Prune called safe to cut (4 pairs, all game builder), the person saw no loss
-  in any.**
-- 75% is below the 80% Prune asks for before trusting judge-only verdicts. The headline cuts do
-  not rest on the judge: the coding team is scored by unit tests, the supervisor by exact
-  answers, and the game builder mostly by running the game (weight 2 of 3).
+**No human check yet.** A first comparison of 20 pairs (full team against the team without one
+agent, in random order, built by [`scripts/judge_pairs.py`](../scripts/judge_pairs.py)) was
+scored by a second model, Claude, not by a person. It agreed with the judge on 15 of 20, but it
+is not counted as evidence, for two reasons:
 
-Next: sharpen the rubrics so 1.0 needs every point kept, and repeat the check with more pairs.
+- It was not a human judgement, which is what the check is for.
+- It was not blind: 6 of the 20 pairs, from the plain-Python support team, included the `ran`
+  list naming the agents, which shows which output came from the full team. The same example's
+  judge was also scoring the whole output, `ran` list included; its config now scores only the
+  answer.
+
+A blind human check is in progress, with those fields removed and a stricter game rubric.
 
 ## Public audits on real models
 
