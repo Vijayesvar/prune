@@ -21,12 +21,31 @@ jobs:
           cd examples/support_team && /tmp/clean/bin/prune audit
       - uses: actions/upload-artifact@v4
         with: { name: dist, path: dist }
+  # One job per package: PyPI needs each pending trusted publisher to differ, so every package
+  # publishes from its own GitHub environment.
   pypi:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: prune-agents-core, files: prune_agents_core-, environment: pypi-core }
+          - { project: prune-agents-cli, files: prune_agents_cli-, environment: pypi-cli }
+          - { project: prune-agents-langgraph, files: prune_agents_langgraph-, environment: pypi-langgraph }
+          - { project: prune-agents-crewai, files: prune_agents_crewai-, environment: pypi-crewai }
+          - { project: prune-agents-openai-agents, files: prune_agents_openai_agents-, environment: pypi-openai-agents }
+          - { project: prune-agents, files: prune_agents-, environment: pypi }
+    name: ${{ matrix.project }}
+    environment: ${{ matrix.environment }}
     permissions: { id-token: write }
     steps:
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
+      - name: Pick this package's files
+        run: |
+          mkdir upload
+          mv dist/${{ matrix.files }}* upload/
+          ls upload
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: upload }
