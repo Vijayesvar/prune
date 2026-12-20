@@ -36,7 +36,8 @@ jobs:
           min-saving: 10%
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          PRUNE_API_KEY: ${{ secrets.PRUNE_API_KEY }}   # optional, pushes to the hosted app
+          # PRUNE_API_KEY and PRUNE_API_URL: only for the planned hosted app; the push step runs
+          # only when both are set.
 ```
 
 The Action only runs when the pull request touches `paths`, posts one comment (and updates it on

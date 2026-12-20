@@ -1,9 +1,9 @@
 # Prune check — GitHub Action
 
 Runs `prune check` on pull requests that touch your agents, posts (or updates) one summary
-comment with the findings table, uploads the report as a build artifact, and pushes results
-to the hosted app when `PRUNE_API_KEY` is set. Model API keys come from your repository
-secrets and are never sent to the hosted app.
+comment with the findings table, and uploads the report as a build artifact. Model API keys come
+from your repository secrets. (A push step for the planned hosted app runs only when both
+`PRUNE_API_KEY` and `PRUNE_API_URL` are set; the hosted app is not available yet.)
 
 ```yaml
 name: prune
@@ -29,7 +29,7 @@ jobs:
           extra-install: -r requirements.txt
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          PRUNE_API_KEY: ${{ secrets.PRUNE_API_KEY }}   # optional
+          # PRUNE_API_KEY + PRUNE_API_URL: only for the planned hosted app (not available yet)
 ```
 
 Exit codes of `prune check`: 0 fine, 1 config error, 2 budget stopped the audit, 3 something

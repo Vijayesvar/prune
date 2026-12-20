@@ -1,0 +1,312 @@
+{
+  "schema_version": "1",
+  "workflow": {
+    "name": "game_builder_crew",
+    "agents": [
+      {
+        "id": "senior_software_engineer",
+        "name": "Senior Software Engineer\n",
+        "role": "Create software as needed\n",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      },
+      {
+        "id": "software_quality_control_engineer",
+        "name": "Software Quality Control Engineer\n",
+        "role": "Create Perfect code, by analyzing the code that is given for errors\n",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      },
+      {
+        "id": "chief_software_quality_control_engineer",
+        "name": "Chief Software Quality Control Engineer\n",
+        "role": "Ensure that the code does the job that it is supposed to do\n",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      }
+    ],
+    "edges": [
+      [
+        "senior_software_engineer",
+        "software_quality_control_engineer"
+      ],
+      [
+        "software_quality_control_engineer",
+        "chief_software_quality_control_engineer"
+      ],
+      [
+        "chief_software_quality_control_engineer",
+        "__end__"
+      ]
+    ],
+    "entry": "senior_software_engineer",
+    "framework": "crewai"
+  },
+  "config_hash": "4893edd9107c1c25",
+  "baseline": {
+    "quality_mean": 1.0,
+    "cost_per_task": 0.00120834,
+    "tokens_per_task": 3785.4,
+    "latency_mean_ms": 16761.701337433333,
+    "latency_p95_ms": 23562.61467170001,
+    "failure_rate": 0.0,
+    "n_tasks": 10,
+    "n_trials": 30,
+    "cost_known": true,
+    "cost_share": {
+      "chief_software_quality_control_engineer": 0.4140225433238989,
+      "senior_software_engineer": 0.25855305625900005,
+      "software_quality_control_engineer": 0.32742440041710114
+    }
+  },
+  "findings": [
+    {
+      "agent_id": "senior_software_engineer",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": -0.004999999999999993,
+        "low": -0.01499999999999998,
+        "high": 0.0
+      },
+      "cost_delta": {
+        "point": -37.54841352599434,
+        "low": -40.36318690199842,
+        "high": -35.04185080142981
+      },
+      "token_delta": {
+        "point": -42.88714534791568,
+        "low": -45.15498229376281,
+        "high": -40.84682673550093
+      },
+      "latency_delta": {
+        "point": -36.37784880294873,
+        "low": -39.42356475735452,
+        "high": -33.32383617315983
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 20,
+      "cost_share": 0.25855305625900005,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.01509255
+    },
+    {
+      "agent_id": "software_quality_control_engineer",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "cost_delta": {
+        "point": -38.43289140473708,
+        "low": -38.685356584969036,
+        "high": -38.13937118185034
+      },
+      "token_delta": {
+        "point": -44.72975114915201,
+        "low": -45.29935336352853,
+        "high": -44.0117184620276
+      },
+      "latency_delta": {
+        "point": -28.058054490747153,
+        "low": -29.235567943462392,
+        "high": -27.047297636033022
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 20,
+      "cost_share": 0.32742440041710114,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0148788
+    },
+    {
+      "agent_id": "chief_software_quality_control_engineer",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "cost_delta": {
+        "point": -40.751775162619786,
+        "low": -41.59400824518636,
+        "high": -39.95870400122348
+      },
+      "token_delta": {
+        "point": -49.945844560680506,
+        "low": -50.4800775003549,
+        "high": -49.3954929351586
+      },
+      "latency_delta": {
+        "point": -32.5626999703427,
+        "low": -34.72544538031281,
+        "high": -30.518948306262068
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 20,
+      "cost_share": 0.4140225433238989,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0143184
+    }
+  ],
+  "recommended": {
+    "removed": [
+      "chief_software_quality_control_engineer",
+      "software_quality_control_engineer"
+    ],
+    "quality_delta": {
+      "point": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    "cost_saving_pct": 73.97752288263237,
+    "token_saving_pct": 82.39111674679911,
+    "latency_saving_pct": 63.656906964277525,
+    "passes_constraints": true,
+    "validated": true,
+    "verdict": "safe_to_cut",
+    "note": null
+  },
+  "alternatives": [],
+  "combinations_tested": [
+    {
+      "removed": [
+        "chief_software_quality_control_engineer",
+        "software_quality_control_engineer"
+      ],
+      "quality_delta": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "cost_saving_pct": 73.97752288263237,
+      "token_saving_pct": 82.39111674679911,
+      "latency_saving_pct": 63.656906964277525,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": null
+    },
+    {
+      "removed": [
+        "senior_software_engineer",
+        "chief_software_quality_control_engineer",
+        "software_quality_control_engineer"
+      ],
+      "quality_delta": null,
+      "cost_saving_pct": 0.0,
+      "token_saving_pct": 0.0,
+      "latency_saving_pct": 0.0,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": null,
+      "note": "invalid removal: removing every agent leaves nothing to run"
+    }
+  ],
+  "overlapping_pairs": [],
+  "spend_usd": 0.10831154999999999,
+  "judge_spend_usd": 0.01833839999999999,
+  "started_at": "2026-12-20T11:32:15.984641Z",
+  "finished_at": "2026-12-20T11:39:02.119160Z",
+  "prune_version": "0.1.1",
+  "settings": {
+    "equivalence_margin": 0.05,
+    "confidence": 0.9,
+    "min_repeats": 2,
+    "max_repeats": 3,
+    "max_combination_size": 3,
+    "concurrency": 4,
+    "budget_usd": 0.6,
+    "seed": 42,
+    "bootstrap_resamples": 10000,
+    "mocking": "record_replay",
+    "allow_live_reads": false,
+    "quick": false,
+    "n_tasks": 10,
+    "adapter": "crewai",
+    "scorers": [
+      "runs",
+      "judge"
+    ],
+    "constraints": [
+      {
+        "metric": "failure_rate",
+        "rule": "max_increase",
+        "threshold": 0.05
+      }
+    ],
+    "pricing_last_updated": "2026-12-01"
+  },
+  "warnings": [
+    "LLM judge not calibrated: run `prune calibrate`"
+  ],
+  "stopped_by_budget": false,
+  "baseline_failed": false,
+  "judge_agreement": null,
+  "fixture_miss_rates": {
+    "baseline": 0.0,
+    "-senior_software_engineer": 0.0,
+    "-software_quality_control_engineer": 0.0,
+    "-chief_software_quality_control_engineer": 0.0,
+    "-chief_software_quality_control_engineer-software_quality_control_engineer": 0.0
+  }
+}

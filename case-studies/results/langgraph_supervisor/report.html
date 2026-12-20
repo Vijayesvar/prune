@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune audit: langgraph_supervisor_quickstart</title>
+<style>
+:root { --ink:#1b1f23; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#2f6f4f;
+  --good:#1f7a4d; --bad:#b42318; --warn:#9a6700; --soft:#f6f8fa; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1040px; margin:0 auto; padding:40px 24px 64px; }
+header { border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-end; }
+header img { max-height:48px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:36px 0 12px; } h3 { font-size:16px; margin:20px 0 8px; }
+.meta { color:var(--muted); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--soft); }
+.card .num { font-size:30px; font-weight:650; } .card .lbl { color:var(--muted); font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); font-weight:600; }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
+.v-keep { background:#fde8e7; color:var(--bad); }
+.v-insufficient { background:#fff4d6; color:var(--warn); }
+.v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
+.bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
+.bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
+.warn { border-left:4px solid var(--warn); background:#fffaf0; padding:8px 12px; margin:6px 0; }
+.team span { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin:3px; }
+.team .removed { text-decoration:line-through; color:var(--bad); border-color:#f3c7c3; }
+code { background:var(--soft); padding:1px 5px; border-radius:4px; }
+@media print { main { padding:0; } h2 { break-after:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prune audit: langgraph_supervisor_quickstart</h1>
+    <div class="meta">2026-12-20 10:44 UTC · prune 0.1.0 · config <code>8b7f423720c0c58d</code></div>
+  </div>
+</header>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>Removing math_expert from the 3-agent team cuts cost by about -7% with a quality change of +0.250 (within the ±0.05 margin), and every constraint holds.</p>
+<div class="cards">
+  <div class="card"><div class="num">-7.4%</div><div class="lbl">cost saving</div></div>
+  <div class="card"><div class="num">0.750 → 1.000</div><div class="lbl">quality, full team → after the cut (change +0.250 [+0.083, +0.500])</div></div>
+  <div class="card"><div class="num">1 / 3</div><div class="lbl">agents removed</div></div>
+  <div class="card"><div class="num">$0.0197</div><div class="lbl">audit cost · pays for itself after n/a</div></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Recommended team</h2>
+<div class="team"><span class="">supervisor</span><span class="">research_expert</span><span class="removed">math_expert</span></div>
+<p>Quality delta +0.250 [+0.083, +0.500] · cost saving -7.4% · token saving -5.1% · latency saving -5.6% · final validation <strong>passed</strong></p>
+</section>
+
+<section id="findings">
+<h2>Per-agent findings</h2>
+<table>
+<p class="meta">Baseline quality 0.750. "Without it" is the quality of the team with that agent removed.</p>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>Cost change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+<tr><td>supervisor</td><td><span class="pill v-not_removable">not removable</span></td>
+<td class="num">n/a</td>
+<td class="num">n/a</td><td class="num">n/a</td>
+<td class="num">n/a</td><td class="num">$0.0000</td>
+<td class="num">42%</td><td class="num">0</td>
+<td>supervisor is protected; supervisor is the entry agent and has no single successor</td></tr>
+<tr><td>research_expert</td><td><span class="pill v-keep">keep</span></td>
+<td class="num">0.000</td>
+<td class="num">-0.750 [-0.917, -0.500]</td><td class="num">-42.9% [-49.3%, -34.3%]</td>
+<td class="num">$0.0955</td><td class="num">$0.0030</td>
+<td class="num">53%</td><td class="num">24</td>
+<td></td></tr>
+<tr><td>math_expert</td><td><span class="pill v-improves">improves when removed</span></td>
+<td class="num">1.000</td>
+<td class="num">+0.250 [+0.083, +0.500]</td><td class="num">+7.4% [-1.6%, +22.5%]</td>
+<td class="num">$-0.0164</td><td class="num">$0.0086</td>
+<td class="num">5%</td><td class="num">36</td>
+<td></td></tr>
+</table>
+</section>
+
+<section id="combinations">
+<h2>Combinations tested</h2>
+<p>No combinations were needed.</p></section>
+
+<section id="constraints">
+<h2>Constraint results</h2>
+<table><tr><th>Agent removed</th><th>Metric</th><th>Rule</th><th>Threshold</th><th>Delta [CI]</th><th>Result</th></tr>
+<tr><td>research_expert</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>math_expert</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+</table>
+</section>
+
+<section id="hurt">
+<h2>Tasks most hurt by each cut</h2>
+<h3>Without research_expert</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without research_expert</th></tr>
+<tr><td>q1</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What's the combined headcount of the FAANG companies in 2024?"}]}</td><td>{"messages": [{"type": "human", "content": "What's the combined headcount of the FAANG companies in 2024?"}, {"type": "ai", "content": ""}, {"type": "tool", "c…</td></tr><tr><td>q10</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"}]}</td><td>{"messages": [{"type": "human", "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"}, {"type": "ai", "content": "…</td></tr><tr><td>q2</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple and Google?"}]}</td><td>{"messages": [{"type": "human", "content": "What was the combined 2024 headcount of Apple and Google?"}, {"type": "ai", "content": ""}, {"type": "tool", "conte…</td></tr><tr><td>q3</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "How many more employees did Amazon have than Apple in 2024?"}]}</td><td>{"messages": [{"type": "human", "content": "How many more employees did Amazon have than Apple in 2024?"}, {"type": "ai", "content": ""}, {"type": "tool", "con…</td></tr><tr><td>q4</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What was the average headcount of the five FAANG companies in 2024?"}]}</td><td>{"messages": [{"type": "human", "content": "What was the average headcount of the five FAANG companies in 2024?"}, {"type": "ai", "content": ""}, {"type": "too…</td></tr><tr><td>q5</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta and Netflix?"}]}</td><td>{"messages": [{"type": "human", "content": "What was the combined 2024 headcount of Meta and Netflix?"}, {"type": "ai", "content": ""}, {"type": "tool", "conte…</td></tr><tr><td>q6</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "How many more employees did Google have than Meta in 2024?"}]}</td><td>{"messages": [{"type": "human", "content": "How many more employees did Google have than Meta in 2024?"}, {"type": "ai", "content": ""}, {"type": "tool", "cont…</td></tr><tr><td>q8</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What was the combined 2024 headcount of the FAANG companies, leaving out Amazon?"}]}</td><td>{"messages": [{"type": "human", "content": "What was the combined 2024 headcount of the FAANG companies, leaving out Amazon?"}, {"type": "ai", "content": ""}, …</td></tr><tr><td>q9</td><td class="num">-1.00</td><td>{"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple, Meta and Netflix?"}]}</td><td>{"messages": [{"type": "human", "content": "What was the combined 2024 headcount of Apple, Meta and Netflix?"}, {"type": "ai", "content": ""}, {"type": "tool",…</td></tr></table>
+</section>
+
+<section id="cost-share">
+<h2>Cost share per agent</h2>
+<div class="bar"><div class="name">math_expert</div><div class="track"><div class="fill" style="width: 9.2%"></div></div><div class="val">4.9%</div></div>
+<div class="bar"><div class="name">research_expert</div><div class="track"><div class="fill" style="width: 100.0%"></div></div><div class="val">53.0%</div></div>
+<div class="bar"><div class="name">supervisor</div><div class="track"><div class="fill" style="width: 79.4%"></div></div><div class="val">42.1%</div></div>
+<p class="meta">Share of baseline cost by agent.</p>
+</section>
+
+<section id="method">
+<h2>Method and settings</h2>
+<p>Every task ran with the full team (baseline) and with each removable agent taken out, 2 to 3 times. Quality deltas are paired by task, with 90% confidence intervals from a bootstrap over tasks (10000 resamples). An agent is <em>safe to cut</em> when the lower bound of its quality delta is above −0.05 and every constraint passes. Candidates are then combined greedily, largest saving first, and the final team is re-run 3 times on every task.</p>
+<table>
+<tr><th>Tasks</th><td>12</td><th>Baseline quality</th><td>0.750</td></tr>
+<tr><th>Cost per task</th><td>$0.0002</td><th>Tokens per task</th><td>964</td></tr>
+<tr><th>Latency p95</th><td>8125 ms</td><th>Failure rate</th><td>0.0%</td></tr>
+<tr><th>Adapter</th><td>langgraph</td><th>Seed</th><td>42</td></tr>
+<tr><th>Pricing table</th><td>2026-12-01</td><th>Judge agreement</th><td>n/a</td></tr>
+</table>
+</section>
+
+<section id="spend">
+<h2>Audit spend</h2>
+<p>Workflow runs $0.0197 · judge calls $0.0000 · total <strong>$0.0197</strong> of a $0.6000 budget.</p>
+</section>
+
+<section id="warnings">
+<h2>Warnings</h2>
+<p>None.</p></section>
+</main>
+</body>
+</html>

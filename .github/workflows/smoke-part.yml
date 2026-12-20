@@ -31,11 +31,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Part 1 uploads state-<name> only for an audit it could not finish. Look for it first, so a
+      # part with nothing to restore skips the download instead of showing an error annotation.
+      - name: Check for progress saved by part 1
+        id: saved
+        if: inputs.part > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=state-${{ matrix.name }}" --jq '.total_count')
+          if [ "${n:-0}" -gt 0 ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Restore progress from part 1
         id: state
-        if: inputs.part > 1
+        if: inputs.part > 1 && steps.saved.outputs.found == 'true'
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: state-${{ matrix.name }}
           path: ${{ matrix.dir }}/.prune

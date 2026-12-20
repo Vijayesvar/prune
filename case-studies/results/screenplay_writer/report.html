@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune audit: screenplay_writer_crew</title>
+<style>
+:root { --ink:#1b1f23; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#2f6f4f;
+  --good:#1f7a4d; --bad:#b42318; --warn:#9a6700; --soft:#f6f8fa; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1040px; margin:0 auto; padding:40px 24px 64px; }
+header { border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-end; }
+header img { max-height:48px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:36px 0 12px; } h3 { font-size:16px; margin:20px 0 8px; }
+.meta { color:var(--muted); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--soft); }
+.card .num { font-size:30px; font-weight:650; } .card .lbl { color:var(--muted); font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); font-weight:600; }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
+.v-keep { background:#fde8e7; color:var(--bad); }
+.v-insufficient { background:#fff4d6; color:var(--warn); }
+.v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
+.bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
+.bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
+.warn { border-left:4px solid var(--warn); background:#fffaf0; padding:8px 12px; margin:6px 0; }
+.team span { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin:3px; }
+.team .removed { text-decoration:line-through; color:var(--bad); border-color:#f3c7c3; }
+code { background:var(--soft); padding:1px 5px; border-radius:4px; }
+@media print { main { padding:0; } h2 { break-after:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prune audit: screenplay_writer_crew</h1>
+    <div class="meta">2026-12-20 10:46 UTC · prune 0.1.0 · config <code>885fbbd8177990c7</code></div>
+  </div>
+</header>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>No agent in the 3-agent team can be removed without hurting results or breaking a constraint, given the evidence collected.</p>
+<div class="cards">
+  <div class="card"><div class="num">0.0%</div><div class="lbl">cost saving</div></div>
+  <div class="card"><div class="num">0.925 → 0.925</div><div class="lbl">quality, full team → after the cut</div></div>
+  <div class="card"><div class="num">0 / 3</div><div class="lbl">agents removed</div></div>
+  <div class="card"><div class="num">$0.0611</div><div class="lbl">audit cost · pays for itself after n/a</div></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Recommended team</h2>
+<div class="team"><span class="">analyse</span><span class="">scriptwriter</span><span class="">formatter</span></div>
+<p>Keep the whole team. (nothing can be cut)</p></section>
+
+<section id="findings">
+<h2>Per-agent findings</h2>
+<table>
+<p class="meta">Baseline quality 0.925. "Without it" is the quality of the team with that agent removed.</p>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>Cost change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+<tr><td>analyse</td><td><span class="pill v-keep">keep</span></td>
+<td class="num">0.095</td>
+<td class="num">-0.830 [-0.885, -0.775]</td><td class="num">-88.8% [-89.7%, -88.0%]</td>
+<td class="num">$0.6963</td><td class="num">$0.0018</td>
+<td class="num">40%</td><td class="num">20</td>
+<td></td></tr>
+<tr><td>scriptwriter</td><td><span class="pill v-insufficient">insufficient evidence</span></td>
+<td class="num">0.835</td>
+<td class="num">-0.090 [-0.173, -0.015]</td><td class="num">-37.2% [-41.0%, -33.0%]</td>
+<td class="num">$0.2918</td><td class="num">$0.0148</td>
+<td class="num">28%</td><td class="num">30</td>
+<td>confidence interval spans the margin</td></tr>
+<tr><td>formatter</td><td><span class="pill v-keep">keep</span></td>
+<td class="num">0.462</td>
+<td class="num">-0.463 [-0.488, -0.440]</td><td class="num">-34.0% [-38.0%, -29.4%]</td>
+<td class="num">$0.2664</td><td class="num">$0.0104</td>
+<td class="num">32%</td><td class="num">20</td>
+<td></td></tr>
+</table>
+</section>
+
+<section id="combinations">
+<h2>Combinations tested</h2>
+<p>No combinations were needed.</p></section>
+
+<section id="constraints">
+<h2>Constraint results</h2>
+<table><tr><th>Agent removed</th><th>Metric</th><th>Rule</th><th>Threshold</th><th>Delta [CI]</th><th>Result</th></tr>
+<tr><td>analyse</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>scriptwriter</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>formatter</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+</table>
+</section>
+
+<section id="hurt">
+<h2>Tasks most hurt by each cut</h2>
+<h3>Without analyse</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without analyse</th></tr>
+<tr><td>s7</td><td class="num">-1.00</td><td>{"discussion": "Newsgroup: comp.os.linux\n\nKenji: Rolling-release distros are fine for desktops. I've run one for five years without a breakage.\nBeth: Last m…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s1</td><td class="num">-0.95</td><td>{"discussion": "Newsgroup: rec.bicycles\n\nDana: Bike lanes on Elm Street were a mistake. Deliveries now double-park and block a whole lane of traffic.\nMarco:…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s6</td><td class="num">-0.90</td><td>{"discussion": "Newsgroup: alt.education\n\nJonas: Homework in primary school does more harm than good. Kids need time to play.\nAmara: Some practice at home h…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s9</td><td class="num">-0.90</td><td>{"discussion": "Newsgroup: rec.gardening\n\nMei: Lawns are a waste of water. Replace them with native plants.\nAbdul: My kids play football on our lawn. Native…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s3</td><td class="num">-0.85</td><td>{"discussion": "Newsgroup: misc.consumers\n\nHana: Extended warranties are a waste of money. The store makes more on them than on the TV.\nOllie: My washing ma…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s8</td><td class="num">-0.85</td><td>{"discussion": "Newsgroup: misc.jobs\n\nInes: Four-day weeks should be standard. Our trial kept output the same and sick days fell.\nCarl: That works in an off…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s10</td><td class="num">-0.80</td><td>{"discussion": "Newsgroup: soc.history\n\nFelix: Museums should return artifacts taken during colonial rule. Keeping them is indefensible.\nNadia: Some were bo…</td><td>{"raw": "## (person 1):\nI'm ready to help with that.\n\n## (person 2):\nPlease provide the discussion or topic you'd like me to turn into a screenplay dialogu…</td></tr><tr><td>s2</td><td class="num">-0.70</td><td>{"discussion": "Newsgroup: comp.lang.python\n\nPriya: Type hints make Python code easier to maintain. Our bug rate dropped after we added mypy to CI.\nTom: The…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr><tr><td>s5</td><td class="num">-0.70</td><td>{"discussion": "Newsgroup: sci.space\n\nRavi: Sending people to Mars this decade is reckless. We still don't know how to protect them from radiation for two ye…</td><td>{"raw": "## (person 1):\nI'm ready to help with your screenplay dialogue.\n\n## (person 2):\nWhat topic do you have in mind for the script?\n\n## (person 1):\n…</td></tr><tr><td>s4</td><td class="num">-0.65</td><td>{"discussion": "Newsgroup: rec.food.cooking\n\nSam: Cast iron is overrated. It's heavy, it rusts, and you can't cook tomatoes in it.\nLucia: You can cook tomat…</td><td>{"raw": "Please provide the discussion or topic you'd like me to turn into a script.", "tasks": ["I'm ready to help with your screenplay dialogue. Please provi…</td></tr></table>
+<h3>Without scriptwriter</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without scriptwriter</th></tr>
+<tr><td>s9</td><td class="num">-0.40</td><td>{"discussion": "Newsgroup: rec.gardening\n\nMei: Lawns are a waste of water. Replace them with native plants.\nAbdul: My kids play football on our lawn. Native…</td><td>{"raw": "## Mei:\nShe argues that maintaining lawns is an inefficient use of water resources and suggests replacing them with native plants. This indicates her…</td></tr><tr><td>s8</td><td class="num">-0.32</td><td>{"discussion": "Newsgroup: misc.jobs\n\nInes: Four-day weeks should be standard. Our trial kept output the same and sick days fell.\nCarl: That works in an off…</td><td>{"raw": "## Ines:\nShe argues that four-day work weeks should be the norm, citing a trial that demonstrated no loss in productivity and a reduction in sick day…</td></tr></table>
+<h3>Without formatter</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without formatter</th></tr>
+<tr><td>s1</td><td class="num">-0.53</td><td>{"discussion": "Newsgroup: rec.bicycles\n\nDana: Bike lanes on Elm Street were a mistake. Deliveries now double-park and block a whole lane of traffic.\nMarco:…</td><td>{"raw": "Dana, the bike lanes on Elm Street were a terrible idea. \n\nMarco, they were necessary for safety. \n\nDana, safety? All I see are delivery trucks do…</td></tr><tr><td>s5</td><td class="num">-0.53</td><td>{"discussion": "Newsgroup: sci.space\n\nRavi: Sending people to Mars this decade is reckless. We still don't know how to protect them from radiation for two ye…</td><td>{"raw": "Ravi, I really think sending humans to Mars this decade is reckless. The radiation risks are just too unknown.\n\nGreta, but exploration has always be…</td></tr><tr><td>s10</td><td class="num">-0.50</td><td>{"discussion": "Newsgroup: soc.history\n\nFelix: Museums should return artifacts taken during colonial rule. Keeping them is indefensible.\nNadia: Some were bo…</td><td>{"raw": "Felix: Museums should return artifacts that were taken during colonial rule. Keeping them is morally indefensible.\n\nNadia: But some artifacts were a…</td></tr><tr><td>s7</td><td class="num">-0.50</td><td>{"discussion": "Newsgroup: comp.os.linux\n\nKenji: Rolling-release distros are fine for desktops. I've run one for five years without a breakage.\nBeth: Last m…</td><td>{"raw": "Kenji: I really think rolling-release distributions are great for desktop use. I've been using one for five years now, and I haven't run into any majo…</td></tr><tr><td>s4</td><td class="num">-0.48</td><td>{"discussion": "Newsgroup: rec.food.cooking\n\nSam: Cast iron is overrated. It's heavy, it rusts, and you can't cook tomatoes in it.\nLucia: You can cook tomat…</td><td>{"raw": "Sam: I really think cast iron cookware is overrated.\n\nLucia: Really? What makes you say that?\n\nSam: For starters, it's so heavy. It's a pain to ha…</td></tr><tr><td>s2</td><td class="num">-0.45</td><td>{"discussion": "Newsgroup: comp.lang.python\n\nPriya: Type hints make Python code easier to maintain. Our bug rate dropped after we added mypy to CI.\nTom: The…</td><td>{"raw": "Priya: I really believe that type hints enhance the maintainability of Python code. After we integrated mypy into our CI process, the rate of bugs in …</td></tr><tr><td>s3</td><td class="num">-0.42</td><td>{"discussion": "Newsgroup: misc.consumers\n\nHana: Extended warranties are a waste of money. The store makes more on them than on the TV.\nOllie: My washing ma…</td><td>{"raw": "Hana: Extended warranties are a waste of money.\n\nOllie: I don’t know about that. My washing machine’s motor failed after three years, and the warran…</td></tr><tr><td>s8</td><td class="num">-0.42</td><td>{"discussion": "Newsgroup: misc.jobs\n\nInes: Four-day weeks should be standard. Our trial kept output the same and sick days fell.\nCarl: That works in an off…</td><td>{"raw": "Ines: I really think four-day work weeks should be the norm. There was a trial that showed no loss in productivity, and sick days actually went down.\…</td></tr><tr><td>s6</td><td class="num">-0.40</td><td>{"discussion": "Newsgroup: alt.education\n\nJonas: Homework in primary school does more harm than good. Kids need time to play.\nAmara: Some practice at home h…</td><td>{"raw": "Jonas, I really think homework in primary school is harmful. Kids need time to play.\n\nAmara, I get that, but some homework is actually beneficial. I…</td></tr><tr><td>s9</td><td class="num">-0.40</td><td>{"discussion": "Newsgroup: rec.gardening\n\nMei: Lawns are a waste of water. Replace them with native plants.\nAbdul: My kids play football on our lawn. Native…</td><td>{"raw": "Mei: Maintaining lawns is such an inefficient use of water resources. We should really consider replacing them with native plants.\n\nAbdul: But my ki…</td></tr></table>
+</section>
+
+<section id="cost-share">
+<h2>Cost share per agent</h2>
+<div class="bar"><div class="name">analyse</div><div class="track"><div class="fill" style="width: 100.0%"></div></div><div class="val">40.1%</div></div>
+<div class="bar"><div class="name">formatter</div><div class="track"><div class="fill" style="width: 80.4%"></div></div><div class="val">32.2%</div></div>
+<div class="bar"><div class="name">scriptwriter</div><div class="track"><div class="fill" style="width: 69.2%"></div></div><div class="val">27.7%</div></div>
+<p class="meta">Share of baseline cost by agent.</p>
+</section>
+
+<section id="method">
+<h2>Method and settings</h2>
+<p>Every task ran with the full team (baseline) and with each removable agent taken out, 2 to 3 times. Quality deltas are paired by task, with 90% confidence intervals from a bootstrap over tasks (10000 resamples). An agent is <em>safe to cut</em> when the lower bound of its quality delta is above −0.05 and every constraint passes. Candidates are then combined greedily, largest saving first, and the final team is re-run 3 times on every task.</p>
+<table>
+<tr><th>Tasks</th><td>10</td><th>Baseline quality</th><td>0.925</td></tr>
+<tr><th>Cost per task</th><td>$0.0008</td><th>Tokens per task</th><td>2614</td></tr>
+<tr><th>Latency p95</th><td>17364 ms</td><th>Failure rate</th><td>0.0%</td></tr>
+<tr><th>Adapter</th><td>crewai</td><th>Seed</th><td>42</td></tr>
+<tr><th>Pricing table</th><td>2026-12-01</td><th>Judge agreement</th><td>n/a</td></tr>
+</table>
+</section>
+
+<section id="spend">
+<h2>Audit spend</h2>
+<p>Workflow runs $0.0504 · judge calls $0.0107 · total <strong>$0.0611</strong> of a $0.6000 budget.</p>
+</section>
+
+<section id="warnings">
+<h2>Warnings</h2>
+<div class="warn">LLM judge not calibrated: run `prune calibrate`</div></section>
+</main>
+</body>
+</html>

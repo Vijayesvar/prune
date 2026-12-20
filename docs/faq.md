@@ -50,5 +50,5 @@ Python adapter: write a factory that builds your team without the excluded agent
 
 ## Do my prompts leave my machine?
 
-Only to the model providers you already use. The hosted app is optional, and receives metrics,
-verdicts and the report, with task inputs and outputs hashed unless you opt in.
+Only to the model providers you already use. Nothing else is sent: the hosted app is planned,
+not available, and `prune push` has no default server.

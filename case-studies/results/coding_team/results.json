@@ -1,0 +1,408 @@
+{
+  "schema_version": "1",
+  "workflow": {
+    "name": "coding_team_real",
+    "agents": [
+      {
+        "id": "planner",
+        "name": "Planner",
+        "role": "Turn the feature request into a short implementation plan",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      },
+      {
+        "id": "coder",
+        "name": "Coder",
+        "role": "Write the code for the plan",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": true,
+        "tools": []
+      },
+      {
+        "id": "tester",
+        "name": "Tester",
+        "role": "Write and run tests for the code",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      },
+      {
+        "id": "critic",
+        "name": "Critic",
+        "role": "Review the code style once more",
+        "model": "gpt-4o-mini",
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      }
+    ],
+    "edges": [
+      [
+        "planner",
+        "coder"
+      ],
+      [
+        "coder",
+        "tester"
+      ],
+      [
+        "tester",
+        "critic"
+      ],
+      [
+        "critic",
+        "__end__"
+      ]
+    ],
+    "entry": "planner",
+    "framework": "crewai"
+  },
+  "config_hash": "a8f3146ebf2dc2ae",
+  "baseline": {
+    "quality_mean": 0.9533333333333334,
+    "cost_per_task": 0.0005353,
+    "tokens_per_task": 1778.5666666666668,
+    "latency_mean_ms": 11247.168753899996,
+    "latency_p95_ms": 15459.489274450012,
+    "failure_rate": 0.0,
+    "n_tasks": 10,
+    "n_trials": 30,
+    "cost_known": true,
+    "cost_share": {
+      "coder": 0.23624135998505516,
+      "critic": 0.2505043900616477,
+      "planner": 0.29712310853726887,
+      "tester": 0.21613114141602838
+    }
+  },
+  "findings": [
+    {
+      "agent_id": "planner",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "cost_delta": {
+        "point": -38.755370820100865,
+        "low": -44.291093842060135,
+        "high": -33.078211142285355
+      },
+      "token_delta": {
+        "point": -36.52660381955508,
+        "low": -40.510918897698545,
+        "high": -32.45041790668341
+      },
+      "latency_delta": {
+        "point": -40.53551846239033,
+        "low": -44.780670938427605,
+        "high": -36.17984872255325
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 25,
+      "cost_share": 0.29712310853726887,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.00847035
+    },
+    {
+      "agent_id": "coder",
+      "verdict": "not_removable",
+      "reason": "coder is protected",
+      "quality_delta": null,
+      "cost_delta": null,
+      "token_delta": null,
+      "latency_delta": null,
+      "constraint_results": [],
+      "constraint_breaches": [],
+      "n_tasks": 0,
+      "n_trials": 0,
+      "cost_share": 0.23624135998505516,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0
+    },
+    {
+      "agent_id": "tester",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.026666666666666672,
+        "low": 0.0,
+        "high": 0.08000000000000002
+      },
+      "cost_delta": {
+        "point": -26.377265084999056,
+        "low": -29.409830812105152,
+        "high": -23.457736261899313
+      },
+      "token_delta": {
+        "point": -30.196600258635232,
+        "low": -32.29113385390909,
+        "high": -27.992813602767658
+      },
+      "latency_delta": {
+        "point": -33.12281735177316,
+        "low": -35.376711155835615,
+        "high": -30.668754928761967
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 20,
+      "cost_share": 0.21613114141602838,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.00788205
+    },
+    {
+      "agent_id": "critic",
+      "verdict": "safe_to_cut",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.04666666666666667,
+        "low": 0.0,
+        "high": 0.13999999999999999
+      },
+      "cost_delta": {
+        "point": -25.694937418270126,
+        "low": -27.38455804139846,
+        "high": -23.98098173436787
+      },
+      "token_delta": {
+        "point": -29.401015799239094,
+        "low": -30.75440824868849,
+        "high": -27.984074779944542
+      },
+      "latency_delta": {
+        "point": -30.85146562815456,
+        "low": -34.881158338593394,
+        "high": -27.13088611886081
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 10,
+      "n_trials": 20,
+      "cost_share": 0.2505043900616477,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0079551
+    }
+  ],
+  "recommended": {
+    "removed": [
+      "planner",
+      "critic",
+      "tester"
+    ],
+    "quality_delta": {
+      "point": 0.03333333333333334,
+      "low": 0.0,
+      "high": 0.1
+    },
+    "cost_saving_pct": 84.22753596114329,
+    "token_saving_pct": 86.09179676518546,
+    "latency_saving_pct": 81.56190045267245,
+    "passes_constraints": true,
+    "validated": true,
+    "verdict": "safe_to_cut",
+    "note": null
+  },
+  "alternatives": [
+    {
+      "removed": [
+        "planner",
+        "tester"
+      ],
+      "quality_delta": {
+        "point": -0.013333333333333336,
+        "low": -0.04000000000000001,
+        "high": 0.0
+      },
+      "cost_saving_pct": 65.9410610872408,
+      "token_saving_pct": 66.45613509005379,
+      "latency_saving_pct": 59.96307158052352,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": null
+    },
+    {
+      "removed": [
+        "critic",
+        "tester"
+      ],
+      "quality_delta": {
+        "point": 0.006666666666666665,
+        "low": 0.0,
+        "high": 0.019999999999999997
+      },
+      "cost_saving_pct": 46.39314403138426,
+      "token_saving_pct": 51.196656483685366,
+      "latency_saving_pct": 46.06675087099937,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": "overlapping pair tested together"
+    }
+  ],
+  "combinations_tested": [
+    {
+      "removed": [
+        "planner",
+        "tester"
+      ],
+      "quality_delta": {
+        "point": -0.013333333333333336,
+        "low": -0.04000000000000001,
+        "high": 0.0
+      },
+      "cost_saving_pct": 65.9410610872408,
+      "token_saving_pct": 66.45613509005379,
+      "latency_saving_pct": 59.96307158052352,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": null
+    },
+    {
+      "removed": [
+        "critic",
+        "tester"
+      ],
+      "quality_delta": {
+        "point": 0.006666666666666665,
+        "low": 0.0,
+        "high": 0.019999999999999997
+      },
+      "cost_saving_pct": 46.39314403138426,
+      "token_saving_pct": 51.196656483685366,
+      "latency_saving_pct": 46.06675087099937,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": "overlapping pair tested together"
+    },
+    {
+      "removed": [
+        "planner",
+        "critic",
+        "tester"
+      ],
+      "quality_delta": {
+        "point": 0.03333333333333334,
+        "low": 0.0,
+        "high": 0.1
+      },
+      "cost_saving_pct": 84.22753596114329,
+      "token_saving_pct": 86.09179676518546,
+      "latency_saving_pct": 81.56190045267245,
+      "passes_constraints": true,
+      "validated": false,
+      "verdict": "safe_to_cut",
+      "note": null
+    }
+  ],
+  "overlapping_pairs": [
+    [
+      "tester",
+      "critic"
+    ]
+  ],
+  "spend_usd": 0.05328525,
+  "judge_spend_usd": 0.0,
+  "started_at": "2026-12-20T10:41:28.382019Z",
+  "finished_at": "2026-12-20T10:46:40.681154Z",
+  "prune_version": "0.1.0",
+  "settings": {
+    "equivalence_margin": 0.05,
+    "confidence": 0.9,
+    "min_repeats": 2,
+    "max_repeats": 3,
+    "max_combination_size": 3,
+    "concurrency": 4,
+    "budget_usd": 0.6,
+    "seed": 42,
+    "bootstrap_resamples": 10000,
+    "mocking": "record_replay",
+    "allow_live_reads": false,
+    "quick": false,
+    "n_tasks": 10,
+    "adapter": "crewai",
+    "scorers": [
+      "tests_passed"
+    ],
+    "constraints": [
+      {
+        "metric": "failure_rate",
+        "rule": "max_increase",
+        "threshold": 0.05
+      }
+    ],
+    "pricing_last_updated": "2026-12-01"
+  },
+  "warnings": [],
+  "stopped_by_budget": false,
+  "baseline_failed": false,
+  "judge_agreement": null,
+  "fixture_miss_rates": {
+    "baseline": 0.0,
+    "-planner": 0.0,
+    "-tester": 0.0,
+    "-critic": 0.0,
+    "-planner-tester": 0.0,
+    "-critic-tester": 0.0,
+    "-critic-planner-tester": 0.0
+  }
+}
