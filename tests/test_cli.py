@@ -34,7 +34,7 @@ def run(*args):
 def test_help_and_version():
     assert run("--help").exit_code == 0
     r = run("--version")
-    assert r.exit_code == 0 and "prune 0.1.0" in r.output
+    assert r.exit_code == 0 and f"prune {__import__('prune_core').__version__}" in r.output
 
 
 def test_init(tmp_path):

@@ -1,0 +1,37 @@
+# Changelog
+
+## 0.1.1 (2026-12-20)
+
+Fixes and features from running Prune on real models (gpt-4o-mini and qwen2.5:7b) and on three
+public templates: CrewAI's game builder and screenplay writer, and the `langgraph-supervisor`
+quickstart. Results are in [docs/benchmarks.md](docs/benchmarks.md).
+
+### Added
+
+- **`never_ran` verdict.** An agent that made no model or tool call in any baseline run is
+  reported in its own report section, found from the traces alone. Prune no longer runs extra
+  variants for it and never counts it as a saving.
+- **Supervisor teams.** `workflow.variant` names a factory that builds the team without given
+  agents. LangGraph handoffs (`Command(goto=...)`) are read as edges, and an agent reached only
+  through a handoff explains that it needs a variant to be removed.
+- **Clearer result rows.** Reports and PR comments show the quality of the full team and of the
+  team without each agent, the change with its interval, the saving per 1,000 tasks and what the
+  audit spent testing each agent. The summary shows audit cost and how many tasks it takes to
+  pay for itself.
+- `scripts/judge_pairs.py` builds blind pairs for checking the LLM judge by hand.
+
+### Fixed
+
+- **CrewAI costs when agents share one model object.** Tokens were split by step counts, which
+  credited one agent with the whole cost. Each agent now runs on its own copy of a shared model.
+- **LangGraph supervisor graphs** failed on every run (`InvalidUpdateError`): the full team is now
+  compiled as built instead of deep-copied.
+- **Model calls inside subgraphs** are credited to the top-level agent that made them.
+- **Final validation:** an agent that looked safe with fewer repeats but failed final validation
+  kept its "safe to cut" verdict. Findings are now recomputed, and an empty cut names the agents
+  that failed.
+- **Summary wording** for a cut that raises cost but clearly improves quality.
+
+## 0.1.0 (2026-12-20)
+
+First release.
