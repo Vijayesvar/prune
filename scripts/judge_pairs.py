@@ -39,7 +39,13 @@ def _trials(store: Path) -> list[Trial]:
 
 
 def _text(value: Any) -> str:
-    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2, default=str)
+    """Readable text with the same content: a dict of fields becomes one section per field."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return "\n\n".join(f"[{k}]\n{v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, default=str)}"
+                           for k, v in value.items())
+    return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 
 def candidates(name: str, store: Path, results: Path, config: Path) -> list[dict[str, Any]]:
