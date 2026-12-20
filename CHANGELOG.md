@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 (2026-12-20)
+
+Fixes found by installing Prune from PyPI into a new project, as a first-time user would.
+
+### Fixed
+
+- **An audit that cannot score its outputs now stops.** If a quality scorer reads a field that no
+  output of the full team has, or every baseline run scores 0, every agent showed a change of 0
+  and looked safe to cut. Prune now stops after the baseline with an error that names the field
+  and the keys the outputs do have, and exits with the baseline-failure code.
+- **`prune init` scores the right field.** CrewAI configs score `raw` and Agents SDK configs score
+  `final_output`, the fields those adapters return, instead of `answer`. Sample tasks use plain
+  expected strings, so they work with any field.
+- **`prune init` docs link** pointed at a domain that does not exist; it now points to the
+  configuration docs on GitHub.
+
 ## 0.1.1 (2026-12-20)
 
 Fixes and features from running Prune on real models (gpt-4o-mini and qwen2.5:7b) and on three

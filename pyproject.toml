@@ -1,6 +1,6 @@
 [project]
 name = "prune-agents"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find which agents in a multi-agent AI system add nothing, prove it with test runs, and output a smaller team."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,13 +16,13 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
-dependencies = ["prune-agents-core==0.1.1", "prune-agents-cli==0.1.1"]
+dependencies = ["prune-agents-core==0.1.2", "prune-agents-cli==0.1.2"]
 
 [project.optional-dependencies]
-langgraph = ["prune-agents-langgraph==0.1.1"]
-crewai = ["prune-agents-crewai==0.1.1"]
-openai-agents = ["prune-agents-openai-agents==0.1.1"]
-all = ["prune-agents-langgraph==0.1.1", "prune-agents-crewai==0.1.1", "prune-agents-openai-agents==0.1.1"]
+langgraph = ["prune-agents-langgraph==0.1.2"]
+crewai = ["prune-agents-crewai==0.1.2"]
+openai-agents = ["prune-agents-openai-agents==0.1.2"]
+all = ["prune-agents-langgraph==0.1.2", "prune-agents-crewai==0.1.2", "prune-agents-openai-agents==0.1.2"]
 
 [project.scripts]
 prune = "prune_cli.app:main"
