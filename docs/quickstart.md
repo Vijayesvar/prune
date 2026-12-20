@@ -48,6 +48,8 @@ prune audit --dry-run   # trials planned and a cost range; runs one probe task i
 prune audit
 ```
 
+Prune uses your own model API key. An audit runs your agents on your tasks, so you pay your provider directly. Run `--dry-run` first to see the estimate.
+
 Set your model key in the environment (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, ...). Prune reads
 keys from the environment only and never writes them anywhere.
 

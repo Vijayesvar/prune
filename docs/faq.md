@@ -1,5 +1,10 @@
 # FAQ
 
+## Do I need my own API key? Who pays for the model calls?
+
+Prune uses your own model API key. An audit runs your agents on your tasks, so you pay your provider directly. Run `--dry-run` first to see the estimate.
+The bundled example needs no key: it runs on a simulated model.
+
 ## What does an audit cost?
 
 Roughly:
