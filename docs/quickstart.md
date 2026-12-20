@@ -3,14 +3,13 @@
 ## 1. Try it on the example (no API key, no cost)
 
 ```bash
-git clone https://github.com/Vijayesvar/prune && cd prune
-uv sync                                   # installs prune from source (needs uv: https://docs.astral.sh/uv/)
-cd examples/support_team && uv run prune audit
+pip install prune-agents
+git clone https://github.com/Vijayesvar/prune && cd prune/examples/support_team
+prune audit
 ```
 
-Prune is not on PyPI yet. Without uv:
-`pip install ./packages/prune_core ./packages/prune_cli .` from the repository root, then `prune audit`.
-Once released it will be `pip install prune-agents`.
+The clone is only for the example team; on your own project, `pip install prune-agents` and
+`prune init` are all you need.
 
 The support team has five agents: a protected `manager`, a `researcher` that looks orders up, a
 `policy_checker` that stops refund-policy violations, a `writer` that emails the customer, and a

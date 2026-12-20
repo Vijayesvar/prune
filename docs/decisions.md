@@ -109,8 +109,10 @@ covered by tests unless noted.
 
 ## Open for Vijay (spec section 21)
 
-- **Name:** "Prune" and the PyPI name `prune-agents` are placeholders. Check PyPI and a domain
-  before the first release; the package name lives in the root `pyproject.toml` and the docs.
+- **Name:** decided 2026-12-20. Version 0.1.0 is on PyPI as `prune-agents`, with
+  `prune-agents-core`, `-cli`, `-langgraph`, `-crewai` and `-openai-agents`. Each package publishes
+  from its own GitHub environment (`pypi`, `pypi-core`, ...) because PyPI needs every pending
+  trusted publisher to differ. No custom domain yet.
 - **Licence:** decided 2026-12-20. This repository is MIT and holds only the open-source tool.
   The hosted app lives in the private repository `Vijayesvar/prune-hosted` and the landing page in
   the public repository `Vijayesvar/prune-site`. Earlier commits of this repository still contain

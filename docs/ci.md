@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: Vijayesvar/prune/action@main
+      - uses: Vijayesvar/prune/action@v1
         with:
           config: prune.yaml
           paths: |

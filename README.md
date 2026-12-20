@@ -14,14 +14,13 @@ Works with LangGraph, CrewAI, the OpenAI Agents SDK and plain Python. Website: <
 ## 60-second quickstart
 
 ```bash
-git clone https://github.com/Vijayesvar/prune && cd prune
-uv sync                                   # installs prune from source (needs uv: https://docs.astral.sh/uv/)
-cd examples/support_team && uv run prune audit
+pip install prune-agents
+git clone https://github.com/Vijayesvar/prune && cd prune/examples/support_team
+prune audit
 ```
 
-Prune is not on PyPI yet. Without uv:
-`pip install ./packages/prune_core ./packages/prune_cli .` from the repository root, then `prune audit`.
-Once released it will be `pip install prune-agents`.
+The clone is only for the example team; on your own project, `pip install prune-agents` and
+`prune init` are all you need.
 
 The support example runs on Prune's built-in fake model provider, so it costs nothing and
 needs no API key. In about two seconds you get:
@@ -117,7 +116,7 @@ isolated Python process with a time limit. Results from the free open-model run 
 ## In CI
 
 ```yaml
-- uses: Vijayesvar/prune/action@main
+- uses: Vijayesvar/prune/action@v1
   with: { config: prune.yaml, max-cost-increase: 10%, min-saving: 10% }
   env: { OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
 ```
