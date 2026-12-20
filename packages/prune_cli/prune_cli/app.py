@@ -62,8 +62,11 @@ class UserError(Exception):
 
 def _exit_if_baseline_failed(result: AuditResult) -> None:
     if result.baseline_failed:
-        err.print("[bold red]error:[/] most baseline runs failed, so no agent was tested. "
-                  "The report's warnings name the most common error.")
+        err.print("[bold red]error:[/] the full team's runs failed or could not be scored, so no agent "
+                  "was tested.")
+        for w in result.warnings:
+            if "Prune stopped without testing" in w or "baseline runs failed" in w:
+                err.print(f"  {w}")
         raise typer.Exit(EXIT_BASELINE)
 
 
@@ -249,6 +252,11 @@ def _slim_outputs(adapter: Any, cfg: PruneConfig, result: AuditResult) -> dict[s
 # ---------------------------------------------------------------- init / discover
 
 
+OUTPUT_FIELD = {"crewai": "raw", "openai_agents": "final_output", "langgraph": "answer", "python": "answer"}
+"""The output field ``prune init`` scores for each adapter: CrewAI and the Agents SDK have fixed output
+shapes; for LangGraph and plain Python it is a key of the user's own state or return value."""
+
+
 def _detect_framework(root: Path) -> str:
     text = ""
     for p in list(root.glob("*.py"))[:200] + list(root.glob("*/*.py"))[:400]:
@@ -288,17 +296,18 @@ def init(
                         "    - {id: manager, role: \"plans the work\"}\n"
                         "    - {id: researcher, role: \"finds facts\"}\n"
                         "    - {id: writer, role: \"writes the answer\"}\n")
-    cfg_path.write_text(DEFAULT_CONFIG_TEMPLATE.format(adapter=framework, target=target,
+    field = OUTPUT_FIELD.get(framework, "answer")
+    cfg_path.write_text(DEFAULT_CONFIG_TEMPLATE.format(adapter=framework, target=target, field=field,
                                                        agents_block=agents_block), encoding="utf-8")
     tasks_path = path / "evals" / "tasks.jsonl"
     if not tasks_path.exists() or force:
         write_jsonl([
             Task(id="t1", input={"question": "How do I reset my password?"},
-                 expected={"answer": "reset link"}, tags=("account",)),
+                 expected="reset link", tags=("account",)),
             Task(id="t2", input={"question": "Can I get a refund after 30 days?"},
-                 expected={"answer": "no"}, tags=("refund",)),
+                 expected="no", tags=("refund",)),
             Task(id="t3", input={"question": "Where is my order #1234?"},
-                 expected={"answer": "shipped"}, tags=("shipping",)),
+                 expected="shipped", tags=("shipping",)),
         ], tasks_path)
     console.print(f"Detected framework: [bold]{framework}[/]")
     console.print(f"Wrote {cfg_path} and {tasks_path}. Edit them, then run [bold]prune discover[/].")

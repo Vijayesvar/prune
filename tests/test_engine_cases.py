@@ -308,3 +308,33 @@ def test_variant_must_name_a_factory():
 
     with pytest.raises(ValueError, match="variant"):
         PruneConfig.model_validate({"version": 1, "workflow": {"target": "a:b", "variant": "nocolon"}})
+
+
+def _audit_scoring(tmp_path, quality):
+    """An audit of the support team whose quality scorers are replaced by ``quality``."""
+    from prune_core.adapters.python import PythonAdapter
+    from prune_core.config import ScorerConfig
+    from prune_core.engine import Audit
+
+    from tests.helpers import factory, make_config, make_tasks
+
+    world = support_world("scoring")
+    cfg = make_config(world, tmp_path, protected=["manager"])
+    cfg.scoring.quality = [ScorerConfig.model_validate(q) for q in quality]
+    return Audit(config=cfg, adapter=PythonAdapter(cfg.workflow), target=factory(world),
+                 tasks=make_tasks(6), store=Store(tmp_path / "store.sqlite"))
+
+
+def test_missing_score_field_stops_the_audit(tmp_path):
+    """Scoring a field no output has would make every agent look safe to cut: stop instead."""
+    result = asyncio.run(_audit_scoring(tmp_path, [{"name": "correct", "type": "contains", "field": "reply"}]).run())
+    assert result.baseline_failed
+    assert not result.recommended.removed
+    assert any("reads the field 'reply'" in w for w in result.warnings)
+    assert all(f.verdict in (Verdict.INSUFFICIENT, Verdict.NOT_REMOVABLE) for f in result.findings)
+
+
+def test_zero_quality_everywhere_stops_the_audit(tmp_path):
+    result = asyncio.run(_audit_scoring(tmp_path, [{"name": "q", "type": "contains", "value": "zz-never-zz"}]).run())
+    assert result.baseline_failed
+    assert any("scored 0 on quality" in w for w in result.warnings)

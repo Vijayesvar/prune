@@ -116,8 +116,8 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
     if result.stopped_by_budget:
         summary += " The audit stopped at its budget, so some verdicts are incomplete."
     if result.baseline_failed:
-        summary = ("The audit stopped after the baseline: most runs of the full team failed, so no agent "
-                   "was tested. See the warnings for the error.")
+        summary = ("The audit stopped after the baseline: the full team's runs failed or could not be "
+                   "scored, so no agent was tested. See the warnings for the reason.")
     share = result.baseline.cost_share
     max_share = max(share.values(), default=0.0) or 1.0
     return {

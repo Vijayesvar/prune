@@ -312,7 +312,7 @@ def load_config(path: str | Path) -> PruneConfig:
 
 
 DEFAULT_CONFIG_TEMPLATE = """\
-# Prune configuration. Docs: https://prune-agents.dev/config
+# Prune configuration. Docs: https://github.com/Vijayesvar/prune/blob/main/docs/configuration.md
 version: 1
 
 workflow:
@@ -330,7 +330,7 @@ scoring:
   quality:
     - name: correct
       type: contains          # exact | contains | regex | json_match | numeric | python | llm_judge
-      field: answer
+      field: {field}               # the part of your team's output to score; remove to score all of it
   constraints:
     - metric: failure_rate    # errors or timeouts
       rule: max_increase

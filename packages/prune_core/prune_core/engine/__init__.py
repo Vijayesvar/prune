@@ -32,7 +32,7 @@ from prune_core.models import (
     Verdict,
     Workflow,
 )
-from prune_core.scoring import Scorer, build_scorer
+from prune_core.scoring import Scorer, build_scorer, get_field
 from prune_core.scoring.judge import JudgeClient, load_calibration
 from prune_core.stats import Comparison, compare, correlation, task_variance
 from prune_core.store import Store
@@ -127,6 +127,8 @@ class Audit:
     runs_executed: int = field(default=0, init=False)
     budget_stopped: bool = field(default=False, init=False)
     baseline_failed: bool = field(default=False, init=False)
+    stop_reason: str = field(default="most baseline runs failed", init=False)
+    """Why the audit stopped after the baseline, when ``baseline_failed``."""
     cancel: CancellationToken = field(default_factory=CancellationToken, init=False)
     warnings: list[str] = field(default_factory=list, init=False)
     _failed_validation: set[frozenset[str]] = field(default_factory=set, init=False)
@@ -487,6 +489,12 @@ class Audit:
         base_trials = self._trials(Variant.of())
         self.baseline_failed = bool(base_trials) and (
             sum(t.error is not None for t in base_trials) / len(base_trials) > BASELINE_FAILURE_LIMIT)
+        broken = None if self.baseline_failed else self._scoring_problem(base_trials)
+        if broken:
+            self.baseline_failed = True
+            self.stop_reason = "the full team's outputs could not be scored"
+            self.warnings.append(broken + " Prune stopped without testing any agent: with no quality signal, "
+                                 "every agent would look safe to cut.")
 
         # 2. Leave-one-out (skipped when the team itself does not work). Agents that
         # never ran in the baseline are reported as such, not tested.
@@ -513,7 +521,7 @@ class Audit:
         tested: list[CutSet] = []
         recommended = CutSet(removed=frozenset(), note="nothing can be cut")
         if self.baseline_failed:
-            recommended = CutSet(removed=frozenset(), note="not tested: most baseline runs failed")
+            recommended = CutSet(removed=frozenset(), note=f"not tested: {self.stop_reason}")
         alternatives: list[CutSet] = []
         if baseline_ok and not self.quick:
             cuttable = [f for f in findings if f.verdict.is_cuttable]
@@ -553,6 +561,25 @@ class Audit:
         if c.quality is not None and c.quality.low > -self.exp.equivalence_margin and unsure:
             return "quality holds, but not shown to stay within: " + ", ".join(unsure)
         return "confidence interval spans the margin"
+
+    def _scoring_problem(self, base: list[Trial]) -> str | None:
+        """Why the baseline cannot be scored: a scored field no output has, or zero quality everywhere."""
+        ok = [t for t in base if t.error is None]
+        if not ok:
+            return None
+        for s in self.config.scoring.quality:
+            if s.field and all(get_field(t.output, s.field) is None for t in ok):
+                sample = ok[0].output
+                have = (", ".join(sorted(map(str, sample))) if isinstance(sample, dict)
+                        else type(sample).__name__)
+                return (f"Scorer '{s.name}' reads the field '{s.field}', which no output of the full team "
+                        f"has (outputs have: {have}). Set scoring.quality[].field in prune.yaml to one of "
+                        f"those, or remove it to score the whole output.")
+        if all(t.quality == 0 for t in ok):
+            return ("Every run of the full team scored 0 on quality, so no agent can be judged. Check "
+                    "scoring.quality in prune.yaml against a real output: run prune audit --dry-run and "
+                    "look at the probe task's output.")
+        return None
 
     @staticmethod
     def _baseline_failures(base: list[Trial], limit: float = 0.2, stopped: bool = False) -> str | None:
@@ -613,7 +640,7 @@ class Audit:
             if c is None or (short and self.budget_stopped):
                 out.append(AgentFinding(
                     agent_id=a, verdict=Verdict.INSUFFICIENT,
-                    reason="not tested: most baseline runs failed" if self.baseline_failed
+                    reason=f"not tested: {self.stop_reason}" if self.baseline_failed
                     else "budget" if self.budget_stopped else "no trials", cost_share=share.get(a, 0.0),
                     quality_delta=c.quality if c else None, n_tasks=c.n_tasks if c else 0,
                     n_trials=c.n_trials if c else 0))

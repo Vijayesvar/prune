@@ -46,6 +46,9 @@ def test_init(tmp_path):
     assert run("init", "--dir", str(tmp_path)).exit_code == 1
     r = run("init", "--dir", str(tmp_path / "x"), "--adapter", "python")
     assert r.exit_code == 0 and (tmp_path / "x" / "prune.yaml").exists()
+    r = run("init", "--dir", str(tmp_path / "c"), "--adapter", "crewai")
+    text = (tmp_path / "c" / "prune.yaml").read_text()
+    assert "field: raw" in text and "prune-agents.dev" not in text
 
 
 def test_init_python_config_validates(tmp_path):
