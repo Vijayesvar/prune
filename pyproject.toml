@@ -5,6 +5,17 @@ description = "Find which agents in a multi-agent AI system add nothing, prove i
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
 dependencies = ["prune-agents-core==0.1.0", "prune-agents-cli==0.1.0"]
 
 [project.optional-dependencies]
@@ -16,12 +27,23 @@ all = ["prune-agents-langgraph==0.1.0", "prune-agents-crewai==0.1.0", "prune-age
 [project.scripts]
 prune = "prune_cli.app:main"
 
+[project.urls]
+Homepage = "https://prune-agents.vercel.app"
+Documentation = "https://github.com/Vijayesvar/prune/tree/main/docs"
+Source = "https://github.com/Vijayesvar/prune"
+Issues = "https://github.com/Vijayesvar/prune/issues"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/prune"]
+
+# The repository also holds tests, docs, examples and the hosted app; the source archive
+# carries only this package.
+[tool.hatch.build.targets.sdist]
+include = ["src/prune", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.uv.workspace]
 members = ["packages/*"]

@@ -57,7 +57,7 @@ team = build_team(excluded=skip)
 # OpenAI Agents SDK: agent = prune.apply(build_agent(), ".prune/latest/prune.lock.yaml")
 ```
 
-A recording of this run is in [`docs/assets/quickstart.cast`](docs/assets/quickstart.cast)
+A recording of this run is in [`docs/assets/quickstart.cast`](https://github.com/Vijayesvar/prune/raw/main/docs/assets/quickstart.cast)
 (play it with `asciinema play`).
 
 ## Audit your own team
@@ -83,7 +83,7 @@ Tools with side effects are always mocked.
 ## Results on the three examples
 
 All three run on the fake provider (simulated tokens and prices), so the numbers are exact
-and reproducible. Full method and tables: [`docs/benchmarks.md`](docs/benchmarks.md).
+and reproducible. Full method and tables: [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
 
 | Example | Framework | Agents | Cut | Cost saving | Quality change |
 |---|---|---|---|---|---|
@@ -112,7 +112,7 @@ PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=sk-... prune audit -c prune.real.
 Set `PRUNE_EXAMPLE_BASE_URL` to use any OpenAI-compatible server instead, such as Ollama
 (`http://localhost:11434/v1`). The `coding_team` scorer runs the model's code in a separate,
 isolated Python process with a time limit. Results from the free open-model run are in
-[`docs/benchmarks.md`](docs/benchmarks.md).
+[`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
 
 ## In CI
 
@@ -123,7 +123,7 @@ isolated Python process with a time limit. Results from the free open-model run 
 ```
 
 `prune check` exits 3 when cost rose past your limit or an agent became safe to cut, and the
-Action posts one comment on the pull request. See [`action/README.md`](action/README.md).
+Action posts one comment on the pull request. See [`action/README.md`](https://github.com/Vijayesvar/prune/blob/main/action/README.md).
 
 ## Hosted app (optional)
 
@@ -134,7 +134,7 @@ alerts, and PDF reports. The hosted app never holds your model keys and never ru
 ## Docs
 
 Quickstart, concepts, adapters, datasets and replay, scoring and calibration, CI, hosted app
-and FAQ live in [`docs/`](docs/) (`mkdocs serve` to browse).
+and FAQ live in [`docs/`](https://github.com/Vijayesvar/prune/tree/main/docs/) (`mkdocs serve` to browse).
 
 ## Development
 

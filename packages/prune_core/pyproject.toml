@@ -2,9 +2,27 @@
 name = "prune-agents-core"
 version = "0.1.0"
 description = "Framework-free engine for Prune agent audits."
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
 dependencies = ["pydantic>=2.6", "numpy>=1.26", "pyyaml>=6", "jinja2>=3.1", "httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://prune-agents.vercel.app"
+Documentation = "https://github.com/Vijayesvar/prune/tree/main/docs"
+Source = "https://github.com/Vijayesvar/prune"
+Issues = "https://github.com/Vijayesvar/prune/issues"
 
 [build-system]
 requires = ["hatchling"]

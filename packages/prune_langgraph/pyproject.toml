@@ -2,12 +2,30 @@
 name = "prune-agents-langgraph"
 version = "0.1.0"
 description = "LangGraph adapter for Prune."
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+keywords = ["llm", "agents", "multi-agent", "evaluation", "ablation", "langgraph", "crewai"]
 dependencies = ["prune-agents-core==0.1.0", "langgraph>=0.2", "langchain-core>=0.3", "libcst>=1.1"]
 
 [project.entry-points."prune.adapters"]
 langgraph = "prune_langgraph:LangGraphAdapter"
+
+[project.urls]
+Homepage = "https://prune-agents.vercel.app"
+Documentation = "https://github.com/Vijayesvar/prune/tree/main/docs"
+Source = "https://github.com/Vijayesvar/prune"
+Issues = "https://github.com/Vijayesvar/prune/issues"
 
 [build-system]
 requires = ["hatchling"]
