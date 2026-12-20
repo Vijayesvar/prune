@@ -1,0 +1,126 @@
+# One part of a smoke audit, called by smoke.yml. Part 1 starts the audit; if it hits the time
+# limit, it saves Prune's trial store and part 2 continues it with --resume. Each finished run is
+# stored as soon as it completes, so nothing is lost when a part stops.
+name: smoke-part
+on:
+  workflow_call:
+    inputs:
+      matrix: { type: string, required: true }
+      provider: { type: string, required: true }
+      model: { type: string, required: true }
+      sample: { type: string, required: true }
+      part: { type: number, required: true }
+      part_minutes: { type: string, required: true }
+    secrets:
+      OPENAI_API_KEY: { required: false }
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.matrix) }}
+    name: ${{ matrix.name }} (part ${{ inputs.part }})
+    env:
+      PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
+      # Default 320 minutes leaves time for setup and upload inside the 6-hour job limit.
+      AUDIT_MINUTES: ${{ inputs.part_minutes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore progress from part 1
+        id: state
+        if: inputs.part > 1
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: state-${{ matrix.name }}
+          path: ${{ matrix.dir }}/.prune
+
+      - name: Decide whether to run
+        id: go
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if [ "${{ inputs.part }}" = "1" ]; then echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ -f .prune/UNFINISHED ]; then echo "run=true" >> "$GITHUB_OUTPUT"; rm .prune/UNFINISHED
+          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Finished in an earlier part." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.go.outputs.run == 'true'
+        with: { python-version: "3.12" }
+      - if: steps.go.outputs.run == 'true'
+        run: pip install -e packages/prune_core -e packages/prune_cli -e packages/prune_langgraph -e packages/prune_crewai -e packages/prune_openai_agents -e . langchain-openai
+
+      - name: Start Ollama and pull the model
+        if: steps.go.outputs.run == 'true' && inputs.provider == 'ollama'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (OLLAMA_NUM_PARALLEL=4 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:11434/api/tags > /dev/null && break; sleep 2; done
+          ollama pull "${{ inputs.model }}"
+          echo "PRUNE_EXAMPLE_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
+          echo "PRUNE_EXAMPLE_MAX_TOKENS=400" >> "$GITHUB_ENV"
+          echo "OPENAI_API_KEY=ollama" >> "$GITHUB_ENV"
+          echo "OPENAI_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
+
+      - name: Write smoke config
+        if: steps.go.outputs.run == 'true'
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if [ "${{ inputs.provider }}" = "ollama" ]; then
+            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
+              --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
+              --timeout 900 --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
+          else
+            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
+          fi
+          cat smoke.yaml
+
+      - name: Audit
+        id: audit
+        if: steps.go.outputs.run == 'true'
+        working-directory: ${{ matrix.dir }}
+        env:
+          OPENAI_API_KEY_SECRET: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ "${{ inputs.provider }}" = "openai" ]; then export OPENAI_API_KEY="$OPENAI_API_KEY_SECRET"; fi
+          resume=""; if [ "${{ inputs.part }}" != "1" ]; then resume="--resume"; fi
+          set +e
+          timeout "${AUDIT_MINUTES}m" prune audit -c smoke.yaml $resume --budget "${{ matrix.budget }}" --out "$RUNNER_TEMP/out"
+          code=$?
+          set -e
+          if [ "$code" = "124" ]; then
+            echo "Time limit reached: progress saved for the next part." >> "$GITHUB_STEP_SUMMARY"
+            touch .prune/UNFINISHED
+            echo "unfinished=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Save progress for the next part
+        if: steps.audit.outputs.unfinished == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: state-${{ matrix.name }}
+          path: ${{ matrix.dir }}/.prune/
+          include-hidden-files: true
+          overwrite: true
+
+      - name: Summary
+        if: always() && steps.go.outputs.run == 'true' && steps.audit.outputs.unfinished != 'true'
+        run: |
+          f=$(ls "$RUNNER_TEMP"/out/report.md 2>/dev/null | head -1)
+          if [ -n "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; else echo "No report written." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Ollama log
+        if: failure() && inputs.provider == 'ollama'
+        run: tail -n 80 "$RUNNER_TEMP/ollama.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.go.outputs.run == 'true' && steps.audit.outputs.unfinished != 'true'
+        with:
+          name: smoke-${{ matrix.name }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: ignore

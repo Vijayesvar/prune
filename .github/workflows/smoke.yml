@@ -4,9 +4,10 @@
 # policy, research questions from two overlapping sources, and coding tasks graded by unit tests.
 #
 # provider=ollama (default): a free open model served by Ollama inside each runner, also used as
-#   the LLM judge. No API key and no cost. The runner has no GPU, so this is slow; the model is
-#   priced like gpt-4o-mini so cost savings and the budget cap get realistic numbers.
-# provider=openai: the OpenAI API with the OPENAI_API_KEY secret ($5 budget per audit).
+#   the LLM judge. No API key and no cost. The runner has no GPU, so this is slow: an audit that
+#   reaches the time limit saves its progress and a second job continues it (smoke-part.yml).
+#   The model is priced like gpt-4o-mini so cost savings and the budget cap get realistic numbers.
+# provider=openai: the OpenAI API with the OPENAI_API_KEY secret ($5 budget in total).
 name: smoke
 on:
   workflow_dispatch:
@@ -18,10 +19,13 @@ on:
         default: ollama
       model:
         description: Model name (Ollama tag or OpenAI model)
-        default: qwen2.5:3b
+        default: qwen2.5:7b
       sample:
         description: Tasks per audit (0 = all)
         default: "0"
+      part_minutes:
+        description: Minutes part 1 may run before saving progress for part 2 (lower it only to test)
+        default: "320"
       only:
         description: Run one audit only (support_team-python, support_team-openai_agents, research_team-langgraph, coding_team-crewai); empty = all
         default: ""
@@ -51,69 +55,29 @@ jobs:
           print("matrix=" + json.dumps({"include": chosen}))
           PY
 
-  smoke:
+  part1:
     needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.name }}
-    env:
-      PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install -e packages/prune_core -e packages/prune_cli -e packages/prune_langgraph -e packages/prune_crewai -e packages/prune_openai_agents -e . langchain-openai
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider }}
+      model: ${{ inputs.model }}
+      sample: ${{ inputs.sample }}
+      part: 1
+      part_minutes: ${{ inputs.part_minutes }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
-      - name: Start Ollama and pull the model
-        if: inputs.provider == 'ollama'
-        env:
-          OLLAMA_NUM_PARALLEL: "4"
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          (OLLAMA_NUM_PARALLEL=4 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &)
-          for i in $(seq 1 30); do curl -sf http://localhost:11434/api/tags > /dev/null && break; sleep 2; done
-          ollama pull "${{ inputs.model }}"
-          echo "PRUNE_EXAMPLE_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
-          echo "PRUNE_EXAMPLE_MAX_TOKENS=400" >> "$GITHUB_ENV"
-          echo "OPENAI_API_KEY=ollama" >> "$GITHUB_ENV"
-          echo "OPENAI_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
-
-      - name: Write smoke config
-        working-directory: ${{ matrix.dir }}
-        run: |
-          if [ "${{ inputs.provider }}" = "ollama" ]; then
-            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
-              --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
-              --timeout 900 --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
-          else
-            python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
-          fi
-          cat smoke.yaml
-
-      - name: Audit
-        working-directory: ${{ matrix.dir }}
-        env:
-          OPENAI_API_KEY_SECRET: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          if [ "${{ inputs.provider }}" = "openai" ]; then export OPENAI_API_KEY="$OPENAI_API_KEY_SECRET"; fi
-          prune audit -c smoke.yaml --budget "${{ matrix.budget }}" --out "$RUNNER_TEMP/out"
-
-      - name: Summary
-        if: always()
-        run: |
-          f=$(ls "$RUNNER_TEMP"/out/report.md 2>/dev/null | head -1)
-          if [ -n "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; else echo "No report written." >> "$GITHUB_STEP_SUMMARY"; fi
-
-      - name: Ollama log
-        if: failure() && inputs.provider == 'ollama'
-        run: tail -n 80 "$RUNNER_TEMP/ollama.log" || true
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: smoke-${{ matrix.name }}
-          path: ${{ runner.temp }}/out/
-          if-no-files-found: ignore
+  part2:
+    needs: [plan, part1]
+    if: always() && needs.plan.result == 'success'
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider }}
+      model: ${{ inputs.model }}
+      sample: ${{ inputs.sample }}
+      part: 2
+      part_minutes: "320"
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
