@@ -111,8 +111,10 @@ covered by tests unless noted.
 
 - **Name:** "Prune" and the PyPI name `prune-agents` are placeholders. Check PyPI and a domain
   before the first release; the package name lives in the root `pyproject.toml` and the docs.
-- **Licence:** MIT except `hosted/`. `hosted/` is in this repository for development; move it to a
-  private repository before publishing (see `hosted/LICENSE`).
+- **Licence:** decided 2026-12-20. This repository is MIT and holds only the open-source tool.
+  The hosted app lives in the private repository `Vijayesvar/prune-hosted` and the landing page in
+  the public repository `Vijayesvar/prune-site`. Earlier commits of this repository still contain
+  `hosted/` and `site/`.
 - **Billing provider:** Paddle is the default; set `BILLING_PROVIDER=stripe` to switch.
 - **Accounts needed** for the steps that could not be done here: GitHub repository (Action and
   CI), PyPI trusted publishing (`publish.yml`), a model API key with a small budget (`smoke.yml`),

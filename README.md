@@ -146,4 +146,4 @@ uv run ruff check . && uv run mypy
 
 ## Licence
 
-MIT for everything in this repository except `hosted/`, which is private. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The optional hosted app is a separate, closed-source service.

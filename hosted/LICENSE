@@ -1,8 +1,0 @@
-Copyright (c) 2026 Prune. All rights reserved.
-
-The contents of this directory (the hosted API, worker and web app) are proprietary.
-They are not covered by the MIT licence in the repository root and may not be copied,
-modified or redistributed without written permission.
-
-Before the public repository is published, move this directory to a private repository
-(see docs/decisions.md).

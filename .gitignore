@@ -19,7 +19,6 @@ coverage.xml
 
 # Node
 node_modules/
-hosted/web/.next/
 
 # Local secrets
 .env

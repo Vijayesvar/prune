@@ -40,12 +40,8 @@ their prefix is shown after creation. Every query is scoped to your organisation
 | Alerts, CI comments, PDF | | yes | yes | yes |
 | White-label PDF, client workspaces | | | yes | yes |
 
-## Running it yourself
+## Source
 
-`hosted/` contains the FastAPI API and worker (`hosted/api`), the Next.js app (`hosted/web`) and a
-`docker-compose.yml`:
-
-```bash
-cd hosted
-docker compose up
-```
+The hosted app is a separate, closed-source service. Everything it receives comes from
+`prune push` and the OpenTelemetry exporter described above, so you can check exactly what leaves
+your machine in this repository's code (`packages/prune_cli` and `packages/prune_core`).

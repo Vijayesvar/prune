@@ -40,7 +40,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/prune"]
 
-# The repository also holds tests, docs, examples and the hosted app; the source archive
+# The repository also holds tests, docs and examples; the source archive
 # carries only this package.
 [tool.hatch.build.targets.sdist]
 include = ["src/prune", "README.md", "LICENSE", "pyproject.toml"]
@@ -68,7 +68,6 @@ markers = ["langgraph: needs langgraph", "crewai: needs crewai", "openai_agents:
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["hosted/web"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -76,7 +75,6 @@ ignore = ["B008", "SIM105"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
-"hosted/api/migrations/versions/*" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
