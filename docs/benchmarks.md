@@ -126,20 +126,22 @@ realistic task sets were needed: removing a researcher *raised* the keyword scor
 ## gpt-4o-mini, examples and public templates (2026-12-20)
 
 All seven audits ran on `gpt-4o-mini` through the OpenAI API, with gpt-4o-mini also as the LLM
-judge, each capped at $0.60. Total spend for all seven: **$0.32**. No run failed and no audit
+judge, each capped at $0.60. Total spend for the seven results below: **$0.35**. No run failed and no audit
 reached its cap. Runs: examples
 [50614594488](https://github.com/Vijayesvar/prune/actions/runs/50614594488), public templates
-[50614598677](https://github.com/Vijayesvar/prune/actions/runs/50614598677). The three public
+[50614598677](https://github.com/Vijayesvar/prune/actions/runs/50614598677); reruns with stricter scoring for the game builder
+[50619474600](https://github.com/Vijayesvar/prune/actions/runs/50619474600) and the plain-Python support team
+[50619478719](https://github.com/Vijayesvar/prune/actions/runs/50619478719). The three public
 templates are described in [`case-studies/`](../case-studies/README.md).
 
 | Audit | Scored by | Quality: full team → after the cut (change, 90% interval) | Recommended cut | Cost change | Audit cost |
 |---|---|---|---|---|---|
 | coding_team (CrewAI) | hidden unit tests | 0.953 → 0.986 (+0.033, +0.000 to +0.100) | planner, tester, critic | −84% | $0.053 |
-| game builder (crewAI-examples) | runs the game + judge | 0.994 → 0.988 (−0.006, −0.017 to 0.000) | chief QA engineer | −42% | $0.073 |
+| game builder (crewAI-examples) | runs the game + strict judge | 1.000 → 1.000 (0.000, 0.000 to 0.000) | both QA engineers | −74% | $0.108 |
 | supervisor (langgraph-supervisor quickstart) | exact numeric answer | 0.750 → 1.000 (+0.250, +0.083 to +0.500) | math expert | **+7%** | $0.020 |
 | research_team (LangGraph) | facts + judge | 1.000 → 1.000 (0.000) | web researcher, writer | −46% | $0.025 |
 | screenplay writer (crewAI-examples) | format + judge | 0.925, no cut | none | — | $0.061 |
-| support_team (plain Python) | decision, policy, judge | 0.938, no cut | none | — | $0.061 |
+| support_team (plain Python) | decision, policy, judge on the reply | 0.927 → 0.938 (+0.010, −0.017 to +0.042) | reviewer | −27% | $0.059 |
 | support_team (Agents SDK) | decision, policy, judge | 0.927, no cut | none; reviewer **never ran** | — | $0.027 |
 
 Notes:
@@ -151,12 +153,17 @@ Notes:
   the agent fixes; a better supervisor prompt might fix it too.
 - **Research team:** gpt-4o-mini answers every task perfectly with or without any one agent, so
   these tasks are too easy to separate the agents. Treat this row as weak evidence.
-- **Game builder:** six tasks and a near-perfect baseline; the cut is validated but small-sample.
+- **Game builder:** all ten games, with a judge that lists the request's rules and checks each. The
+  full crew scored 1.000 on every game, so the games are too easy to show what the reviewers add:
+  weak evidence. The first run (six games, lenient judge) cut only the chief QA engineer: 0.994 →
+  0.988, 42% cheaper, $0.073.
 - **Screenplay writer:** the analyst is the only agent whose task receives the discussion, so
   without it the crew never sees its input. Nothing is redundant; the template's structure makes
   the analyst load-bearing.
-- **Support teams:** the qwen2.5:7b run cut the reviewer of the plain-Python team (−25%,
-  validated); on gpt-4o-mini there is not enough evidence (−0.031, −0.087 to +0.017). The
+- **Support teams:** the plain-Python reviewer is a validated cut on gpt-4o-mini (−27%) and on
+  qwen2.5:7b (−25%). The first gpt-4o-mini run said not enough evidence (−0.031, −0.087 to +0.017),
+  but its judge scored the whole output, including the `ran` list naming the agents; it now scores
+  only the reply. The
   Agents SDK reviewer made no model or tool call in 32 baseline runs and is reported as
   *never ran*, not as a saving.
 
