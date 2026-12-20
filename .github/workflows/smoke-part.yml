@@ -123,6 +123,12 @@ jobs:
         if: failure() && inputs.provider == 'ollama'
         run: tail -n 80 "$RUNNER_TEMP/ollama.log" || true
 
+      - name: Keep the trial store with the reports
+        if: always() && steps.go.outputs.run == 'true' && steps.audit.outputs.unfinished != 'true'
+        working-directory: ${{ matrix.dir }}
+        # Every run's output and scores, for checking the LLM judge by hand.
+        run: mkdir -p "$RUNNER_TEMP/out" && cp .prune/store.sqlite "$RUNNER_TEMP/out/" 2>/dev/null || true
+
       - uses: actions/upload-artifact@v4
         if: always() && steps.go.outputs.run == 'true' && steps.audit.outputs.unfinished != 'true'
         with:
