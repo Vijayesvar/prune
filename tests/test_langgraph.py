@@ -182,3 +182,13 @@ def test_handoff_destinations_are_edges_and_need_a_variant():
     with_variant = LangGraphAdapter(WorkflowConfig(adapter="langgraph", target="m:f", variant="m:g"))
     wf2 = with_variant.discover(_handoff_graph())
     assert not with_variant.validate_removal(wf2, frozenset({"math_expert"}))
+
+
+def test_calls_inside_subgraphs_count_for_the_top_level_node():
+    from prune_langgraph import top_level_node
+
+    assert top_level_node({"langgraph_node": "agent",
+                           "langgraph_checkpoint_ns": "math_expert:1f0|agent:2a1"}) == "math_expert"
+    assert top_level_node({"langgraph_node": "writer", "langgraph_checkpoint_ns": "writer:9c3"}) == "writer"
+    assert top_level_node({"langgraph_node": "writer"}) == "writer"
+    assert top_level_node(None) == "unknown"

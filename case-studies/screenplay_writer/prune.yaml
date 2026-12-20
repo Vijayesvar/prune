@@ -1,0 +1,29 @@
+# Case study: CrewAI's screenplay writer, agents and tasks from crewAIInc/crewAI-examples.
+#   bash ../fetch_upstream.sh
+#   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit
+# Ten two-person discussions. Quality: the script's format (weight 1) and an LLM judge's score for
+# keeping both sides' points (weight 1).
+version: 1
+workflow:
+  adapter: crewai
+  target: "crew_target:build_crew"
+  name: screenplay_writer_crew
+  timeout_s: 900
+dataset:
+  path: tasks.jsonl
+scoring:
+  quality:
+    - {name: format, type: python, path: "crew_target:score_format", weight: 1}
+    - {name: judge, type: llm_judge, rubric: rubric.md, field: raw, weight: 1}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.05}
+  judge:
+    model: gpt-4o-mini
+experiment:
+  equivalence_margin: 0.05
+  min_repeats: 2
+  max_repeats: 3
+  concurrency: 4
+  budget_usd: 5.0
+output:
+  dir: .prune/

@@ -1,0 +1,81 @@
+# Case studies: Prune on public multi-agent templates (case-studies/README.md).
+#
+# Same setup as the smoke test (smoke-part.yml): by default a free open model served by Ollama in
+# each runner, also used as the LLM judge, priced like gpt-4o-mini so savings and the budget cap get
+# realistic numbers. Long audits save their progress and a second job continues them.
+name: case-studies
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Where the model runs
+        type: choice
+        options: [ollama, openai]
+        default: ollama
+      model:
+        description: Model name (Ollama tag or OpenAI model)
+        default: qwen2.5:7b
+      sample:
+        description: Tasks per audit (0 = all)
+        default: "0"
+      part_minutes:
+        description: Minutes part 1 may run before saving progress for part 2 (lower it only to test)
+        default: "320"
+      only:
+        description: Run one case study only (game_builder, screenplay_writer, langgraph_supervisor); empty = all
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          fetch = "bash case-studies/fetch_upstream.sh"
+          runs = [
+              {"name": "game_builder", "dir": "case-studies/game_builder", "config": "prune.yaml",
+               "budget": "2.0", "setup": fetch, "timeout": 2400},
+              {"name": "screenplay_writer", "dir": "case-studies/screenplay_writer", "config": "prune.yaml",
+               "budget": "2.0", "setup": fetch, "timeout": 1800},
+              {"name": "langgraph_supervisor", "dir": "case-studies/langgraph_supervisor", "config": "prune.yaml",
+               "budget": "1.0", "setup": "pip install langgraph-supervisor==0.0.31", "timeout": 900},
+          ]
+          only = os.environ.get("ONLY", "").strip()
+          chosen = [r for r in runs if not only or r["name"] == only]
+          if not chosen:
+              raise SystemExit(f"unknown case study: {only}")
+          print("matrix=" + json.dumps({"include": chosen}))
+          PY
+
+  part1:
+    needs: plan
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider }}
+      model: ${{ inputs.model }}
+      sample: ${{ inputs.sample }}
+      part: 1
+      part_minutes: ${{ inputs.part_minutes }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  part2:
+    needs: [plan, part1]
+    if: always() && needs.plan.result == 'success'
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider }}
+      model: ${{ inputs.model }}
+      sample: ${{ inputs.sample }}
+      part: 2
+      part_minutes: "320"
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

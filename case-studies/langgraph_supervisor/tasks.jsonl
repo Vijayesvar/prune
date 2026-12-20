@@ -1,0 +1,12 @@
+{"id": "q1", "input": {"messages": [{"role": "user", "content": "What's the combined headcount of the FAANG companies in 2024?"}]}, "expected": {"answer": 1977586}}
+{"id": "q2", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple and Google?"}]}, "expected": {"answer": 345269}}
+{"id": "q3", "input": {"messages": [{"role": "user", "content": "How many more employees did Amazon have than Apple in 2024?"}]}, "expected": {"answer": 1387000}}
+{"id": "q4", "input": {"messages": [{"role": "user", "content": "What was the average headcount of the five FAANG companies in 2024?"}]}, "expected": {"answer": 395517.2}}
+{"id": "q5", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta and Netflix?"}]}, "expected": {"answer": 81317}}
+{"id": "q6", "input": {"messages": [{"role": "user", "content": "How many more employees did Google have than Meta in 2024?"}]}, "expected": {"answer": 113952}}
+{"id": "q7", "input": {"messages": [{"role": "user", "content": "If Netflix grew its 2024 headcount tenfold, how many employees would it have?"}]}, "expected": {"answer": 140000}}
+{"id": "q8", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of the FAANG companies, leaving out Amazon?"}]}, "expected": {"answer": 426586}}
+{"id": "q9", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple, Meta and Netflix?"}]}, "expected": {"answer": 245317}}
+{"id": "q10", "input": {"messages": [{"role": "user", "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"}]}, "expected": {"answer": 1537000}}
+{"id": "q11", "input": {"messages": [{"role": "user", "content": "If Apple and Google each grew their 2024 headcount by 10%, what would their combined headcount be?"}]}, "expected": {"answer": 379795.9}}
+{"id": "q12", "input": {"messages": [{"role": "user", "content": "If Meta doubled its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 134634}}

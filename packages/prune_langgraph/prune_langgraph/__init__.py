@@ -21,7 +21,7 @@ from prune_core.config import PruneConfig, WorkflowConfig
 from prune_core.mocking import call_tool
 from prune_core.models import END, AgentNode, AuditResult, Task, Workflow
 
-__all__ = ["LangGraphAdapter", "UsageCallback", "rewire_builder"]
+__all__ = ["LangGraphAdapter", "UsageCallback", "rewire_builder", "top_level_node"]
 
 
 def _builder(target: Any) -> StateGraph:
@@ -175,16 +175,28 @@ def rewire_builder(builder: StateGraph, removed: frozenset[str]) -> StateGraph:
     return g
 
 
+def top_level_node(metadata: dict[str, Any] | None) -> str:
+    """The top-level graph node a call belongs to.
+
+    Inside a subgraph (a supervisor's agents are compiled sub-agents) ``langgraph_node`` names the
+    inner node, such as ``agent``; the checkpoint namespace (``outer:<id>|inner:<id>``) starts with
+    the outer one.
+    """
+    meta = metadata or {}
+    ns = str(meta.get("langgraph_checkpoint_ns") or meta.get("checkpoint_ns") or "")
+    first = ns.split("|", 1)[0].split(":", 1)[0]
+    return first or str(meta.get("langgraph_node") or "unknown")
+
+
 class UsageCallback(BaseCallbackHandler):
-    """Records ``usage_metadata`` from every model call, attributed to ``langgraph_node``."""
+    """Records ``usage_metadata`` from every model call, attributed to its top-level node."""
 
     def __init__(self, usage: UsageCollector) -> None:
         self.usage = usage
         self._nodes: dict[UUID, tuple[str, float]] = {}
 
     def _start(self, run_id: UUID, metadata: dict[str, Any] | None) -> None:
-        node = (metadata or {}).get("langgraph_node") or "unknown"
-        self._nodes[run_id] = (str(node), time.perf_counter())
+        self._nodes[run_id] = (top_level_node(metadata), time.perf_counter())
 
     def on_chat_model_start(self, serialized: Any, messages: Any, *, run_id: UUID,
                             metadata: dict[str, Any] | None = None, **kwargs: Any) -> None:

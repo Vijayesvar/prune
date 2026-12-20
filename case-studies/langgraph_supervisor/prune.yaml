@@ -1,0 +1,28 @@
+# Case study: the quickstart team from langchain-ai/langgraph-supervisor-py.
+#   pip install langgraph-supervisor langchain-openai
+#   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit
+# Twelve questions on the search tool's 2024 FAANG headcounts. Quality: the final answer contains
+# the right number.
+version: 1
+workflow:
+  adapter: langgraph
+  target: "graph:build"
+  variant: "graph:build_without"
+  name: langgraph_supervisor_quickstart
+  protected: [supervisor]
+  timeout_s: 600
+dataset:
+  path: tasks.jsonl
+scoring:
+  quality:
+    - {name: correct, type: python, path: "graph:score"}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.05}
+experiment:
+  equivalence_margin: 0.05
+  min_repeats: 2
+  max_repeats: 3
+  concurrency: 4
+  budget_usd: 5.0
+output:
+  dir: .prune/

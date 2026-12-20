@@ -53,6 +53,10 @@ jobs:
       - if: steps.go.outputs.run == 'true'
         run: pip install -e packages/prune_core -e packages/prune_cli -e packages/prune_langgraph -e packages/prune_crewai -e packages/prune_openai_agents -e . langchain-openai
 
+      - name: Case-study setup
+        if: steps.go.outputs.run == 'true' && matrix.setup
+        run: ${{ matrix.setup }}
+
       - name: Start Ollama and pull the model
         if: steps.go.outputs.run == 'true' && inputs.provider == 'ollama'
         run: |
@@ -72,7 +76,7 @@ jobs:
           if [ "${{ inputs.provider }}" = "ollama" ]; then
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml \
               --sample "${{ inputs.sample }}" --max-repeats 3 --concurrency 4 \
-              --timeout 900 --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
+              --timeout "${{ matrix.timeout || 900 }}" --judge-model "${{ inputs.model }}" --price "${{ inputs.model }}=0.15,0.60"
           else
             python "$GITHUB_WORKSPACE/scripts/smoke_config.py" "${{ matrix.config }}" smoke.yaml --sample "${{ inputs.sample }}"
           fi
