@@ -26,11 +26,15 @@ from prune_core.models import (
     AuditResult,
     BaselineSummary,
     CutSet,
+    DowngradeFinding,
+    DowngradeVerdict,
     Task,
     Trial,
     Variant,
     Verdict,
     Workflow,
+    split_key,
+    swap_key,
 )
 from prune_core.scoring import Scorer, build_scorer, get_field
 from prune_core.scoring.judge import JudgeClient, load_calibration
@@ -61,6 +65,9 @@ class Plan:
     max_validation_runs: int
     cost_per_run: float | None
     cached_runs: int
+    downgrade_runs: int = 0
+    """Runs for the cheaper-model test (at most; agents that are cut or never ran are skipped)."""
+    max_downgrade_adaptive_runs: int = 0
 
     @property
     def min_runs(self) -> int:
@@ -70,7 +77,8 @@ class Plan:
     @property
     def max_runs(self) -> int:
         """Worst-case number of runs."""
-        return self.min_runs + self.max_adaptive_runs + self.max_combination_runs + self.max_validation_runs
+        return (self.min_runs + self.max_adaptive_runs + self.max_combination_runs + self.max_validation_runs
+                + self.downgrade_runs + self.max_downgrade_adaptive_runs)
 
     def cost_range(self) -> tuple[float, float] | None:
         """Estimated (min, max) workflow cost in USD."""
@@ -192,6 +200,7 @@ class Audit:
 
     def _build(self, removed: frozenset[str]) -> Any:
         """The adapter's variant, or the user's ``workflow.variant`` factory's team when one is set."""
+        removed, _ = split_key(removed)  # model swaps are applied when each trial runs
         factory = self.config.workflow.variant
         if factory and removed:
             from prune_core.adapters import load_target
@@ -276,6 +285,7 @@ class Audit:
                 timeout_s=self.config.workflow.timeout_s,
                 cancel=self.cancel,
                 seed=_trial_seed(self.exp.seed, st.variant.id, task.id, rep),
+                models=dict(st.variant.models),
             )
             if st.build_error is not None:
                 from prune_core.adapters.base import RunOutput
@@ -449,7 +459,10 @@ class Audit:
             await self._run_one(st, self.tasks[0], 0, self._mode(0, True, self.tasks[0]))
             self._load_spend()
         cost = self._est_per_trial if self._est_per_trial > 0 else None
+        dg = self.config.downgrade
+        n_dg = 0 if dg is None else sum(1 for a in wf.agent_ids if dg.target_for(a) is not None)
         return Plan(
+            downgrade_runs=n_dg * n * mn, max_downgrade_adaptive_runs=n_dg * n * (mx - mn),
             n_tasks=n, removable=removable, not_removable=not_rem,
             baseline_runs=n * mn, leave_one_out_runs=k * n * mn,
             max_adaptive_runs=(k + 1) * n * (mx - mn),
@@ -536,10 +549,124 @@ class Audit:
             cuttable = [f for f in findings if f.verdict.is_cuttable]
             alternatives = [self._cutset(frozenset({f.agent_id})) for f in cuttable]
 
+        # 7. Cheaper models, one agent at a time (the ``downgrade`` section)
+        downgrades: list[DowngradeFinding] = []
+        if baseline_ok and self.config.downgrade is not None:
+            downgrades = await self._downgrades(wf, recommended)
+
         if self.budget_stopped:
             self.warnings.append(
                 f"budget of ${self.budget:.2f} reached: unfinished variants are marked insufficient")
-        return self._result(wf, findings, recommended, alternatives, tested, overlapping, started)
+        result = self._result(wf, findings, recommended, alternatives, tested, overlapping, started)
+        return result.model_copy(update={"downgrades": downgrades}) if downgrades else result
+
+    # ------------------------------------------------------------------ cheaper models
+
+    def _baseline_models(self) -> dict[str, list[str]]:
+        """Models each agent called in the baseline."""
+        seen: dict[str, set[str]] = defaultdict(set)
+        for t in self._trials(Variant.of()):
+            for c in t.calls:
+                seen[c.agent_id].add(c.model)
+        return {a: sorted(m) for a, m in seen.items()}
+
+    @staticmethod
+    def _same_model(used: str, wanted: str) -> bool:
+        """True when a recorded model name is ``wanted`` (allowing provider prefixes and dated versions)."""
+        u = used.lower().rsplit("/", 1)[-1]
+        w = wanted.lower().rsplit("/", 1)[-1]
+        return u == w or u.startswith(w + "-") or w.startswith(u + "-")
+
+    def _price(self, model: str) -> float | None:
+        """Cost of a million input and a million output tokens on ``model``."""
+        assert self.pricer is not None
+        return self.pricer.cost(model, 1_000_000, 1_000_000)
+
+    def _downgrade_plan(
+        self, wf: Workflow, recommended: CutSet
+    ) -> tuple[list[tuple[str, str]], list[DowngradeFinding]]:
+        """Agents to try on a cheaper model, and findings for those that cannot be tried."""
+        cfg = self.config.downgrade
+        assert cfg is not None
+        used = self._baseline_models()
+        unknown = set(cfg.agents) - set(wf.agent_ids)
+        if unknown:
+            self.warnings.append(f"downgrade.agents not found in workflow: {', '.join(sorted(unknown))}")
+        todo: list[tuple[str, str]] = []
+        skipped: list[DowngradeFinding] = []
+        for a in wf.agent_ids:
+            target = cfg.target_for(a)
+            if target is None or a in recommended.removed or a in self._never_ran:
+                continue
+            models = used.get(a, [])
+            if not models:
+                if cfg.agents:
+                    skipped.append(DowngradeFinding(
+                        agent_id=a, to_model=target, verdict=DowngradeVerdict.NOT_APPLIED,
+                        reason="made no model call in the baseline, so there is no model to switch"))
+                continue
+            if all(self._same_model(m, target) for m in models):
+                skipped.append(DowngradeFinding(
+                    agent_id=a, to_model=target, from_models=models, verdict=DowngradeVerdict.NOT_CHEAPER,
+                    reason=f"already uses {target}"))
+                continue
+            new = self._price(target)
+            old = [p for p in (self._price(m) for m in models) if p is not None]
+            if new is not None and old and new >= max(old):
+                skipped.append(DowngradeFinding(
+                    agent_id=a, to_model=target, from_models=models, verdict=DowngradeVerdict.NOT_CHEAPER,
+                    reason=f"{target} costs as much as or more than {', '.join(models)}"))
+                continue
+            if new is None:
+                self.warnings.append(f"no price known for {target}: add it under pricing.overrides to see "
+                                     "the saving from a downgrade")
+            todo.append((a, target))
+        return todo, skipped
+
+    async def _downgrades(self, wf: Workflow, recommended: CutSet) -> list[DowngradeFinding]:
+        """Run each agent on its cheaper model with the rest of the team unchanged, and compare."""
+        todo, skipped = self._downgrade_plan(wf, recommended)
+        used = self._baseline_models()
+        keys = [frozenset({swap_key(a, m)}) for a, m in todo]
+        jobs: list[tuple[_VariantState, Task, int, Mode]] = []
+        for k in keys:
+            st = self._state(k)
+            for t in self.tasks:
+                for rep in range(self.exp.min_repeats):
+                    jobs.append((st, t, rep, "replay"))
+        await self._run_jobs(jobs, "cheaper models")
+        comps = await self._adaptive(keys) if keys and not self.cancel.cancelled else {}
+        out: list[DowngradeFinding] = []
+        for (a, target), k in zip(todo, keys, strict=True):
+            trials = self._trials(Variant.of(k))
+            base: dict[str, Any] = dict(agent_id=a, to_model=target, from_models=used.get(a, []),
+                        audit_cost_usd=sum(t.cost_usd for t in trials))
+            mine = [c for t in trials for c in t.calls if c.agent_id == a]
+            c = comps.get(k)
+            if not trials or c is None:
+                out.append(DowngradeFinding(**base, verdict=DowngradeVerdict.INSUFFICIENT,
+                                            reason="budget" if self.budget_stopped else "no trials"))
+                continue
+            if not any(self._same_model(x.model, target) for x in mine):
+                got = sorted({x.model for x in mine})
+                out.append(DowngradeFinding(
+                    **base, verdict=DowngradeVerdict.NOT_APPLIED, n_tasks=c.n_tasks, n_trials=c.n_trials,
+                    reason=(f"its calls still used {', '.join(got)}" if got else "it made no model call")
+                    + f": Prune could not switch this agent to {target}. Set the model in your code "
+                      "and audit again, or use a supported client (see docs/configuration.md)"))
+                continue
+            if c.verdict.is_cuttable:
+                verdict, reason = DowngradeVerdict.SAFE, None
+            elif c.verdict is Verdict.KEEP:
+                verdict = DowngradeVerdict.KEEP
+                reason = ("breaks constraints: " + ", ".join(c.breaches)) if c.breaches else "quality drops"
+            else:
+                verdict = DowngradeVerdict.INSUFFICIENT
+                reason = "budget" if self.budget_stopped else self._insufficient_reason(c)
+            out.append(DowngradeFinding(
+                **base, verdict=verdict, reason=reason, quality_delta=c.quality, cost_delta=c.cost,
+                constraint_breaches=c.breaches, n_tasks=c.n_tasks, n_trials=c.n_trials))
+        return out + skipped
 
     def _mark_side_effects(self) -> None:
         side = set(self.config.workflow.side_effect_tools)

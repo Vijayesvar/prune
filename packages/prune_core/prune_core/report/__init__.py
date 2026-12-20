@@ -11,7 +11,7 @@ from typing import Any
 import yaml
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from prune_core.models import AgentFinding, AuditResult, Interval, Verdict
+from prune_core.models import AgentFinding, AuditResult, DowngradeVerdict, Interval, Verdict
 
 VERDICT_LABEL = {
     Verdict.IMPROVES: "improves when removed",
@@ -20,6 +20,15 @@ VERDICT_LABEL = {
     Verdict.INSUFFICIENT: "insufficient evidence",
     Verdict.NOT_REMOVABLE: "not removable",
     Verdict.NEVER_RAN: "never ran",
+}
+
+
+DOWNGRADE_LABELS = {
+    DowngradeVerdict.SAFE: "safe to downgrade",
+    DowngradeVerdict.KEEP: "keep current model",
+    DowngradeVerdict.INSUFFICIENT: "not enough evidence",
+    DowngradeVerdict.NOT_APPLIED: "could not switch",
+    DowngradeVerdict.NOT_CHEAPER: "not cheaper",
 }
 
 
@@ -113,6 +122,15 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
         summary += (f" {', '.join(never_ran)} never ran in the baseline: {'it costs' if one else 'they cost'} "
                     f"nothing today, so Prune did not test removing {'it' if one else 'them'}. "
                     "Check the team routes work to {}.".format("it" if one else "them"))
+    safe_dg = [d for d in result.downgrades if d.verdict is DowngradeVerdict.SAFE]
+    if safe_dg and not result.baseline_failed:
+        parts = []
+        for d in safe_dg:
+            pct = -d.cost_delta.point if d.cost_delta is not None else None
+            parts.append(f"{d.agent_id} on {d.to_model}" + (f" (about {pct:.0f}% cheaper per task)"
+                                                           if pct is not None and pct > 0 else ""))
+        summary += (" On a cheaper model, tested one agent at a time, no measurable quality is lost for "
+                    + "; ".join(parts) + ".")
     if result.stopped_by_budget:
         summary += " The audit stopped at its budget, so some verdicts are incomplete."
     if result.baseline_failed:
@@ -128,6 +146,8 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
         "quality_base": result.baseline.quality_mean,
         "quality_after": result.baseline.quality_mean + q,
         "never_ran": [f for f in result.findings if f.verdict is Verdict.NEVER_RAN],
+        "downgrades": result.downgrades,
+        "dg_label": DOWNGRADE_LABELS,
         "per_1k": lambda pct: saved_per_1k(result, pct),
         "payback": payback_tasks(result, cost_saving if rec.removed else None),
         "n_removed": len(rec.removed),

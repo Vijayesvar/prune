@@ -6,7 +6,7 @@ import asyncio
 import contextvars
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
@@ -81,6 +81,45 @@ _collector: contextvars.ContextVar[UsageCollector | None] = contextvars.ContextV
 )
 _agent: contextvars.ContextVar[str | None] = contextvars.ContextVar("prune_agent", default=None)
 _seed: contextvars.ContextVar[int | None] = contextvars.ContextVar("prune_seed", default=None)
+_models: contextvars.ContextVar[dict[str, str] | None] = contextvars.ContextVar("prune_models", default=None)
+
+_agent_resolvers: list[Callable[[], str | None]] = []
+"""Extra ways to name the running agent when :func:`track` was not used (adapters register them)."""
+
+
+def register_agent_resolver(fn: Callable[[], str | None]) -> None:
+    """Let an adapter name the agent behind a model call (used for model swaps)."""
+    if fn not in _agent_resolvers:
+        _agent_resolvers.append(fn)
+
+
+def resolve_agent() -> str | None:
+    """The running agent: from :func:`track`, else from a registered resolver."""
+    aid = _agent.get()
+    if aid:
+        return aid
+    for fn in _agent_resolvers:
+        try:
+            found = fn()
+        except Exception:  # noqa: BLE001 - a resolver must never break a model call
+            found = None
+        if found:
+            return found
+    return None
+
+
+def model_swaps() -> dict[str, str]:
+    """Agents the running trial switches to another model: agent id -> model."""
+    return dict(_models.get() or {})
+
+
+def swapped_model(agent_id: str | None = None) -> str | None:
+    """The model ``agent_id`` (default: the running agent) must use in this trial, if switched."""
+    swaps = _models.get()
+    if not swaps:
+        return None
+    aid = agent_id or resolve_agent()
+    return swaps.get(aid) if aid else None
 
 
 def current_collector() -> UsageCollector | None:
@@ -131,6 +170,8 @@ class RunContext:
     timeout_s: float = 120.0
     cancel: CancellationToken = field(default_factory=CancellationToken)
     seed: int | None = None
+    models: dict[str, str] = field(default_factory=dict)
+    """Agents to run on another model in this trial: agent id -> model."""
 
     @contextmanager
     def activate(self) -> Iterator[None]:
@@ -140,9 +181,11 @@ class RunContext:
         t1 = _collector.set(self.usage)
         t2 = set_registry(self.tools)
         t3 = _seed.set(self.seed)
+        t4 = _models.set(dict(self.models) or None)
         try:
             yield
         finally:
+            _models.reset(t4)
             _seed.reset(t3)
             reset_registry(t2)
             _collector.reset(t1)

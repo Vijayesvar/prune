@@ -79,6 +79,14 @@ prune dataset build --size 50 --by agent
 Tool calls in imported traces become replay fixtures, so audits do not hit your live tools.
 Tools with side effects are always mocked.
 
+Some agents are worth keeping but not on an expensive model. Add a `downgrade` section and Prune
+also runs each agent on a cheaper model, one at a time, and tells you which ones lose nothing:
+
+```yaml
+downgrade:
+  to: gpt-4.1-nano          # or per agent: {critic: gpt-4.1-nano, writer: gpt-4o-mini}
+```
+
 ## Results on the three examples
 
 All three run on the fake provider (simulated tokens and prices), so the numbers are exact

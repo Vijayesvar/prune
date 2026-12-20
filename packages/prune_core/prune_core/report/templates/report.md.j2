@@ -44,6 +44,18 @@ These made no model or tool call in any baseline run. Prune found them from the 
 - **{{ f.agent_id }}**: {{ f.reason }}
 {% endfor %}
 {% endif %}
+{% if downgrades %}
+
+## Cheaper models
+
+Each agent was run on a cheaper model, one at a time, with the rest of the full team unchanged, and compared with the full team on the same tasks. "Safe to downgrade" means quality stayed within the margin and every constraint held. Downgrades were not tested together or combined with the recommended cut.
+
+| Agent | Model now | Tried | Verdict | Quality after | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Audit cost | Runs | Note |
+|---|---|---|---|---|---|---|---|---|---|
+{% for d in downgrades %}
+| {{ d.agent_id }} | {{ d.from_models|join(", ") or "—" }} | {{ d.to_model }} | {{ dg_label[d.verdict] }} | {{ "%.3f"|format(quality_base + d.quality_delta.point) if d.quality_delta else "n/a" }} | {{ d.quality_delta|ci }} | {{ d.cost_delta|ci(true) }} | {{ d.audit_cost_usd|usd }} | {{ d.n_trials }} | {{ d.reason or "" }} |
+{% endfor %}
+{% endif %}
 
 ## Combinations tested
 

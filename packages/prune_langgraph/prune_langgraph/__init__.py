@@ -16,7 +16,15 @@ from langchain_core.tools import BaseTool
 from langgraph.graph import END as LG_END
 from langgraph.graph import START as LG_START
 from langgraph.graph import StateGraph
-from prune_core.adapters.base import RunContext, RunOutput, UsageCollector, default_validate_removal, successors
+from prune_core.adapters.base import (
+    RunContext,
+    RunOutput,
+    UsageCollector,
+    default_validate_removal,
+    register_agent_resolver,
+    successors,
+)
+from prune_core.adapters.instrument import instrument_clients
 from prune_core.config import PruneConfig, WorkflowConfig
 from prune_core.mocking import call_tool
 from prune_core.models import END, AgentNode, AuditResult, Task, Workflow
@@ -188,6 +196,17 @@ def top_level_node(metadata: dict[str, Any] | None) -> str:
     return first or str(meta.get("langgraph_node") or "unknown")
 
 
+def current_node() -> str | None:
+    """The top-level graph node whose code is running, from LangChain's run context."""
+    from langchain_core.runnables.config import var_child_runnable_config
+
+    cfg = var_child_runnable_config.get()
+    meta = (cfg or {}).get("metadata") or {}
+    if not (meta.get("langgraph_node") or meta.get("langgraph_checkpoint_ns") or meta.get("checkpoint_ns")):
+        return None
+    return top_level_node(meta)
+
+
 class UsageCallback(BaseCallbackHandler):
     """Records ``usage_metadata`` from every model call, attributed to its top-level node."""
 
@@ -308,6 +327,10 @@ class LangGraphAdapter:
         start = time.perf_counter()
         out = RunOutput()
         cb = UsageCallback(ctx.usage)
+        if ctx.models:
+            # The cheaper-model test: model clients switch the model per node (see current_node).
+            register_agent_resolver(current_node)
+            instrument_clients()
         try:
             with ctx.activate():
                 config = {"callbacks": [cb], "recursion_limit": 50,

@@ -38,6 +38,11 @@ cheaper team. It is on the scale of your quality score (usually 0 to 1). Removin
 
 `confidence` (default 0.90) sets the interval width.
 
+The optional cheaper-model test (`downgrade` in `prune.yaml`) uses the same rules on a team where
+one agent runs on a cheaper model instead of being removed: **safe to downgrade** when the lower
+bound is above `-margin` and all constraints pass, **keep current model** when quality is clearly
+worse or a constraint clearly fails. See [configuration](configuration.md#cheaper-models).
+
 Every result row shows the quality of the full team and of the team without the agent, the change with its interval, what the cut saves per 1,000 tasks at baseline cost, and what the audit spent testing it. The summary says how many tasks the slimmer team must run before the audit has paid for itself.
 
 ## Adaptive repeats

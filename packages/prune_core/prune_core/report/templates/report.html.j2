@@ -26,6 +26,10 @@ td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .v-keep { background:#fde8e7; color:var(--bad); }
 .v-insufficient { background:#fff4d6; color:var(--warn); }
 .v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
+.dg-safe_to_downgrade { background:#e3f4ea; color:var(--good); }
+.dg-keep_model { background:#fde8e7; color:var(--bad); }
+.dg-insufficient { background:#fff4d6; color:var(--warn); }
+.dg-not_applied, .dg-not_cheaper { background:#eceff3; color:var(--muted); }
 .bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
 .bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
 .bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
@@ -87,6 +91,21 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 <ul>{% for f in never_ran %}<li><strong>{{ f.agent_id }}</strong>: {{ f.reason }}</li>{% endfor %}</ul>
 {% endif %}
 </section>
+
+{% if downgrades %}
+<section id="downgrades">
+<h2>Cheaper models</h2>
+<p>Each agent was run on a cheaper model, one at a time, with the rest of the full team unchanged, and compared with the full team on the same tasks. “Safe to downgrade” means quality stayed within the margin and every constraint held. Downgrades were not tested together or combined with the recommended cut.</p>
+<table><tr><th>Agent</th><th>Model now</th><th>Tried</th><th>Verdict</th><th>Quality after</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Audit cost</th><th>Runs</th><th>Note</th></tr>
+{% for d in downgrades %}
+<tr><td>{{ d.agent_id }}</td><td>{{ d.from_models|join(", ") or "—" }}</td><td>{{ d.to_model }}</td>
+<td><span class="pill dg-{{ d.verdict.value }}">{{ dg_label[d.verdict] }}</span></td>
+<td class="num">{{ "%.3f"|format(quality_base + d.quality_delta.point) if d.quality_delta else "n/a" }}</td>
+<td class="num">{{ d.quality_delta|ci }}</td><td class="num">{{ d.cost_delta|ci(true) }}</td>
+<td class="num">{{ d.audit_cost_usd|usd }}</td><td class="num">{{ d.n_trials }}</td><td>{{ d.reason or "" }}</td></tr>
+{% endfor %}</table>
+</section>
+{% endif %}
 
 <section id="combinations">
 <h2>Combinations tested</h2>

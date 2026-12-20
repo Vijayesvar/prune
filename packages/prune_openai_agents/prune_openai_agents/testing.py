@@ -46,6 +46,7 @@ class FakeAgentsModel(Model):
     def __init__(self, world_name: str, agent_id: str) -> None:
         self.world_name = world_name
         self.agent_id = agent_id
+        self.model = "fake-model"
 
     async def get_response(self, system_instructions: Any, input: Any, model_settings: Any, tools: Any,
                            output_schema: Any, handoffs: Any, tracing: Any, *, previous_response_id: Any = None,
@@ -65,7 +66,7 @@ class FakeAgentsModel(Model):
             output.append(ResponseFunctionToolCall(
                 type="function_call", name=h.tool_name, arguments="{}", call_id=f"call_{uuid.uuid4().hex[:8]}",
                 id=f"fc_{uuid.uuid4().hex[:8]}", status="completed"))
-        with generation_span(model="fake-model", usage={"input_tokens": tin, "output_tokens": tout}):
+        with generation_span(model=self.model, usage={"input_tokens": tin, "output_tokens": tout}):
             pass
         return ModelResponse(output=output, usage=Usage(requests=1, input_tokens=tin, output_tokens=tout,
                                                         total_tokens=tin + tout), response_id=None)
