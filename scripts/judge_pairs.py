@@ -29,6 +29,9 @@ from prune_core.scoring import get_field
 TIE = 0.1
 """Judge score differences up to this count as a tie."""
 
+HIDDEN = {"ran", "agents", "agents_run", "calls", "steps", "trace"}
+"""Output fields that name the agents that ran: shown, they reveal which output is the full team."""
+
 
 def _trials(store: Path) -> list[Trial]:
     con = sqlite3.connect(store)
@@ -44,7 +47,7 @@ def _text(value: Any) -> str:
         return value
     if isinstance(value, dict):
         return "\n\n".join(f"[{k}]\n{v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, default=str)}"
-                           for k, v in value.items())
+                           for k, v in value.items() if k not in HIDDEN)
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 

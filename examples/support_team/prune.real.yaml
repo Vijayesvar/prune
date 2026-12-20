@@ -22,7 +22,7 @@ dataset:
 scoring:
   quality:
     - {name: facts, type: python, path: "team:score", weight: 2}
-    - {name: judge, type: llm_judge, rubric: rubric.md, weight: 1}
+    - {name: judge, type: llm_judge, rubric: rubric.md, field: answer, weight: 1}   # the reply only: not the list of agents that ran
   constraints:
     - {metric: policy_violation, type: python, path: "team:policy_violation", rule: max_increase, threshold: 0.0}
     - {metric: failure_rate, rule: max_increase, threshold: 0.05}

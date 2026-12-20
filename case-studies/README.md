@@ -7,7 +7,7 @@ written for the template's purpose. Results and their write-ups are in
 
 | Case study | Upstream | Agents | Tasks | Quality |
 |---|---|---|---|---|
-| `game_builder` | [crewAI-examples / game-builder-crew](https://github.com/crewAIInc/crewAI-examples/tree/da94a91e691e1cf5b3151416bb15b5b62729bea8/crews/game-builder-crew) | senior engineer → QA engineer → chief QA engineer | 10 terminal games (6 sampled) | the game plays through scripted input without crashing (weight 2), LLM judge on the rules (weight 1) |
+| `game_builder` | [crewAI-examples / game-builder-crew](https://github.com/crewAIInc/crewAI-examples/tree/da94a91e691e1cf5b3151416bb15b5b62729bea8/crews/game-builder-crew) | senior engineer → QA engineer → chief QA engineer | 10 terminal games | the game plays through scripted input without crashing (weight 2), LLM judge on the rules (weight 1) |
 | `screenplay_writer` | [crewAI-examples / screenplay_writer](https://github.com/crewAIInc/crewAI-examples/tree/da94a91e691e1cf5b3151416bb15b5b62729bea8/crews/screenplay_writer) | analyst → scriptwriter → formatter | 10 two-person forum discussions | format checks (weight 1), LLM judge on keeping both sides' points (weight 1) |
 | `langgraph_supervisor` | [langgraph-supervisor-py](https://github.com/langchain-ai/langgraph-supervisor-py) quickstart (0.0.31) | supervisor, research expert, math expert | 12 questions on the search tool's 2024 FAANG headcounts | the final answer contains the right number |
 

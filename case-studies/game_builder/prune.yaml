@@ -1,7 +1,7 @@
 # Case study: CrewAI's game-builder crew, unchanged from crewAIInc/crewAI-examples.
 #   bash ../fetch_upstream.sh
 #   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit
-# Ten terminal games (six sampled). Quality: the game plays through scripted input without crashing (weight 2)
+# Ten terminal games. Quality: the game plays through scripted input without crashing (weight 2)
 # and an LLM judge's score for implementing the request (weight 1).
 version: 1
 workflow:
@@ -11,7 +11,6 @@ workflow:
   timeout_s: 900
 dataset:
   path: tasks.jsonl
-  sample: 6                     # long outputs: six of the ten games on a CPU-only runner
 scoring:
   quality:
     - {name: runs, type: python, path: "crew_target:score_runs", weight: 2}
