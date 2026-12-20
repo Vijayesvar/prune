@@ -518,6 +518,7 @@ class Audit:
             cut, tested = await self._greedy(cuttable, overlapping)
             recommended = await self._validate(cut)
             tested = [self._refresh(c) for c in tested]
+            findings = self._revalidated(wf, removable, not_rem, comps, baseline_ok, findings)
             alternatives = [c for c in tested if c.verdict is not None and c.verdict.is_cuttable
                             and c.removed != recommended.removed]
         elif baseline_ok and self.quick:
@@ -620,6 +621,20 @@ class Audit:
             ))
         return out
 
+    def _revalidated(self, wf: Workflow, removable: list[str], not_rem: dict[str, list[str]],
+                     comps: dict[frozenset[str], Comparison], baseline_ok: bool,
+                     findings: list[AgentFinding]) -> list[AgentFinding]:
+        """Per-agent findings recomputed with the repeats final validation added.
+
+        Validation adds baseline and variant repeats, so an agent that looked safe to cut
+        can fail it. Without this the report would keep the stale verdict.
+        """
+        before = {f.agent_id: f.verdict for f in findings}
+        out = self._findings(wf, removable, not_rem, {s: self._compare(s) for s in comps}, baseline_ok)
+        note = "looked safe to cut with fewer repeats, but not after final validation"
+        return [f.model_copy(update={"reason": "; ".join(filter(None, [f.reason, note]))})
+                if before[f.agent_id].is_cuttable and not f.verdict.is_cuttable else f for f in out]
+
     def _with_inputs(self, c: Comparison) -> list[Any]:
         return [w.model_copy(update={"input": self._tasks[w.task_id].input}) for w in c.worst_tasks]
 
@@ -721,7 +736,11 @@ class Audit:
                 return self._cutset(removed, validated=True)
             self._failed_validation.add(removed)
             cut.pop()
-        return CutSet(removed=frozenset(), validated=False, note="nothing can be cut")
+        failed = sorted({a for r in self._failed_validation for a in r})
+        note = "nothing can be cut"
+        if failed:
+            note += f"; removing {', '.join(failed)} looked safe but failed final validation with more repeats"
+        return CutSet(removed=frozenset(), validated=False, note=note)
 
     # ------------------------------------------------------------------ result
 

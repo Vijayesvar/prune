@@ -187,6 +187,26 @@ def test_combinations_are_refreshed_and_labelled_after_validation(tmp_path):
     assert audit._refresh(CutSet(removed=frozenset({"zzz"}))).note is None  # untested set is left alone
 
 
+def test_single_agents_are_rechecked_after_validation(tmp_path):
+    """An agent that looked safe but fails final validation loses its verdict, and the empty cut says why."""
+    world = FakeWorld("recheck", [FakeAgent("a", 0.3, tokens_per_call=100),
+                                  FakeAgent("b", 0.0, tokens_per_call=200)])
+    result, audit = run_audit(world, tmp_path)
+    assert {f.agent_id: f.verdict for f in result.findings}["a"] is Verdict.KEEP
+    wf = audit.discover()
+    removable, not_rem = audit._removable(wf)
+    stale = [f.model_copy(update={"verdict": Verdict.SAFE_TO_CUT}) if f.agent_id == "a" else f
+             for f in result.findings]
+    fresh = {f.agent_id: f for f in audit._revalidated(wf, removable, not_rem,
+                                                       {frozenset({x}): None for x in removable}, True, stale)}
+    assert fresh["a"].verdict is Verdict.KEEP
+    assert "not after final validation" in (fresh["a"].reason or "")
+    assert fresh["b"].reason is None
+    audit._failed_validation.add(frozenset({"a"}))
+    note = asyncio.run(audit._validate([])).note or ""
+    assert note.startswith("nothing can be cut") and "removing a looked safe" in note
+
+
 def test_quality_uses_scorer_weights():
     """Scorer weights apply; trials stored without weights keep the plain mean."""
     from prune_core.models import Trial
