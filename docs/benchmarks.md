@@ -183,7 +183,8 @@ is not counted as evidence, for two reasons:
   judge was also scoring the whole output, `ran` list included; its config now scores only the
   answer.
 
-A blind human check is in progress, with those fields removed and a stricter game rubric.
+No human check has been done. The pair builder now hides those fields, and the game rubric is
+stricter, so a later check can start from [`scripts/judge_pairs.py`](../scripts/judge_pairs.py).
 
 ## Public audits on real models
 
