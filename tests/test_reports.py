@@ -54,3 +54,21 @@ def test_branded_html(tmp_path):
     result, _ = run_audit(support_world("rep3"), tmp_path)
     html = render_html(result, {"client_name": "Acme", "agency_name": "Agency", "primary_color": "#123456"})
     assert "Prepared for Acme" in html and "#123456" in html
+
+
+def test_summary_words_cost_rises_and_quality_gains(tmp_path):
+    """A cut that costs more but clearly helps says so, instead of "cuts cost by -7%"."""
+    from prune_core.models import Interval
+    from prune_core.report import context
+    from prune_core.testing.fake_llm import FakeAgent, FakeWorld
+
+    from tests.helpers import run_audit
+
+    world = FakeWorld("words", [FakeAgent("a", 0.3), FakeAgent("b", 0.0)])
+    result, _ = run_audit(world, tmp_path)
+    rec = result.recommended.model_copy(update={
+        "removed": frozenset({"b"}), "cost_saving_pct": -7.4,
+        "quality_delta": Interval(point=0.25, low=0.083, high=0.5)})
+    text = context(result.model_copy(update={"recommended": rec}))["summary"]
+    assert "raises cost by about 7%" in text and "improves quality by +0.250" in text
+    assert "-7%" not in text and "margin" not in text

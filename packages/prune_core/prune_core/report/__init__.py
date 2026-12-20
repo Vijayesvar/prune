@@ -89,12 +89,17 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
     cost_saving = rec.cost_saving_pct if result.baseline.cost_known else rec.token_saving_pct
     q = rec.quality_delta.point if rec.quality_delta else 0.0
     if rec.removed:
-        summary = (
-            f"Removing {', '.join(sorted(rec.removed))} from the {len(agents)}-agent team "
-            f"cuts {'cost' if result.baseline.cost_known else 'token use'} by about {cost_saving:.0f}% "
-            f"with a quality change of {q:+.3f} (within the ±{result.settings.get('equivalence_margin', 0):.2f} "
-            f"margin), and every constraint holds."
-        )
+        what = "cost" if result.baseline.cost_known else "token use"
+        change = (f"cuts {what} by about {cost_saving:.0f}%" if cost_saving >= 0
+                  else f"raises {what} by about {-cost_saving:.0f}%")
+        qd = rec.quality_delta
+        if qd is not None and qd.low > 0:
+            quality = f"improves quality by {q:+.3f} (interval {qd.low:+.3f} to {qd.high:+.3f})"
+        else:
+            quality = (f"with a quality change of {q:+.3f} (within the "
+                       f"±{result.settings.get('equivalence_margin', 0):.2f} margin)")
+        summary = (f"Removing {', '.join(sorted(rec.removed))} from the {len(agents)}-agent team {change} "
+                   f"{'and ' if quality.startswith('improves') else ''}{quality}, and every constraint holds.")
         if not rec.validated:
             summary += " The combined cut has not passed final validation yet."
     else:
