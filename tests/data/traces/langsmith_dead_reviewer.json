@@ -1,0 +1,2906 @@
+[
+ {
+  "id": "trace-0",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q0"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r0-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r0-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r0-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r0-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r0-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r0-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r0-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-1",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q1"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r1-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r1-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r1-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r1-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r1-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r1-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r1-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-2",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q2"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r2-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r2-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r2-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r2-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r2-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r2-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r2-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-3",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q3"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r3-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r3-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r3-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r3-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r3-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r3-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r3-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-4",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q4"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r4-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r4-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r4-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r4-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r4-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r4-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r4-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-5",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q5"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r5-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r5-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r5-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r5-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r5-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": "RateLimitError",
+    "child_runs": [
+     {
+      "id": "r5-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r5-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-6",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q6"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r6-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r6-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r6-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r6-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r6-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r6-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r6-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-7",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q7"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r7-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r7-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r7-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r7-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r7-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r7-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r7-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-8",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q8"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r8-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r8-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r8-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r8-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r8-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r8-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r8-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-9",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q9"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r9-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r9-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r9-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r9-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r9-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r9-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r9-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-10",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q10"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r10-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r10-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r10-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r10-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r10-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r10-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r10-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-11",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q11"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r11-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r11-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r11-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r11-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r11-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r11-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r11-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-12",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q12"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r12-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r12-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r12-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r12-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r12-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r12-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r12-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-13",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q13"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r13-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r13-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r13-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r13-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r13-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r13-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r13-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-14",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q14"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r14-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r14-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r14-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r14-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r14-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r14-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r14-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-15",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q15"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r15-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r15-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r15-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r15-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r15-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r15-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r15-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-16",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q16"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r16-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r16-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r16-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r16-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r16-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r16-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r16-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-17",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q17"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r17-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r17-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r17-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r17-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r17-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r17-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r17-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-18",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q18"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r18-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r18-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r18-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r18-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r18-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r18-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r18-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-19",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q19"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r19-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r19-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r19-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r19-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r19-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r19-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r19-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-20",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q20"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r20-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r20-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r20-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r20-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r20-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r20-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r20-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-21",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q21"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r21-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r21-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r21-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r21-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r21-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r21-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r21-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-22",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q22"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r22-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r22-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r22-researcher",
+    "name": "RunnableSequence",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r22-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r22-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r22-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r22-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ },
+ {
+  "id": "trace-23",
+  "name": "LangGraph",
+  "run_type": "chain",
+  "inputs": {
+   "question": "q23"
+  },
+  "outputs": {
+   "answer": "a"
+  },
+  "child_runs": [
+   {
+    "id": "r23-triage",
+    "name": "triage",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "triage"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r23-triage-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 100,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "triage"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r23-researcher",
+    "name": "researcher",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "researcher"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r23-researcher-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 300,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "researcher"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r23-writer",
+    "name": "writer",
+    "run_type": "chain",
+    "extra": {
+     "metadata": {
+      "langgraph_node": "writer"
+     }
+    },
+    "outputs": {
+     "output": "ok"
+    },
+    "error": null,
+    "child_runs": [
+     {
+      "id": "r23-writer-llm",
+      "name": "ChatOpenAI",
+      "run_type": "llm",
+      "total_tokens": 200,
+      "extra": {
+       "metadata": {
+        "langgraph_node": "writer"
+       }
+      },
+      "outputs": {
+       "generations": [
+        [
+         "x"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "r23-internal",
+    "name": "ChannelWrite<writer>",
+    "run_type": "chain",
+    "outputs": {}
+   }
+  ]
+ }
+]

@@ -1,0 +1,3460 @@
+{
+ "spans": [
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s1"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-triage",
+   "parent_id": "s1-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-call0",
+   "parent_id": "s1-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 148,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-researcher",
+   "parent_id": "s1-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-call1",
+   "parent_id": "s1-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 180,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-call2",
+   "parent_id": "s1-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 233,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-writer",
+   "parent_id": "s1-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r0",
+   "span_id": "s1-r0-call3",
+   "parent_id": "s1-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 440,
+    "gen_ai.usage.output_tokens": 139
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s1"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-triage",
+   "parent_id": "s1-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-call0",
+   "parent_id": "s1-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 148,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-researcher",
+   "parent_id": "s1-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-call1",
+   "parent_id": "s1-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 180,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-call2",
+   "parent_id": "s1-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 233,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-writer",
+   "parent_id": "s1-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s1-r1",
+   "span_id": "s1-r1-call3",
+   "parent_id": "s1-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 440,
+    "gen_ai.usage.output_tokens": 130
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s10"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-triage",
+   "parent_id": "s10-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-call0",
+   "parent_id": "s10-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 132,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-researcher",
+   "parent_id": "s10-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-call1",
+   "parent_id": "s10-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 164,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-call2",
+   "parent_id": "s10-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 218,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-writer",
+   "parent_id": "s10-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r0",
+   "span_id": "s10-r0-call3",
+   "parent_id": "s10-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 425,
+    "gen_ai.usage.output_tokens": 116
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s10"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-triage",
+   "parent_id": "s10-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-call0",
+   "parent_id": "s10-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 132,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-researcher",
+   "parent_id": "s10-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-call1",
+   "parent_id": "s10-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 164,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-call2",
+   "parent_id": "s10-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 218,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-writer",
+   "parent_id": "s10-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s10-r1",
+   "span_id": "s10-r1-call3",
+   "parent_id": "s10-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 425,
+    "gen_ai.usage.output_tokens": 132
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s11"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-triage",
+   "parent_id": "s11-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-call0",
+   "parent_id": "s11-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-researcher",
+   "parent_id": "s11-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-call1",
+   "parent_id": "s11-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-call2",
+   "parent_id": "s11-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 221,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-writer",
+   "parent_id": "s11-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r0",
+   "span_id": "s11-r0-call3",
+   "parent_id": "s11-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 428,
+    "gen_ai.usage.output_tokens": 95
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s11"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-triage",
+   "parent_id": "s11-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-call0",
+   "parent_id": "s11-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-researcher",
+   "parent_id": "s11-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-call1",
+   "parent_id": "s11-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-call2",
+   "parent_id": "s11-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 221,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-writer",
+   "parent_id": "s11-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s11-r1",
+   "span_id": "s11-r1-call3",
+   "parent_id": "s11-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 428,
+    "gen_ai.usage.output_tokens": 95
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s12"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-triage",
+   "parent_id": "s12-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-call0",
+   "parent_id": "s12-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-researcher",
+   "parent_id": "s12-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-call1",
+   "parent_id": "s12-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-call2",
+   "parent_id": "s12-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 227,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-writer",
+   "parent_id": "s12-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r0",
+   "span_id": "s12-r0-call3",
+   "parent_id": "s12-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 434,
+    "gen_ai.usage.output_tokens": 129
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s12"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-triage",
+   "parent_id": "s12-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-call0",
+   "parent_id": "s12-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-researcher",
+   "parent_id": "s12-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-call1",
+   "parent_id": "s12-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-call2",
+   "parent_id": "s12-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 227,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-writer",
+   "parent_id": "s12-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s12-r1",
+   "span_id": "s12-r1-call3",
+   "parent_id": "s12-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 434,
+    "gen_ai.usage.output_tokens": 92
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s13"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-triage",
+   "parent_id": "s13-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-call0",
+   "parent_id": "s13-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 126,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-researcher",
+   "parent_id": "s13-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-call1",
+   "parent_id": "s13-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 158,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-call2",
+   "parent_id": "s13-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 211,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-writer",
+   "parent_id": "s13-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r0",
+   "span_id": "s13-r0-call3",
+   "parent_id": "s13-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 418,
+    "gen_ai.usage.output_tokens": 89
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s13"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-triage",
+   "parent_id": "s13-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-call0",
+   "parent_id": "s13-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 126,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-researcher",
+   "parent_id": "s13-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-call1",
+   "parent_id": "s13-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 158,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-call2",
+   "parent_id": "s13-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 211,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-writer",
+   "parent_id": "s13-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s13-r1",
+   "span_id": "s13-r1-call3",
+   "parent_id": "s13-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 418,
+    "gen_ai.usage.output_tokens": 91
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s14"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-triage",
+   "parent_id": "s14-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-call0",
+   "parent_id": "s14-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-researcher",
+   "parent_id": "s14-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-call1",
+   "parent_id": "s14-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-call2",
+   "parent_id": "s14-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 221,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-writer",
+   "parent_id": "s14-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r0",
+   "span_id": "s14-r0-call3",
+   "parent_id": "s14-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 428,
+    "gen_ai.usage.output_tokens": 143
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s14"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-triage",
+   "parent_id": "s14-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-call0",
+   "parent_id": "s14-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-researcher",
+   "parent_id": "s14-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-call1",
+   "parent_id": "s14-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-call2",
+   "parent_id": "s14-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 221,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-writer",
+   "parent_id": "s14-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s14-r1",
+   "span_id": "s14-r1-call3",
+   "parent_id": "s14-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 428,
+    "gen_ai.usage.output_tokens": 85
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s15"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-triage",
+   "parent_id": "s15-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-call0",
+   "parent_id": "s15-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-researcher",
+   "parent_id": "s15-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-call1",
+   "parent_id": "s15-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-call2",
+   "parent_id": "s15-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 215,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-writer",
+   "parent_id": "s15-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r0",
+   "span_id": "s15-r0-call3",
+   "parent_id": "s15-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 422,
+    "gen_ai.usage.output_tokens": 130
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s15"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-triage",
+   "parent_id": "s15-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-call0",
+   "parent_id": "s15-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-researcher",
+   "parent_id": "s15-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-call1",
+   "parent_id": "s15-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-call2",
+   "parent_id": "s15-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 215,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-writer",
+   "parent_id": "s15-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s15-r1",
+   "span_id": "s15-r1-call3",
+   "parent_id": "s15-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 422,
+    "gen_ai.usage.output_tokens": 123
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s16"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-triage",
+   "parent_id": "s16-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-call0",
+   "parent_id": "s16-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-researcher",
+   "parent_id": "s16-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-call1",
+   "parent_id": "s16-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-call2",
+   "parent_id": "s16-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 222,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-writer",
+   "parent_id": "s16-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r0",
+   "span_id": "s16-r0-call3",
+   "parent_id": "s16-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 429,
+    "gen_ai.usage.output_tokens": 127
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s16"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-triage",
+   "parent_id": "s16-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-call0",
+   "parent_id": "s16-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 136,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-researcher",
+   "parent_id": "s16-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-call1",
+   "parent_id": "s16-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 168,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-call2",
+   "parent_id": "s16-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 222,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-writer",
+   "parent_id": "s16-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s16-r1",
+   "span_id": "s16-r1-call3",
+   "parent_id": "s16-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 429,
+    "gen_ai.usage.output_tokens": 109
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s2"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-triage",
+   "parent_id": "s2-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-call0",
+   "parent_id": "s2-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 137,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-researcher",
+   "parent_id": "s2-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-call1",
+   "parent_id": "s2-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 169,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-call2",
+   "parent_id": "s2-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 222,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-writer",
+   "parent_id": "s2-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r0",
+   "span_id": "s2-r0-call3",
+   "parent_id": "s2-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 429,
+    "gen_ai.usage.output_tokens": 113
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s2"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-triage",
+   "parent_id": "s2-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-call0",
+   "parent_id": "s2-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 137,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-researcher",
+   "parent_id": "s2-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-call1",
+   "parent_id": "s2-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 169,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-call2",
+   "parent_id": "s2-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 222,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-writer",
+   "parent_id": "s2-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s2-r1",
+   "span_id": "s2-r1-call3",
+   "parent_id": "s2-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 429,
+    "gen_ai.usage.output_tokens": 94
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s3"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-triage",
+   "parent_id": "s3-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-call0",
+   "parent_id": "s3-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-researcher",
+   "parent_id": "s3-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-call1",
+   "parent_id": "s3-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-call2",
+   "parent_id": "s3-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 227,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-writer",
+   "parent_id": "s3-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r0",
+   "span_id": "s3-r0-call3",
+   "parent_id": "s3-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 434,
+    "gen_ai.usage.output_tokens": 88
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s3"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-triage",
+   "parent_id": "s3-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-call0",
+   "parent_id": "s3-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-researcher",
+   "parent_id": "s3-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-call1",
+   "parent_id": "s3-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-call2",
+   "parent_id": "s3-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 227,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-writer",
+   "parent_id": "s3-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s3-r1",
+   "span_id": "s3-r1-call3",
+   "parent_id": "s3-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 434,
+    "gen_ai.usage.output_tokens": 92
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s4"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-triage",
+   "parent_id": "s4-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-call0",
+   "parent_id": "s4-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 133,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-researcher",
+   "parent_id": "s4-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-call1",
+   "parent_id": "s4-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 165,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-call2",
+   "parent_id": "s4-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 218,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-writer",
+   "parent_id": "s4-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r0",
+   "span_id": "s4-r0-call3",
+   "parent_id": "s4-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 425,
+    "gen_ai.usage.output_tokens": 122
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s4"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-triage",
+   "parent_id": "s4-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-call0",
+   "parent_id": "s4-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 133,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-researcher",
+   "parent_id": "s4-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-call1",
+   "parent_id": "s4-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 165,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-call2",
+   "parent_id": "s4-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 218,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-writer",
+   "parent_id": "s4-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s4-r1",
+   "span_id": "s4-r1-call3",
+   "parent_id": "s4-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 425,
+    "gen_ai.usage.output_tokens": 116
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s5"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-triage",
+   "parent_id": "s5-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-call0",
+   "parent_id": "s5-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 140,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-researcher",
+   "parent_id": "s5-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-call1",
+   "parent_id": "s5-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 172,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-call2",
+   "parent_id": "s5-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 225,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-writer",
+   "parent_id": "s5-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r0",
+   "span_id": "s5-r0-call3",
+   "parent_id": "s5-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 432,
+    "gen_ai.usage.output_tokens": 113
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s5"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-triage",
+   "parent_id": "s5-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-call0",
+   "parent_id": "s5-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 140,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-researcher",
+   "parent_id": "s5-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-call1",
+   "parent_id": "s5-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 172,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-call2",
+   "parent_id": "s5-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 225,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-writer",
+   "parent_id": "s5-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s5-r1",
+   "span_id": "s5-r1-call3",
+   "parent_id": "s5-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 432,
+    "gen_ai.usage.output_tokens": 98
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s6"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-triage",
+   "parent_id": "s6-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-call0",
+   "parent_id": "s6-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-researcher",
+   "parent_id": "s6-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-call1",
+   "parent_id": "s6-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-call2",
+   "parent_id": "s6-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 215,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-writer",
+   "parent_id": "s6-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r0",
+   "span_id": "s6-r0-call3",
+   "parent_id": "s6-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 422,
+    "gen_ai.usage.output_tokens": 102
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s6"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-triage",
+   "parent_id": "s6-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-call0",
+   "parent_id": "s6-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 130,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-researcher",
+   "parent_id": "s6-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-call1",
+   "parent_id": "s6-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 162,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-call2",
+   "parent_id": "s6-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 215,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-writer",
+   "parent_id": "s6-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s6-r1",
+   "span_id": "s6-r1-call3",
+   "parent_id": "s6-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 422,
+    "gen_ai.usage.output_tokens": 109
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s7"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-triage",
+   "parent_id": "s7-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-call0",
+   "parent_id": "s7-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 134,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-researcher",
+   "parent_id": "s7-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-call1",
+   "parent_id": "s7-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 166,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-call2",
+   "parent_id": "s7-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 219,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-writer",
+   "parent_id": "s7-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r0",
+   "span_id": "s7-r0-call3",
+   "parent_id": "s7-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 426,
+    "gen_ai.usage.output_tokens": 111
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s7"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-triage",
+   "parent_id": "s7-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-call0",
+   "parent_id": "s7-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 134,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-researcher",
+   "parent_id": "s7-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-call1",
+   "parent_id": "s7-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 166,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-call2",
+   "parent_id": "s7-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 219,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-writer",
+   "parent_id": "s7-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s7-r1",
+   "span_id": "s7-r1-call3",
+   "parent_id": "s7-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 426,
+    "gen_ai.usage.output_tokens": 111
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s8"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-triage",
+   "parent_id": "s8-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-call0",
+   "parent_id": "s8-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 132,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-researcher",
+   "parent_id": "s8-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-call1",
+   "parent_id": "s8-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 164,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-call2",
+   "parent_id": "s8-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 217,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-writer",
+   "parent_id": "s8-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r0",
+   "span_id": "s8-r0-call3",
+   "parent_id": "s8-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 424,
+    "gen_ai.usage.output_tokens": 120
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s8"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-triage",
+   "parent_id": "s8-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-call0",
+   "parent_id": "s8-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 132,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-researcher",
+   "parent_id": "s8-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-call1",
+   "parent_id": "s8-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 164,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-call2",
+   "parent_id": "s8-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 217,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-writer",
+   "parent_id": "s8-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s8-r1",
+   "span_id": "s8-r1-call3",
+   "parent_id": "s8-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 424,
+    "gen_ai.usage.output_tokens": 112
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s9"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-triage",
+   "parent_id": "s9-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-call0",
+   "parent_id": "s9-r0-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 129,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-researcher",
+   "parent_id": "s9-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-call1",
+   "parent_id": "s9-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 161,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-call2",
+   "parent_id": "s9-r0-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 225,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-writer",
+   "parent_id": "s9-r0-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r0",
+   "span_id": "s9-r0-call3",
+   "parent_id": "s9-r0-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 432,
+    "gen_ai.usage.output_tokens": 111
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-root",
+   "parent_id": null,
+   "name": "agent workflow",
+   "attributes": {
+    "prune.task_id": "s9"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-triage",
+   "parent_id": "s9-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "triage"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-call0",
+   "parent_id": "s9-r1-triage",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 129,
+    "gen_ai.usage.output_tokens": 14
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-researcher",
+   "parent_id": "s9-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "researcher"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-call1",
+   "parent_id": "s9-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 161,
+    "gen_ai.usage.output_tokens": 17
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-call2",
+   "parent_id": "s9-r1-researcher",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 225,
+    "gen_ai.usage.output_tokens": 12
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-writer",
+   "parent_id": "s9-r1-root",
+   "name": "agent",
+   "attributes": {
+    "gen_ai.agent.name": "writer"
+   },
+   "status": {
+    "code": "OK"
+   }
+  },
+  {
+   "trace_id": "s9-r1",
+   "span_id": "s9-r1-call3",
+   "parent_id": "s9-r1-writer",
+   "name": "chat",
+   "attributes": {
+    "gen_ai.operation.name": "chat",
+    "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+    "gen_ai.usage.input_tokens": 432,
+    "gen_ai.usage.output_tokens": 94
+   },
+   "status": {
+    "code": "OK"
+   }
+  }
+ ]
+}

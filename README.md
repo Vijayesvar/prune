@@ -58,6 +58,27 @@ team = build_team(excluded=skip)
 A recording of this run is in [`docs/assets/quickstart.cast`](https://github.com/Vijayesvar/prune/raw/main/docs/assets/quickstart.cast)
 (play it with `asciinema play`).
 
+## Free first check: dead agents
+
+Have traces? Compare the agents your code defines with the agents that actually ran:
+
+```bash
+pip install "prune-agents[langgraph]"      # or [crewai], [openai-agents]
+prune init                                 # points prune.yaml at your team
+prune traces traces.json --from langsmith  # or otel, opik
+```
+
+No eval set, no model calls, nothing charged. For each agent in your team definition you get the
+runs it was called in, its errors and empty outputs, and its share of tokens. Agents with no call
+in any run are flagged **dead**: *never routed* when nothing handed work to them, *routed, never
+ran* when a handoff targeted them. A dead agent is a routing finding, not a saving, so check the
+routing before you delete it. Names that differ between your code and your traces go in
+`traces.agent_aliases` in `prune.yaml`. `--fail-on-idle` exits 3 when an agent is dead, for CI or
+a nightly job, and `prune audit --traces traces.json --from langsmith` skips testing dead agents.
+
+On the Agents SDK support team's 32 gpt-4o-mini runs, it finds the reviewer that never ran
+([example](https://github.com/Vijayesvar/prune/tree/main/examples/support_team/traces)).
+
 ## Audit your own team
 
 ```bash

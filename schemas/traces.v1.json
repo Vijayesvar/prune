@@ -1,0 +1,145 @@
+{
+  "$defs": {
+    "TraceAgentStat": {
+      "description": "One expected agent across all runs in the trace file.",
+      "properties": {
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/TraceStatus"
+        },
+        "runs_called": {
+          "title": "Runs Called",
+          "type": "integer"
+        },
+        "runs_errored": {
+          "title": "Runs Errored",
+          "type": "integer"
+        },
+        "runs_empty": {
+          "title": "Runs Empty",
+          "type": "integer"
+        },
+        "runs_routed_not_run": {
+          "title": "Runs Routed Not Run",
+          "type": "integer"
+        },
+        "token_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Token Share"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_id",
+        "status",
+        "runs_called",
+        "runs_errored",
+        "runs_empty",
+        "runs_routed_not_run"
+      ],
+      "title": "TraceAgentStat",
+      "type": "object"
+    },
+    "TraceStatus": {
+      "enum": [
+        "dead",
+        "rare",
+        "errors",
+        "empty",
+        "ok",
+        "unknown"
+      ],
+      "title": "TraceStatus",
+      "type": "string"
+    }
+  },
+  "description": "Everything ``prune traces`` found. Serialised to ``traces.json``.",
+  "properties": {
+    "schema_version": {
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "workflow": {
+      "title": "Workflow",
+      "type": "string"
+    },
+    "framework": {
+      "title": "Framework",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "file": {
+      "title": "File",
+      "type": "string"
+    },
+    "n_runs": {
+      "title": "N Runs",
+      "type": "integer"
+    },
+    "min_runs": {
+      "title": "Min Runs",
+      "type": "integer"
+    },
+    "agents": {
+      "items": {
+        "$ref": "#/$defs/TraceAgentStat"
+      },
+      "title": "Agents",
+      "type": "array"
+    },
+    "unmatched_names": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unmatched Names",
+      "type": "array"
+    },
+    "has_tokens": {
+      "default": false,
+      "title": "Has Tokens",
+      "type": "boolean"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "prune_version": {
+      "default": "0.2.1",
+      "title": "Prune Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workflow",
+    "framework",
+    "source",
+    "file",
+    "n_runs",
+    "min_runs",
+    "agents",
+    "created_at"
+  ],
+  "title": "TraceReport",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/Vijayesvar/prune/main/schemas/traces.v1.json"
+}

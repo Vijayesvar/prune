@@ -1,0 +1,14 @@
+version: 1
+workflow:
+  adapter: python
+  target: "trace_team:build"
+  agents:
+    - {id: triage}
+    - {id: researcher}
+    - {id: writer}
+    - {id: reviewer}
+dataset: {path: tasks.jsonl}
+scoring:
+  quality:
+    - {name: judge, type: llm_judge, rubric_text: "Is it right?"}
+output: {dir: .prune/}

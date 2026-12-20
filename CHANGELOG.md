@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+### Added
+
+- **`prune traces`: find dead agents from your traces, free.** Reads a LangSmith, OpenTelemetry
+  or Opik export and checks it against the agents in your team definition (from the adapter, as
+  `prune discover` does; never from the traces). For each agent: runs called, errored, returned
+  nothing, its token share, and handoffs that targeted it without it running. Statuses: dead,
+  rare, errors, empty, ok, and "not enough traces" under `--min-runs` (default 20). No eval set,
+  no model or network calls. Writes `traces.json` (new schema `schemas/traces.v1.json`) and
+  `traces.md` to `.prune/traces/<timestamp>/` and `.prune/latest/`. `--fail-on-idle` exits 3
+  when an agent is dead.
+- `traces.agent_aliases` in `prune.yaml` maps trace names onto agent ids.
+- `prune audit --traces <file> --from <format>` runs the check first, reports dead agents as
+  *never ran* and does not test their removal.
+- `prune init` ends with a pointer to `prune traces`.
+- `scripts/store_to_otel.py` writes a trial store's full-team runs as OpenTelemetry spans.
+
 ## 0.2.1 (2026-12-21)
 
 Fixes from a review of a stranger's first run on their own LangGraph app. No new features.
