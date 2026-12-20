@@ -123,9 +123,65 @@ An earlier run on `qwen2.5:1.5b` with placeholder tasks and a one-keyword score
 ([50500034419](https://github.com/Vijayesvar/prune/actions/runs/50500034419)) showed why the
 realistic task sets were needed: removing a researcher *raised* the keyword score.
 
+## gpt-4o-mini, examples and public templates (2026-12-20)
+
+All seven audits ran on `gpt-4o-mini` through the OpenAI API, with gpt-4o-mini also as the LLM
+judge, each capped at $0.60. Total spend for all seven: **$0.32**. No run failed and no audit
+reached its cap. Runs: examples
+[50614594488](https://github.com/Vijayesvar/prune/actions/runs/50614594488), public templates
+[50614598677](https://github.com/Vijayesvar/prune/actions/runs/50614598677). The three public
+templates are described in [`case-studies/`](../case-studies/README.md).
+
+| Audit | Scored by | Quality: full team → after the cut (change, 90% interval) | Recommended cut | Cost change | Audit cost |
+|---|---|---|---|---|---|
+| coding_team (CrewAI) | hidden unit tests | 0.953 → 0.986 (+0.033, +0.000 to +0.100) | planner, tester, critic | −84% | $0.053 |
+| game builder (crewAI-examples) | runs the game + judge | 0.994 → 0.988 (−0.006, −0.017 to 0.000) | chief QA engineer | −42% | $0.073 |
+| supervisor (langgraph-supervisor quickstart) | exact numeric answer | 0.750 → 1.000 (+0.250, +0.083 to +0.500) | math expert | **+7%** | $0.020 |
+| research_team (LangGraph) | facts + judge | 1.000 → 1.000 (0.000) | web researcher, writer | −46% | $0.025 |
+| screenplay writer (crewAI-examples) | format + judge | 0.925, no cut | none | — | $0.061 |
+| support_team (plain Python) | decision, policy, judge | 0.938, no cut | none | — | $0.061 |
+| support_team (Agents SDK) | decision, policy, judge | 0.927, no cut | none; reviewer **never ran** | — | $0.027 |
+
+Notes:
+
+- **Supervisor:** on 3 of 12 questions, on all 3 repeats, the supervisor sent the question
+  straight to the math expert, which has no company data and asked the user for the number.
+  Without the math expert the supervisor goes to the research expert, which looks the number up
+  and does the arithmetic, and all 12 answers are right. This is a routing failure that removing
+  the agent fixes; a better supervisor prompt might fix it too.
+- **Research team:** gpt-4o-mini answers every task perfectly with or without any one agent, so
+  these tasks are too easy to separate the agents. Treat this row as weak evidence.
+- **Game builder:** six tasks and a near-perfect baseline; the cut is validated but small-sample.
+- **Screenplay writer:** the analyst is the only agent whose task receives the discussion, so
+  without it the crew never sees its input. Nothing is redundant; the template's structure makes
+  the analyst load-bearing.
+- **Support teams:** the qwen2.5:7b run cut the reviewer of the plain-Python team (−25%,
+  validated); on gpt-4o-mini there is not enough evidence (−0.031, −0.087 to +0.017). The
+  Agents SDK reviewer made no model or tool call in 32 baseline runs and is reported as
+  *never ran*, not as a saving.
+
+### Judge check by hand
+
+The project owner compared 20 blind pairs from the four judge-scored audits: the full team's
+output and the output without one agent on the same task, in random order, picking the better
+one or a tie without seeing scores. The pairs and the script that builds them are in
+[`scripts/judge_pairs.py`](../scripts/judge_pairs.py). A judge difference of 0.1 or less counts
+as a tie.
+
+- **Agreement: 15 of 20 (75%).** The judge never preferred the opposite output.
+- **4 of the 5 disagreements were the judge scoring both outputs 1.0 where the person saw a
+  difference** (3 times the full team was better). The judge's failure mode is a ceiling: it
+  gives full marks too readily, so it can miss a small loss.
+- **For the agents Prune called safe to cut (4 pairs, all game builder), the person saw no loss
+  in any.**
+- 75% is below the 80% Prune asks for before trusting judge-only verdicts. The headline cuts do
+  not rest on the judge: the coding team is scored by unit tests, the supervisor by exact
+  answers, and the game builder mostly by running the game (weight 2 of 3).
+
+Next: sharpen the rubrics so 1.0 needs every point kept, and repeat the check with more pairs.
+
 ## Public audits on real models
 
-None yet. Each entry should list the system, models, task count, configuration, every verdict
-(including "keep" and "not enough evidence"), audit spend, and a link to the report. Run the
-`smoke` workflow with `provider=openai` (needs the `OPENAI_API_KEY` secret, $5 cap) for a
-full-size run on a hosted model.
+The three public templates above. Each entry lists the system, models, task count,
+configuration, every verdict (including "keep" and "not enough evidence"), audit spend, and a
+link to the run.
