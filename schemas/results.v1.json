@@ -573,6 +573,11 @@
       "title": "Stopped By Budget",
       "type": "boolean"
     },
+    "baseline_failed": {
+      "default": false,
+      "title": "Baseline Failed",
+      "type": "boolean"
+    },
     "judge_agreement": {
       "anyOf": [
         {

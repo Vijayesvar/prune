@@ -92,6 +92,21 @@ def test_budget_stop_exit_2_with_partial_report(project):
     assert (project / "partial" / "report.md").exists()
 
 
+
+def test_failing_baseline_exit_4(project):
+    (project / "broken.py").write_text(
+        "def build(excluded):\n"
+        "    def run(task):\n"
+        "        raise RuntimeError('429: no credits remaining')\n"
+        "    return run\n")
+    cfg = (project / "prune.yaml").read_text().replace('target: "team:build"', 'target: "broken:build"')
+    (project / "prune.yaml").write_text(cfg)
+    r = run("audit", "--out", "failed")
+    assert r.exit_code == 4, r.output
+    data = json.loads((project / "failed" / "results.json").read_text())
+    assert data["baseline_failed"] is True and data["recommended"]["removed"] == []
+    assert "no agent was tested" in (project / "failed" / "report.md").read_text()
+
 def test_check_exit_3_and_summary(project):
     r = run("check", "--summary", "summary.md", "--out", "chk")
     assert r.exit_code == 3

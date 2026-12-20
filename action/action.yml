@@ -45,7 +45,7 @@ inputs:
 
 outputs:
   exit-code:
-    description: "prune check exit code (0 ok, 1 error, 2 budget, 3 something to act on)"
+    description: "prune check exit code (0 ok, 1 error, 2 budget, 3 something to act on, 4 baseline failed)"
     value: ${{ steps.check.outputs.exit-code }}
   skipped:
     description: "true when no changed file matched `paths`"
@@ -140,7 +140,7 @@ runs:
       run: prune push "$RUNNER_TEMP/prune-report/results.json" --source action --commit "$GITHUB_SHA"
 
     - name: Fail on findings
-      if: steps.changes.outputs.skipped != 'true' && (steps.check.outputs.exit-code == '1' || steps.check.outputs.exit-code == '2' || (inputs.fail-on-findings == 'true' && steps.check.outputs.exit-code == '3'))
+      if: steps.changes.outputs.skipped != 'true' && (steps.check.outputs.exit-code == '1' || steps.check.outputs.exit-code == '2' || steps.check.outputs.exit-code == '4' || (inputs.fail-on-findings == 'true' && steps.check.outputs.exit-code == '3'))
       shell: bash
       run: |
         echo "prune check exited ${{ steps.check.outputs.exit-code }}"

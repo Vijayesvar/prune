@@ -287,6 +287,7 @@ class AuditResult(_Frozen):
     settings: dict[str, Any] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     stopped_by_budget: bool = False
+    baseline_failed: bool = False
     judge_agreement: float | None = None
     fixture_miss_rates: dict[str, float] = Field(default_factory=dict)
 

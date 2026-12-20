@@ -35,7 +35,7 @@ from rich.console import Console
 from rich.progress import BarColumn, Progress, TaskProgressColumn, TextColumn
 from rich.table import Table
 
-EXIT_OK, EXIT_USER, EXIT_BUDGET, EXIT_CHECK = 0, 1, 2, 3
+EXIT_OK, EXIT_USER, EXIT_BUDGET, EXIT_CHECK, EXIT_BASELINE = 0, 1, 2, 3, 4
 
 app = typer.Typer(
     name="prune",
@@ -57,6 +57,13 @@ CONFIG_OPT = typer.Option("prune.yaml", "--config", "-c", help="Path to prune.ya
 
 class UserError(Exception):
     """An error caused by user input; printed without a traceback, exit 1."""
+
+
+def _exit_if_baseline_failed(result: AuditResult) -> None:
+    if result.baseline_failed:
+        err.print("[bold red]error:[/] most baseline runs failed, so no agent was tested. "
+                  "The report's warnings name the most common error.")
+        raise typer.Exit(EXIT_BASELINE)
 
 
 def _fail(msg: str, code: int = EXIT_USER) -> typer.Exit:
@@ -384,6 +391,7 @@ def audit(
     if out is None:
         latest = _copy_to_latest(cfg, out_dir)
         console.print(f"Latest run: [bold]{_show(latest / 'report.html')}[/]")
+    _exit_if_baseline_failed(result)
     if result.stopped_by_budget:
         err.print("[yellow]The budget stopped the audit. Re-run with --resume and a higher --budget.[/]")
         raise typer.Exit(EXIT_BUDGET)
@@ -464,6 +472,7 @@ def check(
     for p in problems:
         console.print(f"[bold red]action:[/] {p}", markup=True)
     console.print(f"Reports written to {out_dir}")
+    _exit_if_baseline_failed(result)
     if result.stopped_by_budget:
         raise typer.Exit(EXIT_BUDGET)
     raise typer.Exit(EXIT_CHECK if problems else EXIT_OK)

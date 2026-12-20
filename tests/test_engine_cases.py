@@ -224,3 +224,23 @@ def test_insufficient_reason_names_an_unproven_constraint(tmp_path):
     assert audit._insufficient_reason(unsure) == "quality holds, but not shown to stay within: policy_violation"
     wide = NS(quality=Interval(point=0.0, low=-0.2, high=0.1), constraints=[])
     assert audit._insufficient_reason(wide) == "confidence interval spans the margin"
+
+
+def test_failing_baseline_stops_before_testing_agents(tmp_path):
+    """A team that mostly fails is not ablated: nothing is tested, nothing recommended."""
+    audit = make_audit(support_world("broken"), tmp_path, n_tasks=6)
+
+    def build(excluded):
+        def run(inp):
+            raise RuntimeError("429: no credits remaining")
+        return run
+
+    audit.target = build
+    result = asyncio.run(audit.run())
+    assert result.baseline_failed
+    assert not result.recommended.removed and result.recommended.note == "not tested: most baseline runs failed"
+    removable = [f for f in result.findings if f.verdict is not Verdict.NOT_REMOVABLE]
+    assert removable and all(f.verdict is Verdict.INSUFFICIENT for f in removable)
+    assert all(f.reason == "not tested: most baseline runs failed" for f in removable)
+    assert audit.runs_executed == result.baseline.n_trials  # no leave-one-out runs
+    assert any("stopped without testing any agent" in w and "no credits" in w for w in result.warnings)

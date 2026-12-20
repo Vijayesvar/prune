@@ -40,7 +40,7 @@ jobs:
 ```
 
 The Action only runs when the pull request touches `paths`, posts one comment (and updates it on
-later pushes), uploads the reports as an artifact and fails the job on exit codes 1 and 2 (and 3
+later pushes), uploads the reports as an artifact and fails the job on exit codes 1, 2 and 4 (and 3
 with `fail-on-findings: true`).
 
 ## `prune diff`

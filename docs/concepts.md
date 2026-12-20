@@ -74,4 +74,5 @@ exits with code 2.
 ## Exit codes
 
 `0` done, `1` configuration error, `2` stopped by budget, `3` (`prune check` only) something to
-act on.
+act on, `4` stopped because more than half the baseline runs failed (a bad API key, no credit, a
+broken team): nothing was tested and nothing is recommended.

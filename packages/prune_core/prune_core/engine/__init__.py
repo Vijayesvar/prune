@@ -40,6 +40,9 @@ from prune_core.store import Store
 Progress = Callable[[str, int, int], None]
 
 
+#: Above this share of failed baseline runs the audit stops before testing any agent.
+BASELINE_FAILURE_LIMIT = 0.5
+
 class AuditCrash(Exception):
     """Raised by tests to simulate a crash mid-audit."""
 
@@ -123,6 +126,7 @@ class Audit:
     workflow: Workflow | None = field(default=None, init=False)
     runs_executed: int = field(default=0, init=False)
     budget_stopped: bool = field(default=False, init=False)
+    baseline_failed: bool = field(default=False, init=False)
     cancel: CancellationToken = field(default_factory=CancellationToken, init=False)
     warnings: list[str] = field(default_factory=list, init=False)
     _failed_validation: set[frozenset[str]] = field(default_factory=set, init=False)
@@ -470,11 +474,14 @@ class Audit:
         self._mark_side_effects()
         wf = self.discover()
         removable, not_rem = self._removable(wf)
+        base_trials = self._trials(Variant.of())
+        self.baseline_failed = bool(base_trials) and (
+            sum(t.error is not None for t in base_trials) / len(base_trials) > BASELINE_FAILURE_LIMIT)
 
-        # 2. Leave-one-out
+        # 2. Leave-one-out (skipped when the team itself does not work)
         singles = [frozenset({a}) for a in removable]
         loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
-        for s in singles:
+        for s in ([] if self.baseline_failed else singles):
             st = self._state(s)
             for t in self.tasks:
                 for rep in range(mn):
@@ -482,7 +489,7 @@ class Audit:
         await self._run_jobs(loo_jobs, "leave-one-out")
 
         # 3. Adaptive repeats
-        baseline_ok = self._complete(frozenset(), mn)
+        baseline_ok = self._complete(frozenset(), mn) and not self.baseline_failed
         comps: dict[frozenset[str], Comparison] = {}
         if baseline_ok:
             comps = await self._adaptive(singles)
@@ -493,6 +500,8 @@ class Audit:
         overlapping: list[tuple[str, str]] = []
         tested: list[CutSet] = []
         recommended = CutSet(removed=frozenset(), note="nothing can be cut")
+        if self.baseline_failed:
+            recommended = CutSet(removed=frozenset(), note="not tested: most baseline runs failed")
         alternatives: list[CutSet] = []
         if baseline_ok and not self.quick:
             cuttable = [f for f in findings if f.verdict.is_cuttable]
@@ -533,14 +542,16 @@ class Audit:
         return "confidence interval spans the margin"
 
     @staticmethod
-    def _baseline_failures(base: list[Trial], limit: float = 0.2) -> str | None:
+    def _baseline_failures(base: list[Trial], limit: float = 0.2, stopped: bool = False) -> str | None:
         """A warning when more than ``limit`` of baseline trials failed, naming the commonest error."""
         errors = [t.error for t in base if t.error is not None]
         if not base or len(errors) / len(base) <= limit:
             return None
         common, count = Counter(e[:160] for e in errors).most_common(1)[0]
-        return (f"{len(errors) / len(base):.0%} of baseline runs failed, so these verdicts are not "
-                f"meaningful. Most common error ({count}x): {common}")
+        effect = ("so Prune stopped without testing any agent. Fix the error and run the audit again"
+                  if stopped else "so these verdicts are not meaningful")
+        share = len(errors) / len(base)
+        return f"{share:.0%} of baseline runs failed, {effect}. Most common error ({count}x): {common}"
 
     @staticmethod
     def _idle_agents(findings: list[AgentFinding], base: list[Trial]) -> list[str]:
@@ -580,8 +591,9 @@ class Audit:
                 s, self.exp.min_repeats)
             if c is None or (short and self.budget_stopped):
                 out.append(AgentFinding(
-                    agent_id=a, verdict=Verdict.INSUFFICIENT, reason="budget" if self.budget_stopped else
-                    "no trials", cost_share=share.get(a, 0.0),
+                    agent_id=a, verdict=Verdict.INSUFFICIENT,
+                    reason="not tested: most baseline runs failed" if self.baseline_failed
+                    else "budget" if self.budget_stopped else "no trials", cost_share=share.get(a, 0.0),
                     quality_delta=c.quality if c else None, n_tasks=c.n_tasks if c else 0,
                     n_trials=c.n_trials if c else 0))
                 continue
@@ -727,7 +739,7 @@ class Audit:
             n_tasks=len(task_q), n_trials=len(base), cost_known=cost_known, cost_share=self._cost_share(),
         )
         warnings = list(self.warnings)
-        failed = self._baseline_failures(base)
+        failed = self._baseline_failures(base, stopped=self.baseline_failed)
         if failed:
             warnings.append(failed)
         idle = self._idle_agents(findings, base)
@@ -780,6 +792,7 @@ class Audit:
             },
             warnings=warnings,
             stopped_by_budget=self.budget_stopped,
+            baseline_failed=self.baseline_failed,
             judge_agreement=agreement,
             fixture_miss_rates=miss_rates,
         )
