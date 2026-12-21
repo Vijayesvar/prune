@@ -49,13 +49,13 @@ jobs:
           fetch = "bash case-studies/fetch_upstream.sh"
           runs = [
               {"name": "game_builder", "dir": "case-studies/game_builder", "config": "prune.yaml",
-               "budget": "2.0", "setup": fetch, "timeout": 2400},
+               "budget": "0.60", "setup": fetch, "timeout": 2400},
               {"name": "screenplay_writer", "dir": "case-studies/screenplay_writer", "config": "prune.yaml",
-               "budget": "2.0", "setup": fetch, "timeout": 1800},
+               "budget": "0.40", "setup": fetch, "timeout": 1800},
               {"name": "langgraph_supervisor", "dir": "case-studies/langgraph_supervisor", "config": "prune.yaml",
-               "budget": "1.0", "setup": "pip install langgraph-supervisor==0.0.31", "timeout": 900},
+               "budget": "0.20", "setup": "pip install langgraph-supervisor==0.0.31", "timeout": 900},
               {"name": "langgraph_swarm", "dir": "case-studies/langgraph_swarm", "config": "prune.yaml",
-               "budget": "1.0", "setup": "pip install langgraph-swarm==0.1.0", "timeout": 900},
+               "budget": "0.20", "setup": "pip install langgraph-swarm==0.1.0", "timeout": 900},
           ]
           only = os.environ.get("ONLY", "").strip()
           chosen = [r for r in runs if not only or r["name"] == only]
