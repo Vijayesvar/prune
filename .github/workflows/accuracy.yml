@@ -20,4 +20,4 @@ jobs:
         env:
           PRUNE_SLOW: "1"
           PRUNE_ACCURACY_SEEDS: ${{ inputs.seeds || '200' }}
-        run: uv run pytest tests/test_accuracy.py -s -p no:cacheprovider
+        run: uv run pytest tests/test_accuracy.py tests/test_screen_accuracy.py -s -p no:cacheprovider

@@ -90,6 +90,48 @@ a nightly job, and `prune audit --traces traces.json --from langsmith` skips tes
 On the Agents SDK support team's 32 gpt-4o-mini runs, it finds the reviewer that never ran
 ([example](https://github.com/Vijayesvar/prune/tree/main/examples/support_team/traces)).
 
+## No test set yet? `prune quick`
+
+Most teams have traces but no eval set. `prune quick` gives two answers from one trace export, and
+needs no expected answers or scorer:
+
+1. **Dead agents**, free: the `prune traces` check above.
+2. **A screen** of the other agents: each is removed in turn and the team's answers are compared
+   with the full team's own answers on 30 inputs from your traces. The full team runs three times
+   per input, so Prune knows how often it agrees with itself, and an agent only shows **no change
+   seen** when the team without it agrees about as often.
+
+```bash
+prune quick --traces traces.json --from langsmith    # asks before spending
+```
+
+The support team example, on Prune's fake model (no API key):
+
+```text
+$ cd examples/support_team
+$ prune quick -c prune.quick.yaml --traces traces/agents_sdk_gpt-4o-mini.otel.json --from otel --yes
+dead: reviewer is in your team definition but made no call in 32 of 32 runs. ...
+The full team agrees with itself on 97% of 30 inputs.
+ Agent        Verdict           Agrees with full team   Full team with itself   Cost share
+ triage       no change seen                      97%                     97%          11%
+ researcher   changes answers                      0%                     97%          53%
+ writer       changes answers                      0%                     97%          36%
+ reviewer     never ran                           n/a                     n/a          n/a
+Summary
+  Dead in traces: reviewer
+  No change seen: triage
+  To confirm and get a lock file: prune promote, check the draft answers, add tasks up to
+  about 60 for a 5-point margin, then prune audit.
+```
+
+A screen only shows whether removing an agent **changes the answers**. It cannot show that answers
+get better, and it cannot tell whether the full team was right, so it never says "safe to cut" and
+never writes a lock file. `prune screen` runs the screen alone, on traces (`--traces`), a file of
+inputs (`--inputs`, one per line) or your task file. `prune promote` turns the screened inputs and
+the full team's answers into draft tasks in `evals/tasks.promoted.jsonl`; check and fix them, then
+run `prune audit`. Free-text answers are compared by a judge model that never sees agent names; set
+`scoring.equivalence.field` to compare one field of a structured output instead.
+
 ## Audit your own team
 
 ```bash
@@ -195,6 +237,10 @@ Fewer tasks or a tighter margin means Prune says "not enough evidence" more ofte
 margin needs about 150 tasks before an unchanged agent can be called safe, a 5-point margin about
 60. Prune gets to 10% or less with a minimum of 20 tasks per verdict, a final check on held-out
 tasks when there are enough, and wider intervals when it tests many agents. See [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md).
+
+`prune screen` has its own targets, measured the same way on 30 inputs: a do-nothing agent missed
+(not reported as "no change seen") in 9.0% of 200 screens, target 20%; an agent needed on 10% of
+inputs wrongly reported as "no change seen" in 4.0%, target 10%; one needed on 30% in 0.0%, target 2%.
 
 ## In CI
 
