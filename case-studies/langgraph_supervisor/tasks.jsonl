@@ -10,3 +10,51 @@
 {"id": "q10", "input": {"messages": [{"role": "user", "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"}]}, "expected": {"answer": 1537000}}
 {"id": "q11", "input": {"messages": [{"role": "user", "content": "If Apple and Google each grew their 2024 headcount by 10%, what would their combined headcount be?"}]}, "expected": {"answer": 379795.9}}
 {"id": "q12", "input": {"messages": [{"role": "user", "content": "If Meta doubled its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 134634}}
+{"id": "q13", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta and Apple?"}]}, "expected": {"answer": 231317}}
+{"id": "q14", "input": {"messages": [{"role": "user", "content": "How many more employees did Apple have than Meta in 2024?"}]}, "expected": {"answer": 96683}}
+{"id": "q15", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta and Amazon?"}]}, "expected": {"answer": 1618317}}
+{"id": "q16", "input": {"messages": [{"role": "user", "content": "How many more employees did Amazon have than Meta in 2024?"}]}, "expected": {"answer": 1483683}}
+{"id": "q17", "input": {"messages": [{"role": "user", "content": "How many more employees did Meta have than Netflix in 2024?"}]}, "expected": {"answer": 53317}}
+{"id": "q18", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta and Google?"}]}, "expected": {"answer": 248586}}
+{"id": "q19", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple and Amazon?"}]}, "expected": {"answer": 1715000}}
+{"id": "q20", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple and Netflix?"}]}, "expected": {"answer": 178000}}
+{"id": "q21", "input": {"messages": [{"role": "user", "content": "How many more employees did Apple have than Netflix in 2024?"}]}, "expected": {"answer": 150000}}
+{"id": "q22", "input": {"messages": [{"role": "user", "content": "How many more employees did Google have than Apple in 2024?"}]}, "expected": {"answer": 17269}}
+{"id": "q23", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Amazon and Netflix?"}]}, "expected": {"answer": 1565000}}
+{"id": "q24", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Amazon and Google?"}]}, "expected": {"answer": 1732269}}
+{"id": "q25", "input": {"messages": [{"role": "user", "content": "How many more employees did Amazon have than Google in 2024?"}]}, "expected": {"answer": 1369731}}
+{"id": "q26", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Netflix and Google?"}]}, "expected": {"answer": 195269}}
+{"id": "q27", "input": {"messages": [{"role": "user", "content": "How many more employees did Google have than Netflix in 2024?"}]}, "expected": {"answer": 167269}}
+{"id": "q28", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta, Apple and Amazon?"}]}, "expected": {"answer": 1782317}}
+{"id": "q29", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta, Apple and Google?"}]}, "expected": {"answer": 412586}}
+{"id": "q30", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta, Amazon and Netflix?"}]}, "expected": {"answer": 1632317}}
+{"id": "q31", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta, Amazon and Google?"}]}, "expected": {"answer": 1799586}}
+{"id": "q32", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Meta, Netflix and Google?"}]}, "expected": {"answer": 262586}}
+{"id": "q33", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple, Amazon and Netflix?"}]}, "expected": {"answer": 1729000}}
+{"id": "q34", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple, Amazon and Google?"}]}, "expected": {"answer": 1896269}}
+{"id": "q35", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Apple, Netflix and Google?"}]}, "expected": {"answer": 359269}}
+{"id": "q36", "input": {"messages": [{"role": "user", "content": "What was the combined 2024 headcount of Amazon, Netflix and Google?"}]}, "expected": {"answer": 1746269}}
+{"id": "q37", "input": {"messages": [{"role": "user", "content": "If Meta had 3 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 201951}}
+{"id": "q38", "input": {"messages": [{"role": "user", "content": "If Meta had 5 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 336585}}
+{"id": "q39", "input": {"messages": [{"role": "user", "content": "If Apple had 3 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 492000}}
+{"id": "q40", "input": {"messages": [{"role": "user", "content": "If Apple had 5 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 820000}}
+{"id": "q41", "input": {"messages": [{"role": "user", "content": "If Amazon had 3 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 4653000}}
+{"id": "q42", "input": {"messages": [{"role": "user", "content": "If Amazon had 5 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 7755000}}
+{"id": "q43", "input": {"messages": [{"role": "user", "content": "If Netflix had 3 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 42000}}
+{"id": "q44", "input": {"messages": [{"role": "user", "content": "If Netflix had 5 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 70000}}
+{"id": "q45", "input": {"messages": [{"role": "user", "content": "If Google had 3 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 543807}}
+{"id": "q46", "input": {"messages": [{"role": "user", "content": "If Google had 5 times its 2024 headcount, how many employees would it have?"}]}, "expected": {"answer": 906345}}
+{"id": "q47", "input": {"messages": [{"role": "user", "content": "What would Meta's 2024 headcount be after hiring 2,500 more people?"}]}, "expected": {"answer": 69817}}
+{"id": "q48", "input": {"messages": [{"role": "user", "content": "What would Apple's 2024 headcount be after hiring 2,500 more people?"}]}, "expected": {"answer": 166500}}
+{"id": "q49", "input": {"messages": [{"role": "user", "content": "What would Amazon's 2024 headcount be after hiring 2,500 more people?"}]}, "expected": {"answer": 1553500}}
+{"id": "q50", "input": {"messages": [{"role": "user", "content": "What would Netflix's 2024 headcount be after hiring 2,500 more people?"}]}, "expected": {"answer": 16500}}
+{"id": "q51", "input": {"messages": [{"role": "user", "content": "What would Google's 2024 headcount be after hiring 2,500 more people?"}]}, "expected": {"answer": 183769}}
+{"id": "q52", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Meta and Apple?"}]}, "expected": {"answer": 115658.5}}
+{"id": "q53", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Meta and Amazon?"}]}, "expected": {"answer": 809158.5}}
+{"id": "q54", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Meta and Netflix?"}]}, "expected": {"answer": 40658.5}}
+{"id": "q55", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Meta and Google?"}]}, "expected": {"answer": 124293.0}}
+{"id": "q56", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Apple and Amazon?"}]}, "expected": {"answer": 857500.0}}
+{"id": "q57", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Apple and Netflix?"}]}, "expected": {"answer": 89000.0}}
+{"id": "q58", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Apple and Google?"}]}, "expected": {"answer": 172634.5}}
+{"id": "q59", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Amazon and Netflix?"}]}, "expected": {"answer": 782500.0}}
+{"id": "q60", "input": {"messages": [{"role": "user", "content": "What was the average 2024 headcount of Amazon and Google?"}]}, "expected": {"answer": 866134.5}}

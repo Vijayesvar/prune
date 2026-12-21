@@ -1,0 +1,60 @@
+{"id": "a1", "input": {"messages": [{"role": "user", "content": "What's 42545 + 19872?"}]}, "expected": {"answer": 62417}}
+{"id": "a2", "input": {"messages": [{"role": "user", "content": "What's 51850 + 85419?"}]}, "expected": {"answer": 137269}}
+{"id": "a3", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 6428 + 9594?"}]}, "expected": {"answer": 16022}}
+{"id": "a4", "input": {"messages": [{"role": "user", "content": "What's 70339 + 12437?"}]}, "expected": {"answer": 82776}}
+{"id": "a5", "input": {"messages": [{"role": "user", "content": "What's 48031 + 76487?"}]}, "expected": {"answer": 124518}}
+{"id": "a6", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 7702 + 66610?"}]}, "expected": {"answer": 74312}}
+{"id": "a7", "input": {"messages": [{"role": "user", "content": "What's 28240 + 5014?"}]}, "expected": {"answer": 33254}}
+{"id": "a8", "input": {"messages": [{"role": "user", "content": "What's 11365 + 56938?"}]}, "expected": {"answer": 68303}}
+{"id": "a9", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 54910 + 9256?"}]}, "expected": {"answer": 64166}}
+{"id": "a10", "input": {"messages": [{"role": "user", "content": "What's 31644 + 11989?"}]}, "expected": {"answer": 43633}}
+{"id": "a11", "input": {"messages": [{"role": "user", "content": "What's 72326 + 55742?"}]}, "expected": {"answer": 128068}}
+{"id": "a12", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 7847 + 74215?"}]}, "expected": {"answer": 82062}}
+{"id": "a13", "input": {"messages": [{"role": "user", "content": "What's 16326 + 29360?"}]}, "expected": {"answer": 45686}}
+{"id": "a14", "input": {"messages": [{"role": "user", "content": "What's 82757 + 82338?"}]}, "expected": {"answer": 165095}}
+{"id": "a15", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 76514 + 8208?"}]}, "expected": {"answer": 84722}}
+{"id": "a16", "input": {"messages": [{"role": "user", "content": "What's 75742 + 76848?"}]}, "expected": {"answer": 152590}}
+{"id": "a17", "input": {"messages": [{"role": "user", "content": "What's 52093 + 6599?"}]}, "expected": {"answer": 58692}}
+{"id": "a18", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 29077 + 6205?"}]}, "expected": {"answer": 35282}}
+{"id": "a19", "input": {"messages": [{"role": "user", "content": "What's 73063 + 17555?"}]}, "expected": {"answer": 90618}}
+{"id": "a20", "input": {"messages": [{"role": "user", "content": "What's 38059 + 55037?"}]}, "expected": {"answer": 93096}}
+{"id": "a21", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 19007 + 70968?"}]}, "expected": {"answer": 89975}}
+{"id": "a22", "input": {"messages": [{"role": "user", "content": "What's 15539 + 74930?"}]}, "expected": {"answer": 90469}}
+{"id": "a23", "input": {"messages": [{"role": "user", "content": "What's 40533 + 73534?"}]}, "expected": {"answer": 114067}}
+{"id": "a24", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 89491 + 23788?"}]}, "expected": {"answer": 113279}}
+{"id": "a25", "input": {"messages": [{"role": "user", "content": "What's 13607 + 76331?"}]}, "expected": {"answer": 89938}}
+{"id": "a26", "input": {"messages": [{"role": "user", "content": "What's 74968 + 83843?"}]}, "expected": {"answer": 158811}}
+{"id": "a27", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 24724 + 48910?"}]}, "expected": {"answer": 73634}}
+{"id": "a28", "input": {"messages": [{"role": "user", "content": "What's 12870 + 71893?"}]}, "expected": {"answer": 84763}}
+{"id": "a29", "input": {"messages": [{"role": "user", "content": "What's 93437 + 8329?"}]}, "expected": {"answer": 101766}}
+{"id": "a30", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 74072 + 7912?"}]}, "expected": {"answer": 81984}}
+{"id": "a31", "input": {"messages": [{"role": "user", "content": "What's 81234 + 27095?"}]}, "expected": {"answer": 108329}}
+{"id": "a32", "input": {"messages": [{"role": "user", "content": "What's 65166 + 89281?"}]}, "expected": {"answer": 154447}}
+{"id": "a33", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 69793 + 56145?"}]}, "expected": {"answer": 125938}}
+{"id": "a34", "input": {"messages": [{"role": "user", "content": "What's 41275 + 61127?"}]}, "expected": {"answer": 102402}}
+{"id": "a35", "input": {"messages": [{"role": "user", "content": "What's 76850 + 59499?"}]}, "expected": {"answer": 136349}}
+{"id": "a36", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 47493 + 39391?"}]}, "expected": {"answer": 86884}}
+{"id": "a37", "input": {"messages": [{"role": "user", "content": "What's 32661 + 23662?"}]}, "expected": {"answer": 56323}}
+{"id": "a38", "input": {"messages": [{"role": "user", "content": "What's 91718 + 32094?"}]}, "expected": {"answer": 123812}}
+{"id": "a39", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 10828 + 75390?"}]}, "expected": {"answer": 86218}}
+{"id": "a40", "input": {"messages": [{"role": "user", "content": "What's 39454 + 68938?"}]}, "expected": {"answer": 108392}}
+{"id": "a41", "input": {"messages": [{"role": "user", "content": "What's 64995 + 45120?"}]}, "expected": {"answer": 110115}}
+{"id": "a42", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 95709 + 58929?"}]}, "expected": {"answer": 154638}}
+{"id": "a43", "input": {"messages": [{"role": "user", "content": "What's 37840 + 79917?"}]}, "expected": {"answer": 117757}}
+{"id": "a44", "input": {"messages": [{"role": "user", "content": "What's 9694 + 15575?"}]}, "expected": {"answer": 25269}}
+{"id": "a45", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 67200 + 54904?"}]}, "expected": {"answer": 122104}}
+{"id": "a46", "input": {"messages": [{"role": "user", "content": "What's 21721 + 99339?"}]}, "expected": {"answer": 121060}}
+{"id": "a47", "input": {"messages": [{"role": "user", "content": "What's 44933 + 20020?"}]}, "expected": {"answer": 64953}}
+{"id": "a48", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 64189 + 55372?"}]}, "expected": {"answer": 119561}}
+{"id": "a49", "input": {"messages": [{"role": "user", "content": "What's 5238 + 87684?"}]}, "expected": {"answer": 92922}}
+{"id": "a50", "input": {"messages": [{"role": "user", "content": "What's 10273 + 73248?"}]}, "expected": {"answer": 83521}}
+{"id": "a51", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 75207 + 41223?"}]}, "expected": {"answer": 116430}}
+{"id": "a52", "input": {"messages": [{"role": "user", "content": "What's 44680 + 91233?"}]}, "expected": {"answer": 135913}}
+{"id": "a53", "input": {"messages": [{"role": "user", "content": "What's 45998 + 78005?"}]}, "expected": {"answer": 124003}}
+{"id": "a54", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 65200 + 76108?"}]}, "expected": {"answer": 141308}}
+{"id": "a55", "input": {"messages": [{"role": "user", "content": "What's 59895 + 9112?"}]}, "expected": {"answer": 69007}}
+{"id": "a56", "input": {"messages": [{"role": "user", "content": "What's 12367 + 35481?"}]}, "expected": {"answer": 47848}}
+{"id": "a57", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 62241 + 91462?"}]}, "expected": {"answer": 153703}}
+{"id": "a58", "input": {"messages": [{"role": "user", "content": "What's 87151 + 8619?"}]}, "expected": {"answer": 95770}}
+{"id": "a59", "input": {"messages": [{"role": "user", "content": "What's 8052 + 95934?"}]}, "expected": {"answer": 103986}}
+{"id": "a60", "input": {"messages": [{"role": "user", "content": "I'd like to speak to Bob. What's 92045 + 40680?"}]}, "expected": {"answer": 132725}}

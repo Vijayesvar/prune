@@ -1,0 +1,28 @@
+# Case study: the quickstart swarm from langchain-ai/langgraph-swarm-py.
+#   pip install langgraph-swarm==0.1.0 langchain-openai
+#   PRUNE_EXAMPLE_MODEL=gpt-4o-mini OPENAI_API_KEY=... prune audit
+# Sixty addition questions; a third of them first ask to speak to Bob, as the README's demo does.
+# Quality: the final answer contains the right sum.
+version: 1
+workflow:
+  adapter: langgraph
+  target: "graph:build"
+  variant: "graph:build_without"
+  name: langgraph_swarm_quickstart
+  protected: [Alice]
+  timeout_s: 600
+dataset:
+  path: tasks.jsonl
+scoring:
+  quality:
+    - {name: correct, type: python, path: "graph:score"}
+  constraints:
+    - {metric: failure_rate, rule: max_increase, threshold: 0.05}
+experiment:
+  equivalence_margin: 0.05
+  min_repeats: 2
+  max_repeats: 3
+  concurrency: 4
+  budget_usd: 3.0
+output:
+  dir: .prune/

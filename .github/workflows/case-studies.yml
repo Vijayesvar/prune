@@ -15,6 +15,12 @@ on:
       model:
         description: Model name (Ollama tag or OpenAI model)
         default: qwen2.5:7b
+      model2:
+        description: Optional second model, audited the same way in parallel jobs; empty = one model
+        default: ""
+      provider2:
+        description: Where the second model runs (ollama or openai); empty = same as provider
+        default: ""
       sample:
         description: Tasks per audit (0 = all)
         default: "0"
@@ -25,7 +31,7 @@ on:
         description: Spending cap per audit in USD, model and judge calls included; empty = each audit's default
         default: ""
       only:
-        description: Run one case study only (game_builder, screenplay_writer, langgraph_supervisor); empty = all
+        description: Run one case study only (game_builder, screenplay_writer, langgraph_supervisor, langgraph_swarm); empty = all
         default: ""
 
 jobs:
@@ -48,6 +54,8 @@ jobs:
                "budget": "2.0", "setup": fetch, "timeout": 1800},
               {"name": "langgraph_supervisor", "dir": "case-studies/langgraph_supervisor", "config": "prune.yaml",
                "budget": "1.0", "setup": "pip install langgraph-supervisor==0.0.31", "timeout": 900},
+              {"name": "langgraph_swarm", "dir": "case-studies/langgraph_swarm", "config": "prune.yaml",
+               "budget": "1.0", "setup": "pip install langgraph-swarm==0.1.0", "timeout": 900},
           ]
           only = os.environ.get("ONLY", "").strip()
           chosen = [r for r in runs if not only or r["name"] == only]
@@ -82,5 +90,38 @@ jobs:
       budget: ${{ inputs.budget }}
       part: 2
       part_minutes: "320"
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  # The same audits on the second model, when one is given. Artifact names end in -m2.
+  part1_m2:
+    needs: plan
+    if: inputs.model2 != ''
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider2 || inputs.provider }}
+      model: ${{ inputs.model2 }}
+      sample: ${{ inputs.sample }}
+      budget: ${{ inputs.budget }}
+      part: 1
+      part_minutes: ${{ inputs.part_minutes }}
+      tag: "-m2"
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  part2_m2:
+    needs: [plan, part1_m2]
+    if: always() && needs.plan.result == 'success' && inputs.model2 != ''
+    uses: ./.github/workflows/smoke-part.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+      provider: ${{ inputs.provider2 || inputs.provider }}
+      model: ${{ inputs.model2 }}
+      sample: ${{ inputs.sample }}
+      budget: ${{ inputs.budget }}
+      part: 2
+      part_minutes: "320"
+      tag: "-m2"
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
