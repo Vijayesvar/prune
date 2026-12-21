@@ -15,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import click
 import typer
 from prune_core import __version__
 from prune_core.config import DEFAULT_CONFIG_TEMPLATE, ConfigError, PruneConfig, load_config
@@ -385,6 +386,57 @@ def _reject_todo_tasks(tasks: list[Task]) -> None:
             raise _fail(TODO_MESSAGE)
 
 
+def _sample_outputs(cfg: PruneConfig, cfg_path: Path, sample: int) -> tuple[list[Any], Any]:
+    """Outputs of the full team: from the latest screen when ``sample`` is 0, else ``sample`` new runs."""
+    if sample <= 0:
+        latest = cfg.resolve(cfg.output.dir) / LATEST / "screen_inputs.jsonl"
+        if not latest.exists():
+            raise _fail("no sample outputs yet: run prune screen (or prune quick) first, or pass --sample N to run "
+                        "your team on N tasks")
+        rows = [json.loads(x) for x in latest.read_text(encoding="utf-8").splitlines() if x.strip()]
+        return [r.get("output") for r in rows], rows[0].get("input") if rows else None
+    from prune_core.engine import Audit
+    from prune_core.models import Variant
+
+    bare = cfg.model_copy(update={"scoring": cfg.scoring.model_copy(update={
+        "mode": "equivalence", "quality": [], "constraints": []})})
+    store = _store(cfg)
+    try:
+        tasks = _tasks(cfg, store)[:sample]
+        _reject_todo_tasks(tasks)
+        adapter, target = _adapter_and_target(cfg)
+        audit = Audit(config=bare, adapter=adapter, target=target, tasks=tasks, store=store, resume=True)
+
+        async def go() -> None:
+            audit._semaphore = asyncio.Semaphore(cfg.experiment.concurrency)
+            await audit._ensure(frozenset(), 1, [t.id for t in tasks], "sample runs")
+
+        asyncio.run(go())
+        trials = [t for t in audit._trials(Variant.of()) if t.error is None]
+    finally:
+        store.close()
+    return [t.output for t in trials], tasks[0].input if tasks else None
+
+
+def _suggest_scorer(cfg_path: Path, sample: int) -> None:
+    from prune_cli.scorer_help import output_shape, write_suggestion
+
+    if not cfg_path.exists():
+        raise _fail(f"{cfg_path} not found: run prune init first")
+    cfg = _load(cfg_path)
+    outputs, sample_input = _sample_outputs(cfg, cfg_path, sample)
+    adapter, target = _adapter_and_target(cfg)
+    try:
+        wf = adapter.discover(target)
+        roles, name = [(a.id, a.role) for a in wf.agents], wf.name
+    except Exception:  # noqa: BLE001 - the user's code; the suggestion still works without roles
+        roles, name = [], "your team"
+    shape = output_shape(outputs)
+    written = write_suggestion(cfg_path, shape, outputs, name, roles, sample_input)
+    console.print(f"{len(outputs)} sample outputs look like [bold]{shape}[/]. Added a commented scorer suggestion to "
+                  + ", ".join(escape(_show(p)) for p in written) + ". Uncomment it to use it.")
+
+
 def _with_target_notes(text: str, others: list[str], field_note: bool) -> str:
     lines = text.split("\n")
     out = []
@@ -406,10 +458,17 @@ def init(
     target: str | None = typer.Option(None, help="Import path of your workflow factory (default: found by "
                                                  "scanning your code)."),
     force: bool = typer.Option(False, help="Overwrite existing files."),
+    suggest_scorer: bool = typer.Option(False, "--suggest-scorer", help="Look at sample outputs and add a "
+                                        "commented scorer suggestion to an existing prune.yaml."),
+    sample: int = typer.Option(0, "--sample", help="With --suggest-scorer: run the full team on this many "
+                               "tasks to get sample outputs (default: use the latest screen, free)."),
 ) -> None:
     """Detect the framework and team, write a commented prune.yaml and a starter evals/tasks.jsonl."""
     from prune_cli.init_scan import find_targets, langgraph_io_keys, pick_output_field
 
+    if suggest_scorer:
+        _suggest_scorer(path / "prune.yaml", sample)
+        return
     path.mkdir(parents=True, exist_ok=True)
     framework = adapter or _detect_framework(path)
     cfg_path = path / "prune.yaml"
@@ -847,6 +906,11 @@ def check_summary_markdown(result: AuditResult, problems: list[str], cost_change
 def calibrate(
     config: Path = CONFIG_OPT,
     samples: int = typer.Option(10, help="How many judge decisions to review."),
+    interactive: bool = typer.Option(False, "--interactive", help="Compare blind pairs of outputs from the last "
+                                     "audit yourself; Prune reports how often the judge agrees."),
+    pairs: int = typer.Option(15, "--pairs", help="With --interactive: how many pairs (10 to 20 is enough)."),
+    labels: Path | None = typer.Option(None, "--labels", help="With --interactive: read your answers (1, 2 or "
+                                       "same, one per line) from a file instead of asking."),
 ) -> None:
     """Check the LLM judge against your own judgement on 10 samples."""
     from prune_core.engine import Audit
@@ -854,6 +918,9 @@ def calibrate(
     from prune_core.scoring.judge import CalibrationResult, LLMJudgeScorer, save_calibration
 
     cfg = _load(config)
+    if interactive:
+        _calibrate_pairs(cfg, pairs, labels)
+        return
     adapter, target = _adapter_and_target(cfg)
     store = _store(cfg)
     try:
@@ -895,6 +962,59 @@ def calibrate(
         console.print(f"Agreement: [{colour}]{res.rate:.0%}[/] ({agreed}/{total}). Saved to {audit.calibration_path()}")
         if res.rate < 0.8:
             console.print("[yellow]Under 80%: refine the rubric before trusting llm_judge verdicts.[/]")
+    finally:
+        store.close()
+
+
+def _calibrate_pairs(cfg: PruneConfig, n: int, labels_file: Path | None) -> None:
+    from prune_core.engine import Audit
+    from prune_core.scoring.judge import CalibrationResult, LLMJudgeScorer, save_calibration
+
+    from prune_cli.calibrate_pairs import CHOICES, build_pairs, judge_pick, read_labels
+
+    adapter, target = _adapter_and_target(cfg)
+    store = _store(cfg)
+    try:
+        tasks = _tasks(cfg, store)
+        audit = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store, resume=True)
+        judges = [s for s in audit.quality_scorers if isinstance(s, LLMJudgeScorer)]
+        if not judges:
+            raise _fail("no llm_judge or reference_similarity scorer in prune.yaml: nothing to calibrate")
+        names = sorted({x for a in audit.discover().agents for x in (a.id, a.name) if x})
+        built = build_pairs(store.trials(audit.config_hash), {t.id: t for t in tasks}, n, cfg.experiment.seed, names)
+        if not built:
+            raise _fail("no output pairs to compare: run prune audit first (pairs come from its stored runs)")
+        answers = read_labels(labels_file) if labels_file is not None else None
+        judge = judges[0]
+        agreed = total = 0
+        log = []
+        for i, (pair, raw1, raw2) in enumerate(built):
+            task = audit._tasks[pair.task_id]
+            console.rule(f"Pair {i + 1} of {len(built)}")
+            for label, value, limit in (("Request", pair.request, 400), ("Output 1", pair.first, 600),
+                                        ("Output 2", pair.second, 600)):
+                console.print(f"[bold]{label}:[/] {escape(json.dumps(value, ensure_ascii=False, default=str)[:limit])}")
+            if answers is not None:
+                if i >= len(answers):
+                    break
+                mine = answers[i]
+            else:
+                mine = typer.prompt("Which is better? 1, 2 or same", type=click.Choice(CHOICES))
+            theirs = judge_pick(judge.score(task, raw1), judge.score(task, raw2))
+            agreed += int(mine == theirs)
+            total += 1
+            log.append({"task_id": pair.task_id, "you": mine, "judge": theirs})
+        if total == 0:
+            raise _fail("no answers given")
+        res = CalibrationResult(agreed=agreed, total=total)
+        save_calibration(audit.calibration_path(), res)
+        labels_path = audit.calibration_path().with_name("calibration_labels.jsonl")
+        labels_path.write_text("".join(json.dumps(r) + "\n" for r in log), encoding="utf-8")
+        colour = "green" if res.rate >= 0.8 else "red"
+        console.print(f"The judge agreed with you on [{colour}]{res.rate:.0%}[/] of pairs ({agreed}/{total}). "
+                      f"Saved to {escape(_show(audit.calibration_path()))} and {escape(_show(labels_path))}.")
+        if res.rate < 0.8:
+            console.print("[yellow]Under 80%: fix the rubric before trusting llm_judge verdicts.[/]")
     finally:
         store.close()
 

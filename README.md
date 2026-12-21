@@ -153,6 +153,13 @@ prune dataset build --size 50 --by agent
 Tool calls in imported traces become replay fixtures, so audits do not hit your live tools.
 Tools with side effects are always mocked.
 
+Not sure how to score your team's answers? `prune init --suggest-scorer` looks at sample outputs
+(from your latest screen, or `--sample 5` runs the team on 5 tasks) and adds a commented suggestion
+to `prune.yaml`: a field-match scorer for structured output, a test-running stub for code, or the
+LLM judge with a rubric drafted from your agents for free text. If you use the judge, check it in
+five minutes with `prune calibrate --interactive`: you pick the better of 10 to 20 blind output
+pairs from your last audit, and Prune reports how often the judge agreed with you (warning below 80%).
+
 Some agents are worth keeping but not on an expensive model. Add a `downgrade` section and Prune
 also runs each agent on a cheaper model, one at a time, and tells you which ones lose nothing:
 
