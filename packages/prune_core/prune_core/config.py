@@ -141,22 +141,60 @@ class JudgeConfig(_Strict):
     max_retries: int = 3
 
 
+DEFAULT_IGNORE_FIELDS = ("run_id", "trace_id", "span_id", "metadata", "usage", "timestamp", "latency_ms")
+
+
+class EquivalenceConfig(_Strict):
+    """How ``scoring.mode: equivalence`` decides that two outputs say the same thing."""
+
+    field: str | None = None
+    """Dotted field of the output to compare; the whole output when unset."""
+    numeric_tolerance: float = Field(default=0.0, ge=0)
+    """Largest absolute difference between two numbers that still counts as equal."""
+    ignore_fields: list[str] = Field(default_factory=lambda: list(DEFAULT_IGNORE_FIELDS))
+    """Keys dropped (at any depth) before comparing, such as run ids and timings."""
+    judge: bool = True
+    """Ask the judge model when exact and structured comparison find a difference. Off: any
+    difference counts as a change."""
+
+
 class ScoringConfig(_Strict):
     """The ``scoring`` section."""
 
+    mode: Literal["scorers", "equivalence"] = "scorers"
+    """``scorers``: score outputs with ``quality``. ``equivalence``: no labels; compare each
+    output with the full team's own output (``prune screen``)."""
     quality: list[ScorerConfig] = Field(default_factory=list)
     constraints: list[ConstraintConfig] = Field(default_factory=list)
     judge: JudgeConfig = Field(default_factory=JudgeConfig)
+    equivalence: EquivalenceConfig = Field(default_factory=EquivalenceConfig)
 
     @model_validator(mode="after")
     def _has_quality(self) -> ScoringConfig:
-        if not self.quality:
-            raise ValueError("at least one quality scorer is required")
+        if self.mode == "scorers" and not self.quality:
+            raise ValueError("at least one quality scorer is required (or set mode: equivalence)")
         names = [q.name for q in self.quality] + [c.metric for c in self.constraints]
         dupes = {n for n in names if names.count(n) > 1}
         if dupes:
             raise ValueError(f"duplicate metric names: {', '.join(sorted(dupes))}")
         return self
+
+
+class ScreenConfig(_Strict):
+    """The ``screen`` section: ``prune screen`` without labels."""
+
+    margin: float = Field(default=0.10, gt=0, le=1)
+    """A drop in agreement up to this much below the full team's own agreement counts as no change."""
+    inputs: int = Field(default=30, ge=1)
+    """Inputs sampled for a screen."""
+    min_inputs: int = Field(default=20, ge=1)
+    """No agent is reported as ``no change seen`` on fewer inputs than this."""
+    repeats: int = Field(default=3, ge=2)
+    """Runs of the full team per input; the first is the reference, the rest measure its own noise."""
+    variant_repeats: int = Field(default=3, ge=1)
+    """Runs per input of the team without each agent."""
+    min_agreement: float = Field(default=0.5, gt=0, lt=1)
+    """Below this agreement of the full team with itself, the screen stops: answers are too random."""
 
 
 class ExperimentConfig(_Strict):
@@ -254,6 +292,7 @@ class PruneConfig(_Strict):
     output: OutputConfig = Field(default_factory=OutputConfig)
     downgrade: DowngradeConfig | None = None
     traces: TracesConfig = Field(default_factory=TracesConfig)
+    screen: ScreenConfig = Field(default_factory=ScreenConfig)
 
     base_dir: Path = Field(default=Path("."), exclude=True)
     """Directory relative paths are resolved against (the config's folder)."""
@@ -280,6 +319,7 @@ class PruneConfig(_Strict):
                 "output": True,
                 "downgrade": True,
                 "traces": True,
+                "screen": True,
                 "experiment": {"budget_usd", "concurrency", "min_repeats", "max_repeats",
                                "max_combination_size", "confidence", "equivalence_margin",
                                "bootstrap_resamples", "min_tasks"},

@@ -89,3 +89,20 @@ def variant(removed: frozenset[str]):
     VARIANT_CALLS.append(removed)
     build = factory(VARIANT_WORLD["world"])
     return lambda excluded: build(set(excluded) | set(removed))
+
+
+def make_screen(world: FakeWorld, tmp: Path, n_inputs: int = 30, judge: bool = False,
+                field: str | None = "said", screen: dict[str, Any] | None = None, **cfg_kwargs: Any):
+    """A ``prune screen`` run on the fake provider, comparing the ``said`` field by default."""
+    from prune_core.engine.screen import Screen
+
+    cfg = make_config(world, tmp, **cfg_kwargs)
+    scoring = cfg.scoring.model_copy(update={
+        "mode": "equivalence",
+        "equivalence": cfg.scoring.equivalence.model_copy(update={"field": field, "judge": judge}),
+    })
+    cfg = cfg.model_copy(update={"scoring": scoring,
+                                 "screen": cfg.screen.model_copy(update=screen or {})})
+    tasks = [Task(id=t.id, input=t.input) for t in make_tasks(n_inputs)]
+    return Screen(config=cfg, adapter=PythonAdapter(cfg.workflow), target=factory(world), tasks=tasks,
+                  store=Store(tmp / "screen.sqlite"))

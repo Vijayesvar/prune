@@ -58,6 +58,12 @@ class FakeWorld:
     agents: list[FakeAgent]
     base_quality: float = 0.3
     model: str = FAKE_MODEL
+    answer_flip: float = 0.0
+    """Chance that one run gives a different ``reply`` from the team's usual one for the task, so
+    the full team does not always agree with itself."""
+    answer_choices: int = 0
+    """When above 0, every run picks its ``reply`` at random from this many answers: a team that
+    is random by design."""
     _by_id: dict[str, FakeAgent] = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
@@ -111,12 +117,29 @@ class FakeWorld:
         return {
             "world": self.name,
             "task_key": task_key,
+            "said": self.reply(ran, downgraded, task_key),
             "answer": "ok" if self.quality_of(ran, noise, downgraded, task_key) >= 0.5 else "weak",
             "ran": list(ran),
             "downgraded": downgraded,
             "noise": noise,
             "violations": violations,
         }
+
+    def reply(self, ran: list[str], downgraded: list[str], task_key: str | None) -> str:
+        """The team's answer as a user would see it, for comparing outputs without labels (the ``said`` field).
+
+        It changes when an agent that matters did not run (its quality share is lost, or the task
+        needs it), and it does not change when an agent that adds nothing is removed. Each run can
+        also flip to another answer (``answer_flip``), or pick one at random (``answer_choices``).
+        """
+        rng = self._rng("reply", sorted(ran), task_key)
+        if self.answer_choices > 0:
+            return f"choice-{rng.randrange(self.answer_choices)}"
+        if rng.random() < self.answer_flip:
+            return f"other-{rng.randrange(10**9)}"
+        q = self.quality_of(ran, 0.0, downgraded, task_key)
+        key = random.Random(f"{self.name}|answer|{task_key}").randrange(10**6)
+        return f"answer-{key}-q{q:.2f}"
 
     def needs(self, agent_id: str, task_key: str | None) -> bool:
         """True when the task scores 0 without ``agent_id`` (see :attr:`FakeAgent.zeroes_without`)."""
