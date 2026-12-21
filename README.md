@@ -224,7 +224,7 @@ Measured by simulation over 200 seeds (50 tasks, noisy scores, 2-point margin), 
 
 | Planted agent | Wrong answer | Target | Measured |
 |---|---|---|---|
-| Does nothing | kept | ≤ 10% | 0.0% |
+| Does nothing | kept | ≤ 10% | 0.5% |
 | Needed on 10% of tasks | called safe to cut | ≤ 10% | 0.5% |
 | 5 that do nothing + 1 needed | needed agent in the recommended cut | ≤ 10% | 0.0% |
 
