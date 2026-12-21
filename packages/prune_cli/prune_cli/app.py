@@ -15,7 +15,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import click
 import typer
 from prune_core import __version__
 from prune_core.config import DEFAULT_CONFIG_TEMPLATE, ConfigError, PruneConfig, load_config
@@ -1003,7 +1002,9 @@ def _calibrate_pairs(cfg: PruneConfig, n: int, labels_file: Path | None) -> None
                     break
                 mine = answers[i]
             else:
-                mine = typer.prompt("Which is better? 1, 2 or same", type=click.Choice(CHOICES))
+                mine = ""
+                while mine not in CHOICES:
+                    mine = str(typer.prompt("Which is better? 1, 2 or same")).strip().lower()
             theirs = judge_pick(judge.score(task, raw1), judge.score(task, raw2))
             agreed += int(mine == theirs)
             total += 1
