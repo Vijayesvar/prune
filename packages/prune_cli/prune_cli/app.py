@@ -224,10 +224,11 @@ def _is_baseline_warning(w: str) -> bool:
 
 def spend_line(result: AuditResult) -> str:
     """The audit's spend, worded so simulated runs never read as real money."""
+    saved = f"; {result.runs_saved} runs saved" if result.runs_saved else ""
     if result.simulated:
-        return f"Simulated spend: ${result.spend_usd:.2f} (fake provider, nothing charged)"
+        return f"Simulated spend: ${result.spend_usd:.2f} (fake provider, nothing charged){saved}"
     return (f"Audit spend: ${result.spend_usd:.4f}"
-            + (f" (judge ${result.judge_spend_usd:.4f})" if result.judge_spend_usd else ""))
+            + (f" (judge ${result.judge_spend_usd:.4f})" if result.judge_spend_usd else "") + saved)
 
 
 NARROW = 100
@@ -621,6 +622,9 @@ def audit(
                       + (f", cheaper models ≤{plan.downgrade_runs + plan.max_downgrade_adaptive_runs}"
                          if plan.downgrade_runs else "")
                       + f"); {plan.cached_runs} already stored")
+        if plan.max_early_saved_runs:
+            console.print(f"Early stopping can save up to {plan.max_early_saved_runs} leave-one-out runs: an agent "
+                          "that clearly matters stops after the first quarter of tasks.")
         rng = plan.cost_range()
         if rng is None:
             console.print("Estimated cost: unknown (model prices unknown)")

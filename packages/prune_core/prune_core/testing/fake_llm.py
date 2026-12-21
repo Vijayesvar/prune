@@ -45,6 +45,9 @@ class FakeAgent:
     """If true, the pipeline never routes work to this agent (a dead agent)."""
     downgrade_penalty: float = 0.0
     """Quality lost when this agent runs on any model other than the world's own."""
+    routed_share: float = 1.0
+    """Share of tasks (picked per task, fixed for the world) the pipeline routes to this agent. On
+    the others it does not run, as with a router that only sends some requests to it."""
     zeroes_without: float = 0.0
     """Share of tasks (picked per task, fixed for the world) whose score drops to 0 when this
     agent did not run. Models an agent that only matters for some kinds of request."""
@@ -141,6 +144,13 @@ class FakeWorld:
         key = random.Random(f"{self.name}|answer|{task_key}").randrange(10**6)
         return f"answer-{key}-q{q:.2f}"
 
+    def routed(self, spec: FakeAgent, task_input: Any) -> bool:
+        """True when the pipeline sends this task to the agent (see :attr:`FakeAgent.routed_share`)."""
+        if spec.routed_share >= 1.0:
+            return True
+        key = repr(sorted(task_input.items())) if isinstance(task_input, dict) else repr(task_input)
+        return random.Random(f"{self.name}|routed|{spec.id}|{key}").random() < spec.routed_share
+
     def needs(self, agent_id: str, task_key: str | None) -> bool:
         """True when the task scores 0 without ``agent_id`` (see :attr:`FakeAgent.zeroes_without`)."""
         a = self._by_id.get(agent_id)
@@ -167,7 +177,8 @@ class FakeWorld:
         ran: list[str] = []
         text = str(task_input)
         for aid in order:
-            if aid in excluded or (aid in self._by_id and self._by_id[aid].never_runs):
+            spec = self._by_id.get(aid)
+            if aid in excluded or (spec is not None and (spec.never_runs or not self.routed(spec, task_input))):
                 continue
             text = self.run_agent(aid, text)
             ran.append(aid)
