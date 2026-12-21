@@ -24,8 +24,11 @@ Ways to spend less: fewer tasks to start (30 is often enough to find a clearly r
 
 ## Is 30 tasks enough?
 
-Enough to find agents that clearly do nothing, and to keep agents that clearly matter. Subtle
-effects need more tasks; Prune says "not enough evidence" rather than guessing.
+Enough to keep agents that clearly matter, but not to prove a small loss is impossible. With pass
+or fail scores, ruling out a 2-point drop takes roughly 150 tasks, and a 5-point drop roughly 60;
+30 tasks rule out about 10 points. `prune audit --dry-run` prints what your task set can rule out. Either add tasks or set
+`experiment.equivalence_margin` to the drop you can accept; below that, Prune says "not enough
+evidence" rather than guessing. See [accuracy](accuracy.md).
 
 ## Will Prune change my code?
 

@@ -1,0 +1,23 @@
+name: accuracy
+# Nightly simulation of how often Prune's verdicts are wrong (tests/test_accuracy.py).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds per test
+        default: "200"
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --all-packages --group dev -p 3.12
+      - name: Simulated error rates
+        env:
+          PRUNE_SLOW: "1"
+          PRUNE_ACCURACY_SEEDS: ${{ inputs.seeds || '200' }}
+        run: uv run pytest tests/test_accuracy.py -s -p no:cacheprovider

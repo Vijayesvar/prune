@@ -101,3 +101,63 @@ def test_correlation():
     assert correlation({"a": 1, "b": 2, "c": 3}, {"a": 2, "b": 4, "c": 6}) == pytest.approx(1.0)
     assert correlation({"a": 1, "b": 1, "c": 1}, {"a": 1, "b": 2, "c": 3}) is None
     assert correlation({"a": 1}, {"a": 1}) is None
+
+
+# ---------------------------------------------------------------- accuracy fixes (0.4.0)
+
+def test_unchanged_tasks_are_not_enough_to_cut():
+    from prune_core.stats import decide, quality_delta_ci
+
+    for n in (1, 3, 20):
+        q = quality_delta_ci([0.0] * n, 0.9)
+        assert decide(q, [], 0.02, n, 20) is Verdict.INSUFFICIENT
+    q = quality_delta_ci([0.0] * 20, 0.9)
+    assert q.low == pytest.approx(-0.15, abs=0.001)  # rule of three: 3 / 20
+    assert decide(quality_delta_ci([0.0] * 200, 0.9), [], 0.02, 200, 20) is Verdict.SAFE_TO_CUT
+
+
+def test_too_few_tasks_can_still_be_kept():
+    from prune_core.models import Interval
+    from prune_core.stats import decide
+
+    assert decide(Interval(point=-0.5, low=-0.6, high=-0.4), [], 0.02, 5, 20) is Verdict.KEEP
+    assert decide(Interval(point=0.0, low=-0.001, high=0.001), [], 0.02, 5, 20) is Verdict.INSUFFICIENT
+
+
+def test_small_samples_use_a_wider_bca_interval():
+    import numpy as np
+    from prune_core.stats import bootstrap_mean_ci, quality_delta_ci
+
+    d = list(np.random.default_rng(3).choice([0.0, 0.0, 0.0, -1.0], size=12))
+    bca, plain = quality_delta_ci(d, 0.9, 4000, 1), bootstrap_mean_ci(d, 0.9, 4000, 1)
+    assert bca.low <= plain.low
+
+
+def test_bonferroni_and_holdout_split():
+    from prune_core.engine import split_tasks
+    from prune_core.models import Task
+    from prune_core.stats import per_test_confidence
+
+    assert per_test_confidence(0.9, 5) == pytest.approx(0.98)
+    tasks = [Task(id=f"t{i}", input={}, tags=("a" if i % 2 else "b",)) for i in range(50)]
+    search, held = split_tasks(tasks, 42, 10)
+    assert len(held) == 10 and len(search) == 40
+    assert {t.tags[0] for t in held} == {"a", "b"}
+    assert split_tasks(tasks, 42, 10) == (search, held)  # fixed by seed
+    assert split_tasks(tasks, 42, 0) == (tasks, [])
+
+
+def test_holdout_is_only_as_big_as_can_pass():
+    from prune_core.stats import holdout_needed, holdout_size, zero_variance_halfwidth
+
+    for margin in (0.02, 0.05, 0.1):
+        n = holdout_needed(margin, 0.9)
+        assert zero_variance_halfwidth(n, 0.9) < margin <= zero_variance_halfwidth(n - 1, 0.9)
+    assert holdout_needed(0.02, 0.9) == 150
+    assert holdout_needed(0.05, 0.9) == 60
+    assert holdout_size(50, 0.02, 0.9, 20) == 0
+    assert holdout_size(300, 0.05, 0.9, 20) == 60
+    assert holdout_size(600, 0.02, 0.9, 20) == 150
+    assert holdout_size(1000, 0.02, 0.9, 20) == 200  # 20% once that is more than needed
+    assert holdout_size(150, 0.1, 0.9, 20) == 30
+    assert holdout_size(40, 0.1, 0.9, 30) == 0  # would leave the search under min_tasks

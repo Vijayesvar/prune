@@ -12,8 +12,9 @@ scoring:
   constraints:
     - {metric: failure_rate, rule: max_increase, threshold: 0.02}
 experiment:
+  equivalence_margin: 0.05
   min_repeats: 2
   max_repeats: 3
-  budget_usd: 5.0
+  budget_usd: 50.0
 output:
   dir: .prune/

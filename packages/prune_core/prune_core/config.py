@@ -171,6 +171,8 @@ class ExperimentConfig(_Strict):
     budget_usd: float = Field(default=25.0, gt=0)
     seed: int = 42
     bootstrap_resamples: int = Field(default=10_000, ge=100)
+    min_tasks: int = Field(default=20, ge=1)
+    """A variant compared on fewer tasks than this is never called safe to cut."""
     mocking: Literal["record_replay", "replay", "off"] = "record_replay"
     allow_live_reads: bool = False
 
@@ -280,7 +282,7 @@ class PruneConfig(_Strict):
                 "traces": True,
                 "experiment": {"budget_usd", "concurrency", "min_repeats", "max_repeats",
                                "max_combination_size", "confidence", "equivalence_margin",
-                               "bootstrap_resamples"},
+                               "bootstrap_resamples", "min_tasks"},
             },
         )
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]

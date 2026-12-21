@@ -108,6 +108,30 @@ Design notes for the planned hosted app, which is not live (see `docs/hosted.md`
     deterministic check cannot be talked round.
 37. **Scorer weights:** trial quality is the weighted mean of the quality scorers (`weight`,
     default 1). Trials stored before weights existed keep the plain mean.
+38. **Accuracy (0.4.0):** a "safe to cut" verdict needs `min_tasks` (20) tasks; uniform deltas get
+    a rule-of-three interval (`-ln(alpha)/n` either side) instead of a zero-width one; under 30
+    tasks the quality interval is BCa. The floor applies to the quality interval only: applying it
+    to constraints would make the default failure-rate constraint unpassable below ~150 tasks.
+39. **Held-out tasks:** set aside by seed, spread across tags (sized by entry 42; first drafted as
+    20% from 30 tasks up). The recommended cut gets one fixed test there at `max_repeats`, no
+    adaptive repeats and no retry with a smaller cut on the held-out tasks. The held-out test
+    needs `min(min_tasks, held-out size)` tasks; with the default `min_tasks` a 10-task holdout
+    would otherwise never pass. Per-agent verdicts stay those of the search tasks.
+40. **Multiple agents:** each search comparison uses Bonferroni confidence `1 - (1 - c) / k` over
+    the k agents tested; the single held-out test uses `c`. Simulated error rates are measured
+    nightly (`tests/test_accuracy.py`, `accuracy.yml`).
+41. **Bundled examples** use 300 generated tasks and a 5-point margin, so the simulated teams
+    (which have no noise) can still show a validated cut under the rules above.
+42. **Held-out sizing (0.4.0, before release):** a fixed 20% holdout from 30 tasks gave 10 held-out
+    tasks on a 50-task audit, which can never confirm a cut within 2 points, so audits of normal
+    size almost never recommended one. Now `holdout_size()` holds out
+    `max(holdout_needed, 20%)` only when the search keeps 70% of tasks and `min_tasks`;
+    `holdout_needed` is the smallest n whose zero-variance bound fits inside the margin (150 at 2
+    points, 60 at 5, at 90%). The draft spec's `ceil(ln(1/alpha)/margin)` (116 and 47) assumed a
+    one-sided `alpha = 1 - confidence`, but the floor in use is `-ln((1 - c)/2)/n`, and at 116
+    tasks it is still wider than 2 points, so the needed size follows the floor actually applied.
+    When the held-out test is inconclusive (not a loss, not a broken constraint), the cut falls
+    back to the search-task check at `max_repeats` instead of being dropped.
 
 ## Open for Vijay (spec section 21)
 

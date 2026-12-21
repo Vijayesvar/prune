@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+Accuracy: a "safe to cut" verdict should be wrong no more than about 10% of the time across the
+whole audit, and Prune says so when it cannot get there. Verdicts get stricter, so audits on few
+tasks now say "not enough evidence" where they used to say "safe to cut".
+
+### Changed
+
+- **Minimum evidence.** A variant compared on fewer than `experiment.min_tasks` (default 20) tasks
+  is never safe to cut or an improvement. When every task scores the same with and without an
+  agent, the interval reaches `-ln(alpha)/n` either side (the rule of three) instead of zero
+  width. Under 30 tasks the quality interval is a BCa bootstrap.
+- **Held-out tasks, sized so they can pass.** Tasks are held out before the search only when a
+  held-out set could confirm a cut: about 150 tasks for a 2-point margin and 60 for 5 points (or
+  20% of tasks if more), and only if the search keeps 70% of the tasks and `min_tasks`. So 300
+  tasks at 5 points hold out 60, and 50 tasks at 2 points hold out none. The recommended cut gets
+  one fixed test against a fresh baseline on the held-out tasks: a pass recommends it, a clear
+  loss recommends nothing. When the held-out tasks cannot decide, or none were held out, the
+  search tasks are rerun at `max_repeats`, dropping the last-added agent until a cut passes. The
+  dry run and the start of each audit say which final check will run, and the report shows the
+  search and held-out results separately.
+- When no cut is recommended but agents looked safe on their own, the report names them ("reviewer
+  and router each looked safe to cut, but removing them together failed the final check").
+- **Many agents.** Each agent's interval uses `1 - (1 - confidence) / k` for k agents tested, so
+  the audit as a whole holds at `confidence`.
+- `prune audit --dry-run` prints the smallest drop your task set can rule out.
+- Reports and the terminal summary show tasks and runs per verdict, the interval and margin, a
+  "How sure this is" section and what Prune cannot see.
+- Warnings when the scorer is noisy (over 10% of tasks scoring differently between repeats) and
+  when the judge model is one of the agents' models.
+- The bundled examples have 300 tasks, a 5-point margin and a $50 simulated budget.
+
+### Added
+
+- `tests/test_accuracy.py`: simulated error rates over 200 seeds, run nightly (`accuracy.yml`).
+- `results.json` gains `accuracy`; cut sets gain `holdout`, `n_tasks`, `n_trials` and
+  `search_quality_delta` (additive).
+
 ## 0.3.0 (2026-12-21)
 
 ### Added

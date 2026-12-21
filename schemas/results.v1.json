@@ -1,5 +1,85 @@
 {
   "$defs": {
+    "Accuracy": {
+      "description": "How much evidence the audit had and how its error rate is controlled.",
+      "properties": {
+        "n_search_tasks": {
+          "title": "N Search Tasks",
+          "type": "integer"
+        },
+        "n_holdout_tasks": {
+          "default": 0,
+          "title": "N Holdout Tasks",
+          "type": "integer"
+        },
+        "holdout_needed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Holdout Needed"
+        },
+        "agents_tested": {
+          "default": 0,
+          "title": "Agents Tested",
+          "type": "integer"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "per_agent_confidence": {
+          "title": "Per Agent Confidence",
+          "type": "number"
+        },
+        "margin": {
+          "title": "Margin",
+          "type": "number"
+        },
+        "min_tasks": {
+          "title": "Min Tasks",
+          "type": "integer"
+        },
+        "detectable_drop": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detectable Drop"
+        },
+        "noisy_task_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Noisy Task Share"
+        }
+      },
+      "required": [
+        "n_search_tasks",
+        "confidence",
+        "per_agent_confidence",
+        "margin",
+        "min_tasks"
+      ],
+      "title": "Accuracy",
+      "type": "object"
+    },
     "AgentFinding": {
       "description": "The verdict and evidence for removing one agent.",
       "properties": {
@@ -354,6 +434,32 @@
           ],
           "default": null,
           "title": "Note"
+        },
+        "holdout": {
+          "default": false,
+          "title": "Holdout",
+          "type": "boolean"
+        },
+        "n_tasks": {
+          "default": 0,
+          "title": "N Tasks",
+          "type": "integer"
+        },
+        "n_trials": {
+          "default": 0,
+          "title": "N Trials",
+          "type": "integer"
+        },
+        "search_quality_delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -712,6 +818,17 @@
       },
       "title": "Downgrades",
       "type": "array"
+    },
+    "accuracy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Accuracy"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

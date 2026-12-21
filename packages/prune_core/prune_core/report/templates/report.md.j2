@@ -17,22 +17,27 @@ _Generated {{ generated }} by prune {{ r.prune_version }} · config `{{ r.config
 - **Keep:** {{ kept|join(", ") }}
 - Quality delta: {{ r.recommended.quality_delta|ci }}
 - Cost saving: {{ "%.1f"|format(r.recommended.cost_saving_pct) }}% · token saving: {{ "%.1f"|format(r.recommended.token_saving_pct) }}% · latency saving: {{ "%.1f"|format(r.recommended.latency_saving_pct) }}%
-- Final validation: {{ "passed" if r.recommended.validated else "not passed" }}{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
+{% if r.recommended.search_quality_delta %}- On the search tasks: {{ r.recommended.search_quality_delta|ci }}
+{% endif %}- Final validation: {{ "passed" if r.recommended.validated else "not passed" }}{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
 
 {% else %}
 Keep the whole team: {{ kept|join(", ") }}.{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}
 
 {% endif %}
 
+## How sure this is
+
+{% for line in accuracy_lines %}- {{ line }}
+{% endfor %}
 ## Per-agent findings
 
 Baseline quality is {{ "%.3f"|format(quality_base) }}. "Without it" is the quality of the team with that agent removed.
 
-| Agent | Verdict | Quality without it | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Saves per 1,000 tasks | Audit cost | Cost share | Trials | Notes |
+| Agent | Verdict | Quality without it | Quality delta [CI] | {{ "Cost" if unit == "cost" else "Token" }} change [CI] | Saves per 1,000 tasks | Audit cost | Cost share | Tasks / runs | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 {% for f in r.findings %}
 {% set s = per_1k(f|saving) %}
-| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ s|usd if s is not none else "n/a" }} | {{ f.audit_cost_usd|usd }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
+| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ s|usd if s is not none else "n/a" }} | {{ f.audit_cost_usd|usd }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_tasks }} / {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
 {% endfor %}
 {% if never_ran %}
 

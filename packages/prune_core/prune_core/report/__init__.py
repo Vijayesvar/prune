@@ -12,6 +12,7 @@ import yaml
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 from prune_core.models import AgentFinding, AuditResult, DowngradeVerdict, Interval, Verdict
+from prune_core.stats import holdout_needed
 
 VERDICT_LABEL = {
     Verdict.IMPROVES: "improves when removed",
@@ -158,7 +159,63 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
         "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "brand": branding or {},
         "Verdict": Verdict,
+        "accuracy_lines": accuracy_lines(result),
     }
+
+
+def _any_safe(result: AuditResult) -> bool:
+    return any(f.verdict.is_cuttable for f in result.findings)
+
+
+LIMITS_NOTE = ("Prune only tests the tasks you gave it. Agents that matter for other kinds of request "
+               "may still be needed.")
+
+
+def evidence_line(n_tasks: int, drop: float | None, margin: float) -> str | None:
+    """'With N tasks, Prune can rule out a drop of about X points, not Y.'"""
+    if drop is None:
+        return None
+    pts, want = drop * 100, margin * 100
+    if drop > margin:
+        return (f"With {n_tasks} tasks, Prune can rule out a drop of about {pts:.0f} points, not {want:g}: "
+                f"expect 'not enough evidence' where the effect is near zero. More tasks narrow this.")
+    return (f"With {n_tasks} tasks, Prune can rule out a drop of about {pts:.1f} points, inside your "
+            f"{want:g}-point margin.")
+
+
+def final_check_line(n_total: int, n_holdout: int, needed: int, margin: float) -> str:
+    """Which final check runs, and why."""
+    pts = f"{margin * 100:g}-point margin"
+    if n_holdout:
+        return f"Final check: {n_holdout} held-out tasks (needs at least {needed} for a {pts})."
+    return (f"Final check: on the search tasks with more runs. Held-out tasks need about {needed} tasks "
+            f"for a {pts}; you have {n_total}.")
+
+
+def accuracy_lines(result: AuditResult) -> list[str]:
+    """How much evidence the audit had and what its verdicts can claim."""
+    a = result.accuracy
+    if a is None:
+        return [LIMITS_NOTE]
+    lines = []
+    split = (f"{a.n_search_tasks} tasks for the search and {a.n_holdout_tasks} held out for the final check"
+             if a.n_holdout_tasks else
+             f"{a.n_search_tasks} tasks, none held out, so the final check reran the search tasks with more runs")
+    lines.append(f"Tasks: {split}. Each verdict needs at least {a.min_tasks} tasks.")
+    if a.agents_tested:
+        lines.append(f"{a.agents_tested} agent{'s' if a.agents_tested != 1 else ''} tested; each verdict uses a "
+                     f"{a.per_agent_confidence:.1%} range so the audit as a whole is {a.confidence:.0%}. "
+                     f"Margin: a drop of up to {a.margin * 100:g} points counts as no change.")
+    ev = evidence_line(a.n_search_tasks, a.detectable_drop, a.margin)
+    if ev:
+        lines.append(ev)
+    if a.detectable_drop is not None and a.detectable_drop > a.margin and not _any_safe(result):
+        need2 = holdout_needed(0.02, a.confidence)
+        need5 = holdout_needed(0.05, a.confidence)
+        lines.append(f"Nothing was called safe to cut. For a 2-point margin Prune needs about {need2} tasks; "
+                     f"for 5 points, about {need5}.")
+    lines.append(LIMITS_NOTE)
+    return lines
 
 
 def render_markdown(result: AuditResult) -> str:

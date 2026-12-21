@@ -33,6 +33,7 @@ def make_config(world: FakeWorld, tmp: Path, constraints: list[dict[str, Any]] |
                 {"metric": "failure_rate", "rule": "max_increase", "threshold": 0.02}],
         },
         "experiment": {"min_repeats": 2, "max_repeats": 5, "concurrency": 4, "budget_usd": 100.0,
+                       "equivalence_margin": 0.1,
                        "bootstrap_resamples": 2000, **experiment},
         "output": {"dir": str(tmp / "out")},
     }
@@ -56,7 +57,7 @@ def factory(world: FakeWorld):
     return build
 
 
-def make_audit(world: FakeWorld, tmp: Path, n_tasks: int = 20, store: Store | None = None,
+def make_audit(world: FakeWorld, tmp: Path, n_tasks: int = 150, store: Store | None = None,
                audit_kwargs: dict[str, Any] | None = None, **cfg_kwargs: Any) -> Audit:
     cfg = make_config(world, tmp, **cfg_kwargs)
     adapter = PythonAdapter(cfg.workflow)

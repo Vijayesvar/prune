@@ -16,7 +16,7 @@ workflow:
 dataset:
   source: file
   path: tasks.jsonl
-  sample: 30
+
 
 scoring:
   quality:
@@ -34,13 +34,13 @@ scoring:
       threshold: 0.02
 
 experiment:
-  equivalence_margin: 0.02
+  equivalence_margin: 0.05
   confidence: 0.90
   min_repeats: 2
   max_repeats: 4
   max_combination_size: 3
   concurrency: 8
-  budget_usd: 5.00
+  budget_usd: 50.00
   seed: 42
 
 output:

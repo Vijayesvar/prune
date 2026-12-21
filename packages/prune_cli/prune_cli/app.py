@@ -23,7 +23,10 @@ from prune_core.models import AuditResult, DowngradeVerdict, Task, Verdict
 from prune_core.report import (
     DOWNGRADE_LABELS,
     VERDICT_LABEL,
+    accuracy_lines,
     diff_results,
+    evidence_line,
+    final_check_line,
     fmt_ci,
     hash_examples,
     load_results,
@@ -262,13 +265,20 @@ def _print_findings(result: AuditResult, out: Console, narrow: bool) -> None:
     def quality(ci: Any) -> str:
         return (f"{ci.point:+.3f}" if ci is not None else "n/a") if narrow else fmt_ci(ci)
 
-    table = Table(title=f"Prune audit: {escape(result.workflow.name)}", title_justify="left")
+    acc = result.accuracy
+    caption = None
+    if acc is not None:
+        caption = (f"Ranges are {acc.per_agent_confidence:.1%} intervals; margin ±{acc.margin * 100:g} points. "
+                   + ("Tasks and runs per agent are in the report." if narrow else "Tasks / runs per agent."))
+    table = Table(title=f"Prune audit: {escape(result.workflow.name)}", title_justify="left",
+                  caption=caption, caption_justify="left")
     _agent_col(table, [f.agent_id for f in result.findings])
     table.add_column("Verdict")
     table.add_column("Quality delta" if narrow else "Quality delta [CI]", justify="right")
     table.add_column(f"{unit.title()} saving", justify="right")
     if not narrow:
         table.add_column("Share", justify="right")
+        table.add_column("Tasks / runs", justify="right")
     table.add_column("Notes")
     colours = {Verdict.SAFE_TO_CUT: "green", Verdict.IMPROVES: "green", Verdict.KEEP: "red",
                Verdict.INSUFFICIENT: "yellow", Verdict.NOT_REMOVABLE: "dim", Verdict.NEVER_RAN: "dim"}
@@ -278,6 +288,7 @@ def _print_findings(result: AuditResult, out: Console, narrow: bool) -> None:
                "n/a" if s is None else f"{s:.1f}%"]
         if not narrow:
             row.append(f"{f.cost_share:.0%}")
+            row.append(f"{f.n_tasks} / {f.n_trials}" if f.n_trials else "")
         row.append(note((f.reason or "") + (" (low confidence)" if f.low_confidence else "")))
         table.add_row(*row)
     out.print(table)
@@ -285,10 +296,16 @@ def _print_findings(result: AuditResult, out: Console, narrow: bool) -> None:
     if rec.removed:
         saving = rec.cost_saving_pct if unit == "cost" else rec.token_saving_pct
         status = "validated" if rec.validated else "not validated"
+        where = f" on {rec.n_tasks} held-out tasks" if rec.holdout else ""
         out.print(f"[bold]Recommended cut:[/] remove {escape(', '.join(sorted(rec.removed)))} -> "
-                  f"{saving:.1f}% {unit} saving, quality {fmt_ci(rec.quality_delta)} ({status})")
+                  f"{saving:.1f}% {unit} saving, quality {fmt_ci(rec.quality_delta)}{where} ({status})")
+        if rec.search_quality_delta is not None:
+            out.print(f"  On the search tasks: quality {fmt_ci(rec.search_quality_delta)}")
     else:
-        out.print("[bold]Recommended cut:[/] none — keep the whole team")
+        out.print("[bold]Recommended cut:[/] none — keep the whole team"
+                  + (f" ({escape(rec.note)})" if rec.note and rec.note != "nothing can be cut" else ""))
+    for line in accuracy_lines(result):
+        out.print(f"[dim]{escape(line)}[/]")
     if result.downgrades:
         dg = Table(title="Cheaper models (one agent at a time)", title_justify="left")
         _agent_col(dg, [d.agent_id for d in result.downgrades])
@@ -523,6 +540,9 @@ def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: b
     audit = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store,
                   progress=cb if show_progress else None, resume=resume, budget_usd=budget, quick=quick,
                   trace_idle=dict(trace_idle or {}))
+    if show_progress and not quick:
+        console.print(final_check_line(len(audit.tasks), len(audit.holdout_tasks), audit.holdout_needed,
+                                       cfg.experiment.equivalence_margin))
     try:
         with prog:
             result = asyncio.run(audit.run())
@@ -559,8 +579,16 @@ def audit(
             plan = asyncio.run(a.plan())
         finally:
             store.close()
-        console.print(f"Tasks: {plan.n_tasks} · removable agents: {len(plan.removable)} "
+        held = f" + {plan.n_holdout} held out for the final check" if plan.n_holdout else ""
+        console.print(f"Tasks: {plan.n_tasks} for the search{held} · removable agents: {len(plan.removable)} "
                       f"({', '.join(plan.removable) or 'none'})")
+        console.print(final_check_line(plan.n_total, plan.n_holdout, plan.holdout_needed, plan.margin))
+        ev = evidence_line(plan.n_tasks, plan.detectable_drop, plan.margin)
+        if ev:
+            console.print(ev)
+        if plan.removable:
+            console.print(f"Each agent's verdict uses a {plan.per_agent_confidence:.1%} range so the audit as a whole "
+                          f"is {cfg.experiment.confidence:.0%}.")
         for agent, reasons in plan.not_removable.items():
             console.print(f"  not removable: {escape(agent)} — {escape('; '.join(reasons))}")
         console.print(f"Planned runs: {plan.min_runs} minimum, up to {plan.max_runs} "
