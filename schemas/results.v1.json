@@ -622,7 +622,7 @@
       "type": "object"
     },
     "Verdict": {
-      "description": "Outcome of removing an agent (spec section 11).",
+      "description": "Outcome of removing an agent.",
       "enum": [
         "improves",
         "safe_to_cut",
