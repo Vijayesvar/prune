@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-21)
 
 Accuracy: a "safe to cut" verdict should be wrong no more than about 10% of the time across the
 whole audit, and Prune says so when it cannot get there. Verdicts get stricter, so audits on few
