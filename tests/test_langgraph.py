@@ -94,9 +94,12 @@ def test_tool_record_and_replay(example):
 
 def test_audit_end_to_end(example, tmp_path):
     cfg, graph = example
-    cfg = cfg.model_copy(update={"experiment": cfg.experiment.model_copy(update={"bootstrap_resamples": 1000})})
+    # 150 tasks (120 search, 30 held out) and a 10-point margin: enough for the deterministic fake
+    # team to keep the writer (-0.25) and confirm the reviewer cut on held-out tasks.
+    exp = cfg.experiment.model_copy(update={"bootstrap_resamples": 1000, "equivalence_margin": 0.1})
+    cfg = cfg.model_copy(update={"experiment": exp})
     audit = Audit(config=cfg, adapter=LangGraphAdapter(cfg.workflow), target=graph.build_graph,
-                  tasks=load_jsonl(cfg.resolve("tasks.jsonl"))[:8], store=Store(tmp_path / "s.sqlite"))
+                  tasks=load_jsonl(cfg.resolve("tasks.jsonl"))[:150], store=Store(tmp_path / "s.sqlite"))
     result = asyncio.run(audit.run())
     assert result.finding("writer").verdict is Verdict.KEEP
     assert result.finding("writer").quality_delta.point == pytest.approx(-0.25)

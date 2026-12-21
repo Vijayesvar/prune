@@ -67,6 +67,12 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 {% if r.recommended.removed %}
 <p>Quality delta {{ r.recommended.quality_delta|ci }} · cost saving {{ "%.1f"|format(r.recommended.cost_saving_pct) }}% · token saving {{ "%.1f"|format(r.recommended.token_saving_pct) }}% · latency saving {{ "%.1f"|format(r.recommended.latency_saving_pct) }}% · final validation <strong>{{ "passed" if r.recommended.validated else "not passed" }}</strong>{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}</p>
 {% else %}<p>Keep the whole team.{% if r.recommended.note %} ({{ r.recommended.note }}){% endif %}</p>{% endif %}
+{% if r.recommended.search_quality_delta %}<p class="meta">On the search tasks: quality delta {{ r.recommended.search_quality_delta|ci }}.</p>{% endif %}
+</section>
+
+<section id="accuracy">
+<h2>How sure this is</h2>
+<ul>{% for line in accuracy_lines %}<li>{{ line }}</li>{% endfor %}</ul>
 </section>
 
 <section id="findings">
@@ -74,14 +80,14 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 <table>
 <p class="meta">Baseline quality {{ "%.3f"|format(quality_base) }}. "Without it" is the quality of the team with that agent removed.</p>
 <table>
-<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Trials</th><th>Notes</th></tr>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>{{ "Cost" if unit == "cost" else "Token" }} change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Tasks / runs</th><th>Notes</th></tr>
 {% for f in r.findings %}
 {% set s = per_1k(f|saving) %}
 <tr><td>{{ f.agent_id }}</td><td><span class="pill v-{{ f.verdict.value }}">{{ f.verdict|verdict }}</span></td>
 <td class="num">{{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }}</td>
 <td class="num">{{ f.quality_delta|ci }}</td><td class="num">{{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }}</td>
 <td class="num">{{ s|usd if s is not none else "n/a" }}</td><td class="num">{{ f.audit_cost_usd|usd }}</td>
-<td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_trials }}</td>
+<td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_tasks }} / {{ f.n_trials }}</td>
 <td>{{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }}</td></tr>
 {% endfor %}
 </table>

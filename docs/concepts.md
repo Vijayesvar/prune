@@ -32,11 +32,26 @@ cheaper team. It is on the scale of your quality score (usually 0 to 1). Removin
 | **improves** | CI lower bound above 0 and all constraints pass: quality goes *up* without the agent |
 | **safe to cut** | CI lower bound above `-margin` and all constraints pass |
 | **keep** | CI upper bound below `-margin` (clearly worse), or a constraint clearly fails |
-| **not enough evidence** | none of the above after `max_repeats`, or the budget ran out |
+| **not enough evidence** | none of the above after `max_repeats`, fewer than `min_tasks` tasks (default 20), or the budget ran out |
 | **not removable** | protected, calls a side-effect tool, or removing it would disconnect the workflow |
 | **never ran** | made no model or tool call in any baseline run. Found from the traces alone; Prune does not test removing it, because cutting an agent that never runs saves nothing today. Check the team routes work to it, or delete it as dead code |
 
-`confidence` (default 0.90) sets the interval width.
+`confidence` (default 0.90) is for the audit as a whole. Each agent's interval is wider: with
+k agents tested it uses `1 - (1 - confidence) / k` (5 agents at 90% means 98% each), so that all
+the verdicts together are wrong no more than about 10% of the time.
+
+When every task scores exactly the same with and without an agent, the interval is not zero-width:
+20 unchanged tasks cannot rule out a drop of up to 15 points (an agent may matter on a kind of task
+that happened not to come up). Below 30 tasks the interval is a BCa bootstrap, which is wider and
+more accurate on small samples than the plain one. See [accuracy](accuracy.md).
+
+## Held-out tasks
+
+With 30 or more tasks, Prune sets aside 20% of them (at least 10), chosen by `seed` and spread
+across tags, before the search starts. Leave-one-out, adaptive repeats and the combination search
+use only the other 80%. The recommended cut is then tested once, at `max_repeats`, against a fresh
+baseline on the held-out tasks, and only a pass there recommends it. With fewer than 30 tasks
+nothing is held out, and the report says the cut was not validated on held-out tasks.
 
 The optional cheaper-model test (`downgrade` in `prune.yaml`) uses the same rules on a team where
 one agent runs on a cheaper model instead of being removed: **safe to downgrade** when the lower

@@ -34,8 +34,12 @@ def _ctx():
     return RunContext(tools=ToolRegistry("t", FixtureStore()), usage=UsageCollector(Pricer()), timeout_s=60)
 
 
-def _audit(cfg, adapter, target, tmp_path, n=6):
-    cfg = cfg.model_copy(update={"experiment": cfg.experiment.model_copy(update={"bootstrap_resamples": 1000})})
+def _audit(cfg, adapter, target, tmp_path, n=29, margin=0.2):
+    # 29 tasks: under the 30 needed for a held-out check, so the search tasks are reused for the
+    # final check. A deterministic fake team on 29 tasks can rule out a drop of ~15 points, hence
+    # the 20-point margin.
+    exp = cfg.experiment.model_copy(update={"bootstrap_resamples": 1000, "equivalence_margin": margin})
+    cfg = cfg.model_copy(update={"experiment": exp})
     tasks = load_jsonl(cfg.resolve(cfg.dataset.path))[:n]
     return asyncio.run(Audit(config=cfg, adapter=adapter, target=target, tasks=tasks,
                              store=Store(tmp_path / "s.sqlite")).run())
@@ -80,9 +84,9 @@ def test_crewai_audit_and_yaml(crew_example, tmp_path):
 
     cfg, mod = crew_example
     ad = CrewAIAdapter(cfg.workflow)
-    result = _audit(cfg, ad, mod.build_crew, tmp_path, n=4)
+    result = _audit(cfg, ad, mod.build_crew, tmp_path, n=20, margin=0.25)  # CrewAI is slow per task
     assert result.finding("critic").verdict is Verdict.SAFE_TO_CUT
-    assert result.finding("tester").verdict is Verdict.KEEP
+    assert not result.finding("tester").verdict.is_cuttable  # worth 0.2: too close to the margin to call
     assert result.recommended.removed == frozenset({"critic"})
     files = ad.slim_outputs(cfg, result)
     assert "critic:" not in files["agents.yaml"] and "critique:" not in files["tasks.yaml"]

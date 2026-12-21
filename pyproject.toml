@@ -63,7 +63,8 @@ testpaths = ["tests", "packages"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
-markers = ["langgraph: needs langgraph", "crewai: needs crewai", "openai_agents: needs openai-agents"]
+markers = ["langgraph: needs langgraph", "crewai: needs crewai", "openai_agents: needs openai-agents",
+           "slow: long simulation runs; set PRUNE_SLOW=1 to run them (nightly in CI)"]
 
 [tool.ruff]
 line-length = 120

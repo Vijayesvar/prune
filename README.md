@@ -23,22 +23,32 @@ The clone is only for the example team; on your own project, `pip install prune-
 `prune init` are all you need.
 
 The support example runs on Prune's built-in fake model provider, so it costs nothing and
-needs no API key. In about two seconds you get:
+needs no API key. In about 15 seconds you get:
 
 ```
-Prune audit: team
-┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Agent          ┃ Verdict       ┃      Quality delta [CI] ┃ Cost saving ┃ Share ┃ Notes                                    ┃
-┡━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ manager        │ not removable │                     n/a │         n/a │    7% │ manager is protected                     │
-│ researcher     │ keep          │ -0.300 [-0.300, -0.300] │       33.1% │   33% │                                          │
-│ policy_checker │ keep          │ +0.000 [+0.000, +0.000] │       13.9% │   14% │ breaks constraints: policy_violation     │
-│ writer         │ not removable │                     n/a │         n/a │   22% │ writer calls tools with side effects     │
-│                │               │                         │             │       │ (set allow_side_effect_removal: true)    │
-│ reviewer       │ safe to cut   │ +0.000 [+0.000, +0.000] │       24.6% │   25% │                                          │
-└────────────────┴───────────────┴─────────────────────────┴─────────────┴───────┴──────────────────────────────────────────┘
-Recommended cut: remove reviewer -> 24.6% cost saving, quality +0.000 [+0.000, +0.000] (validated)
-Simulated spend: $1.40 (fake provider, nothing charged)
+Prune audit: support_team
+┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Agent          ┃ Verdict       ┃      Quality delta [CI] ┃ Cost saving ┃ Share ┃ Tasks / runs ┃ Notes                     ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ manager        │ not removable │                     n/a │         n/a │    7% │              │ manager is protected      │
+│ researcher     │ keep          │ -0.300 [-0.317, -0.283] │       33.1% │   33% │    240 / 480 │                           │
+│ policy_checker │ keep          │ +0.000 [-0.017, +0.017] │       13.9% │   14% │    240 / 480 │ breaks constraints:       │
+│                │               │                         │             │       │              │ policy_violation          │
+│ writer         │ not removable │                     n/a │         n/a │   22% │              │ writer calls tools with   │
+│                │               │                         │             │       │              │ side effects (set         │
+│                │               │                         │             │       │              │ allow_side_effect_remova… │
+│                │               │                         │             │       │              │ true)                     │
+│ reviewer       │ safe to cut   │ +0.000 [-0.017, +0.017] │       24.6% │   25% │    240 / 480 │                           │
+└────────────────┴───────────────┴─────────────────────────┴─────────────┴───────┴──────────────┴───────────────────────────┘
+Ranges are 96.7% intervals; margin ±5 points. Tasks / runs per agent.
+Recommended cut: remove reviewer -> 24.6% cost saving, quality +0.000 [-0.050, +0.050] on 60 held-out tasks (validated)
+  On the search tasks: quality +0.000 [-0.017, +0.017]
+Tasks: 240 tasks for the search and 60 held out for the final check. Each verdict needs at least 20 tasks.
+3 agents tested; each verdict uses a 96.7% range so the audit as a whole is 90%. Margin: a drop of up to 5 points counts as
+no change.
+With 240 tasks, Prune can rule out a drop of about 1.7 points, inside your 5-point margin.
+Prune only tests the tasks you gave it. Agents that matter for other kinds of request may still be needed.
+Simulated spend: $9.26 (fake provider, nothing charged)
 ```
 
 (The fake provider prices its simulated tokens like a real model so the cost maths can be tested.)
@@ -130,7 +140,8 @@ audit costs (all seven audits together: $0.35):
 ## Results on the three examples (simulated)
 
 All three run on the fake provider (simulated tokens and prices, nothing charged), so the numbers
-are exact and reproducible. Full method and tables: [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
+are exact and reproducible. Since 0.4.0 each example has 300 tasks and a 5-point margin: its
+simulated team has no noise, and that many tasks are needed to confirm a cut on held-out tasks. Full method and tables: [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
 
 | Example | Framework | Agents | Cut | Cost saving | Quality change |
 |---|---|---|---|---|---|
@@ -161,6 +172,20 @@ Set `PRUNE_EXAMPLE_BASE_URL` to use any OpenAI-compatible server instead, such a
 isolated Python process with a time limit. Results from the free open-model run are in
 [`docs/benchmarks.md`](https://github.com/Vijayesvar/prune/blob/main/docs/benchmarks.md).
 
+## How often it is wrong
+
+Measured by simulation over 200 seeds (50 tasks, noisy scores, 2-point margin), run nightly in CI:
+
+| Planted agent | Wrong answer | Measured |
+|---|---|---|
+| Does nothing | kept | 0.0% |
+| Needed on 10% of tasks | called safe to cut | 1.0% |
+| 5 that do nothing + 1 needed | needed agent in the recommended cut | 0.0% |
+
+The target is 10% or less across a whole audit. Prune gets there with a minimum of 20 tasks per
+verdict, held-out tasks for the final check and wider intervals when it tests many agents, so on
+few tasks it says "not enough evidence" more often. See [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md).
+
 ## In CI
 
 ```yaml
@@ -179,7 +204,7 @@ CLI is complete without it. Follow [issue #2](https://github.com/Vijayesvar/prun
 
 ## Docs
 
-Quickstart, concepts, adapters, datasets and replay, scoring and calibration, CI, the planned
+Quickstart, concepts, [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md), adapters, datasets and replay, scoring and calibration, CI, the planned
 hosted app and FAQ live in [`docs/`](https://github.com/Vijayesvar/prune/tree/main/docs/) (`mkdocs serve` to browse).
 
 ## Development

@@ -23,6 +23,7 @@ from prune_core.config import BUILTIN_CONSTRAINT_METRICS, PruneConfig
 from prune_core.cost import Pricer, pricer_from_overrides
 from prune_core.mocking import FixtureStore, Mode, ToolRegistry
 from prune_core.models import (
+    Accuracy,
     AgentFinding,
     AuditResult,
     BaselineSummary,
@@ -39,7 +40,14 @@ from prune_core.models import (
 )
 from prune_core.scoring import Scorer, build_scorer, get_field
 from prune_core.scoring.judge import JudgeClient, load_calibration
-from prune_core.stats import Comparison, compare, correlation, task_variance
+from prune_core.stats import (
+    Comparison,
+    compare,
+    correlation,
+    per_test_confidence,
+    task_variance,
+    zero_variance_halfwidth,
+)
 from prune_core.store import Store
 from prune_core.testing.fake_llm import FAKE_MODEL
 
@@ -48,6 +56,52 @@ Progress = Callable[[str, int, int], None]
 
 #: Above this share of failed baseline runs the audit stops before testing any agent.
 BASELINE_FAILURE_LIMIT = 0.5
+#: Below this many tasks nothing is held out and the final check reuses the search tasks.
+HOLDOUT_MIN_TOTAL = 30
+HOLDOUT_SHARE = 0.2
+HOLDOUT_MIN = 10
+#: Above this share of tasks scoring differently between repeats of the full team, warn.
+NOISY_TASK_LIMIT = 0.10
+
+
+def split_tasks(tasks: list[Task], seed: int) -> tuple[list[Task], list[Task]]:
+    """Split tasks once, by seed, into search tasks and held-out tasks for the final check.
+
+    With fewer than :data:`HOLDOUT_MIN_TOTAL` tasks nothing is held out. Otherwise 20% (at
+    least :data:`HOLDOUT_MIN`) is held out, drawn evenly across tags so both sets keep the
+    same mix of kinds of task.
+    """
+    if len(tasks) < HOLDOUT_MIN_TOTAL:
+        return list(tasks), []
+    n_hold = max(math.ceil(HOLDOUT_SHARE * len(tasks)), HOLDOUT_MIN)
+    rng = random.Random(f"{seed}|holdout")
+    groups: dict[str, list[str]] = defaultdict(list)
+    for t in sorted(tasks, key=lambda t: t.id):
+        groups[t.tags[0] if t.tags else ""].append(t.id)
+    for ids in groups.values():
+        rng.shuffle(ids)
+    order: list[str] = []
+    queues = [groups[k] for k in sorted(groups)]
+    while any(queues):
+        for q in queues:
+            if q:
+                order.append(q.pop())
+    held = set(order[:n_hold])
+    return [t for t in tasks if t.id not in held], [t for t in tasks if t.id in held]
+
+
+def detectable_drop(n_tasks: int, confidence: float, noise_sd: float | None = None, repeats: int = 1) -> float:
+    """The smallest quality drop ``n_tasks`` tasks can rule out at ``confidence``.
+
+    With a measured spread of scores between repeats of the same task, the paired interval
+    half-width; before any runs (or with no spread), the bound for when every task is unchanged.
+    """
+    if noise_sd:
+        from statistics import NormalDist
+        z = NormalDist().inv_cdf(1 - (1 - confidence) / 2)
+        noisy = z * math.sqrt(2.0 / max(repeats, 1)) * noise_sd / math.sqrt(max(n_tasks, 1))
+        return max(noisy, zero_variance_halfwidth(n_tasks, confidence))
+    return zero_variance_halfwidth(n_tasks, confidence)
 
 class AuditCrash(Exception):
     """Raised by tests to simulate a crash mid-audit."""
@@ -70,6 +124,10 @@ class Plan:
     downgrade_runs: int = 0
     """Runs for the cheaper-model test (at most; agents that are cut or never ran are skipped)."""
     max_downgrade_adaptive_runs: int = 0
+    n_holdout: int = 0
+    per_agent_confidence: float = 0.9
+    margin: float = 0.02
+    detectable_drop: float | None = None
 
     @property
     def min_runs(self) -> int:
@@ -146,6 +204,9 @@ class Audit:
     warnings: list[str] = field(default_factory=list, init=False)
     _failed_validation: set[frozenset[str]] = field(default_factory=set, init=False)
     _never_ran: set[str] = field(default_factory=set, init=False)
+    _conf: float = field(default=0.9, init=False)
+    """Confidence of each comparison in the search (Bonferroni over the agents tested)."""
+    _agents_tested: int = field(default=0, init=False)
 
     def __post_init__(self) -> None:
         exp = self.config.experiment
@@ -169,6 +230,9 @@ class Audit:
         ).hexdigest()[:16]
         self.fixtures = FixtureStore(self.store.fixtures())
         self._tasks = {t.id: t for t in self.tasks}
+        self.search_tasks, self.holdout_tasks = split_tasks(self.tasks, self.exp.seed)
+        self._search_ids = {t.id for t in self.search_tasks}
+        self._conf = self.exp.confidence
         self._variants: dict[str, _VariantState] = {}
         self._spent_trials = 0.0
         self._est_per_trial = 0.0
@@ -381,7 +445,7 @@ class Audit:
                       label: str = "") -> None:
         """Make sure every task has at least ``repeats`` trials for this variant."""
         st = self._state(removed)
-        ids = task_ids if task_ids is not None else [t.id for t in self.tasks]
+        ids = task_ids if task_ids is not None else [t.id for t in self.search_tasks]
         jobs = []
         for tid in ids:
             for rep in range(repeats):
@@ -394,16 +458,26 @@ class Audit:
 
     def _complete(self, removed: frozenset[str], repeats: int) -> bool:
         counts = self._repeats_by_task(Variant.of(removed))
-        return all(counts.get(t.id, 0) >= repeats for t in self.tasks)
+        return all(counts.get(t.id, 0) >= repeats for t in self.search_tasks)
 
     def _compare(self, removed: frozenset[str]) -> Comparison:
-        base = self._trials(Variant.of())
-        var = self._trials(Variant.of(removed))
+        """Compare a variant with the full team on the search tasks (cached for the report)."""
+        base = [t for t in self._trials(Variant.of()) if t.task_id in self._search_ids]
+        var = [t for t in self._trials(Variant.of(removed)) if t.task_id in self._search_ids]
         seed = int(hashlib.sha256(f"{self.exp.seed}|{sorted(removed)}".encode()).hexdigest()[:8], 16)
-        c = compare(base, var, self.constraints, self.exp.equivalence_margin, self.exp.confidence,
-                    self.exp.bootstrap_resamples, seed)
+        c = compare(base, var, self.constraints, self.exp.equivalence_margin, self._conf,
+                    self.exp.bootstrap_resamples, seed, min_tasks=self.exp.min_tasks)
         self._comparisons[Variant.of(removed).id] = c
         return c
+
+    def _compare_holdout(self, removed: frozenset[str]) -> Comparison:
+        """One fixed test of a cut on the held-out tasks, at the audit-wide confidence."""
+        held = {t.id for t in self.holdout_tasks}
+        base = [t for t in self._trials(Variant.of()) if t.task_id in held]
+        var = [t for t in self._trials(Variant.of(removed)) if t.task_id in held]
+        seed = int(hashlib.sha256(f"{self.exp.seed}|holdout|{sorted(removed)}".encode()).hexdigest()[:8], 16)
+        return compare(base, var, self.constraints, self.exp.equivalence_margin, self.exp.confidence,
+                       self.exp.bootstrap_resamples, seed, min_tasks=min(self.exp.min_tasks, len(held)))
 
     async def _adaptive(self, sets: list[frozenset[str]]) -> dict[frozenset[str], Comparison]:
         """Compare variants and add repeats where verdicts are insufficient (spec 10.1 step 3)."""
@@ -421,7 +495,7 @@ class Audit:
                 counts = self._repeats_by_task(v)
                 var_trials = self._trials(v) + self._trials(base_v)
                 variances = task_variance(var_trials)
-                candidates = [t.id for t in self.tasks if counts.get(t.id, 0) < self.exp.max_repeats]
+                candidates = [t.id for t in self.search_tasks if counts.get(t.id, 0) < self.exp.max_repeats]
                 if not candidates:
                     continue
                 candidates.sort(key=lambda k: variances.get(k, 0.0), reverse=True)
@@ -453,7 +527,8 @@ class Audit:
         """
         wf = self.discover()
         removable, not_rem = self._removable(wf)
-        n = len(self.tasks)
+        n = len(self.search_tasks)
+        n_hold = len(self.holdout_tasks)
         mn, mx = self.exp.min_repeats, self.exp.max_repeats
         k = len(removable)
         combos = max(0, min(self.exp.max_combination_size, k) - 1) * k
@@ -472,9 +547,30 @@ class Audit:
             baseline_runs=n * mn, leave_one_out_runs=k * n * mn,
             max_adaptive_runs=(k + 1) * n * (mx - mn),
             max_combination_runs=0 if self.quick else combos * n * mx,
-            max_validation_runs=0 if self.quick else 2 * n * mx,
+            max_validation_runs=0 if self.quick else 2 * (n_hold or n) * mx,
             cost_per_run=cost, cached_runs=self.store.count_trials(self.config_hash),
+            n_holdout=n_hold, per_agent_confidence=per_test_confidence(self.exp.confidence, k),
+            margin=self.exp.equivalence_margin,
+            detectable_drop=self._detectable(per_test_confidence(self.exp.confidence, k)),
         )
+
+    def _noise(self) -> tuple[float | None, float | None, int]:
+        """(spread of scores between repeats, share of tasks whose score changed, repeats) on the
+        full team's search tasks; ``None`` before any task has two repeats."""
+        by_task: dict[str, list[float]] = defaultdict(list)
+        for t in self._trials(Variant.of()):
+            if t.task_id in self._search_ids:
+                by_task[t.task_id].append(t.quality)
+        multi = [v for v in by_task.values() if len(v) > 1]
+        if not multi:
+            return None, None, 1
+        sd = math.sqrt(float(np.mean([np.var(v, ddof=1) for v in multi])))
+        changed = sum(1 for v in multi if max(v) - min(v) > 1e-9) / len(multi)
+        return sd, changed, min(len(v) for v in multi)
+
+    def _detectable(self, confidence: float) -> float:
+        sd, _, reps = self._noise()
+        return detectable_drop(len(self.search_tasks), confidence, sd, reps)
 
     def _removable(self, wf: Workflow) -> tuple[list[str], dict[str, list[str]]]:
         removable: list[str] = []
@@ -519,10 +615,12 @@ class Audit:
         self._never_ran = set() if self.baseline_failed else set(self._unused(removable, base_trials))
         self._never_ran |= set(self.trace_idle) & set(removable)
         singles = [frozenset({a}) for a in removable if a not in self._never_ran]
+        self._agents_tested = len(singles)
+        self._conf = per_test_confidence(self.exp.confidence, len(singles))
         loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
         for s in ([] if self.baseline_failed else singles):
             st = self._state(s)
-            for t in self.tasks:
+            for t in self.search_tasks:
                 for rep in range(mn):
                     loo_jobs.append((st, t, rep, "replay"))
         await self._run_jobs(loo_jobs, "leave-one-out")
@@ -637,7 +735,7 @@ class Audit:
         jobs: list[tuple[_VariantState, Task, int, Mode]] = []
         for k in keys:
             st = self._state(k)
-            for t in self.tasks:
+            for t in self.search_tasks:
                 for rep in range(self.exp.min_repeats):
                     jobs.append((st, t, rep, "replay"))
         await self._run_jobs(jobs, "cheaper models")
@@ -701,6 +799,10 @@ class Audit:
 
     def _insufficient_reason(self, c: Comparison) -> str:
         """Why a comparison is inconclusive: the quality interval, or a constraint not shown to hold."""
+        too_few = getattr(c, "too_few", None)
+        if too_few:
+            return (f"{too_few}: Prune needs at least {c.min_tasks} tasks to call an agent safe to cut "
+                    "(experiment.min_tasks)")
         unsure = [r.metric for r in c.constraints if not r.passed]
         if c.quality is not None and c.quality.low > -self.exp.equivalence_margin and unsure:
             return "quality holds, but not shown to stay within: " + ", ".join(unsure)
@@ -858,7 +960,7 @@ class Audit:
             token_saving_pct=-(c.tokens.point) if c.tokens is not None else 0.0,
             latency_saving_pct=-(c.latency.point) if c.latency is not None else 0.0,
             passes_constraints=all(r.passed for r in c.constraints),
-            validated=validated, verdict=c.verdict, note=note,
+            validated=validated, verdict=c.verdict, note=note, n_tasks=c.n_tasks, n_trials=c.n_trials,
         )
 
     def _refresh(self, cs: CutSet) -> CutSet:
@@ -922,9 +1024,20 @@ class Audit:
         return cut, tested
 
     async def _validate(self, cut: list[str]) -> CutSet:
-        """Final validation with ``max_repeats`` (spec 10.1 step 6)."""
+        """Final check of the recommended cut (spec 10.1 step 6).
+
+        With held-out tasks: one fixed test, at ``max_repeats``, of the cut and a fresh baseline
+        on tasks the search never saw. Only a pass there recommends the cut. Without them (fewer
+        than 30 tasks): the search tasks again at ``max_repeats``, dropping the last agent added
+        until a cut passes, and the result says it was not checked on held-out tasks.
+        """
+        if not cut:
+            return CutSet(removed=frozenset(), validated=False, note=self._nothing_note())
+        if self.holdout_tasks:
+            return await self._validate_holdout(frozenset(cut))
         cut = list(cut)
         mx = self.exp.max_repeats
+        unheld = f"not validated on held-out tasks (fewer than {HOLDOUT_MIN_TOTAL} tasks)"
         while cut:
             removed = frozenset(cut)
             await self._ensure(frozenset(), mx, label="validation (baseline)")
@@ -933,14 +1046,45 @@ class Audit:
                 return self._cutset(removed, validated=False, note="not validated: budget reached")
             c = self._compare(removed)
             if c.verdict.is_cuttable:
-                return self._cutset(removed, validated=True)
+                return self._cutset(removed, validated=True, note=unheld)
             self._failed_validation.add(removed)
             cut.pop()
+        return CutSet(removed=frozenset(), validated=False, note=self._nothing_note())
+
+    def _nothing_note(self) -> str:
         failed = sorted({a for r in self._failed_validation for a in r})
         note = "nothing can be cut"
         if failed:
             note += f"; removing {', '.join(failed)} looked safe but failed final validation with more repeats"
-        return CutSet(removed=frozenset(), validated=False, note=note)
+        return note
+
+    async def _validate_holdout(self, removed: frozenset[str]) -> CutSet:
+        ids = [t.id for t in self.holdout_tasks]
+        mx = self.exp.max_repeats
+        await self._ensure(frozenset(), mx, ids, label="held-out check (baseline)")
+        await self._ensure(removed, mx, ids, label="held-out check")
+        search = self._comparisons.get(Variant.of(removed).id) or self._compare(removed)
+        if self.budget_stopped:
+            return CutSet(removed=frozenset(), note="not validated: budget reached before the held-out check",
+                          search_quality_delta=search.quality)
+        c = self._compare_holdout(removed)
+        names = ", ".join(sorted(removed))
+        if c.verdict.is_cuttable:
+            return CutSet(
+                removed=removed, quality_delta=c.quality,
+                cost_saving_pct=-(c.cost.point) if c.cost is not None else 0.0,
+                token_saving_pct=-(c.tokens.point) if c.tokens is not None else 0.0,
+                latency_saving_pct=-(c.latency.point) if c.latency is not None else 0.0,
+                passes_constraints=all(r.passed for r in c.constraints), validated=True, verdict=c.verdict,
+                holdout=True, n_tasks=c.n_tasks, n_trials=c.n_trials, search_quality_delta=search.quality,
+                note=f"checked on {c.n_tasks} held-out tasks the search never used")
+        self._failed_validation.add(removed)
+        why = self._insufficient_reason(c) if c.verdict is Verdict.INSUFFICIENT else (
+            "breaks constraints: " + ", ".join(c.breaches) if c.breaches else "quality dropped")
+        return CutSet(removed=frozenset(), validated=False, holdout=True, n_tasks=c.n_tasks, n_trials=c.n_trials,
+                      quality_delta=c.quality, search_quality_delta=search.quality,
+                      note=f"nothing recommended: removing {names} looked safe on the {search.n_tasks} search "
+                           f"tasks but was not confirmed on {c.n_tasks} held-out tasks ({why})")
 
     # ------------------------------------------------------------------ result
 
@@ -990,9 +1134,26 @@ class Audit:
         if self.judge is not None:
             agreement = load_calibration(self.calibration_path())
             if agreement is None:
-                warnings.append("LLM judge not calibrated: run `prune calibrate`")
+                warnings.append("LLM judge not calibrated: run `prune calibrate` and check its disagreements "
+                                "before trusting verdicts that rest on the judge")
             elif agreement < 0.8:
                 warnings.append(f"low judge agreement: {agreement:.0%} (under 80%)")
+            judge_model = self.config.scoring.judge.model
+            agent_models = {c.model for t in base for c in t.calls}
+            if judge_model and any(self._same_model(m, judge_model) for m in agent_models):
+                warnings.append(f"the judge ({judge_model}) is the same model as one of your agents, so it may "
+                                "favour that agent's style of answer. Use a different judge model if you can")
+        sd, noisy_share, _ = self._noise()
+        if noisy_share is not None and noisy_share > NOISY_TASK_LIMIT:
+            warnings.append(f"your scorer or agents are noisy: {noisy_share:.0%} of tasks scored differently "
+                            "between repeats of the full team, so verdicts need more runs (raise "
+                            "experiment.max_repeats)")
+        accuracy = Accuracy(
+            n_search_tasks=len(self.search_tasks), n_holdout_tasks=len(self.holdout_tasks),
+            agents_tested=self._agents_tested, confidence=self.exp.confidence, per_agent_confidence=self._conf,
+            margin=self.exp.equivalence_margin, min_tasks=self.exp.min_tasks,
+            detectable_drop=self._detectable(self._conf) if self.search_tasks else None,
+            noisy_task_share=noisy_share)
         all_trials = self.store.trials(self.config_hash)
         spend = sum(t.cost_usd for t in all_trials)
         used_models = {c.model for t in all_trials for c in t.calls}
@@ -1029,6 +1190,7 @@ class Audit:
             baseline_failed=self.baseline_failed,
             judge_agreement=agreement,
             fixture_miss_rates=miss_rates,
+            accuracy=accuracy,
         )
 
     def calibration_path(self) -> Path:

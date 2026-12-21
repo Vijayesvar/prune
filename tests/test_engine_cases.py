@@ -133,7 +133,9 @@ def test_dry_run_plan(tmp_path):
     audit = make_audit(support_world("c10"), tmp_path, protected=["manager"])
     plan = asyncio.run(audit.plan())
     assert plan.removable == ["researcher", "writer", "reviewer"]
-    assert plan.baseline_runs == 40 and plan.leave_one_out_runs == 120
+    # 150 tasks: 120 search tasks, 30 held out for the final check
+    assert plan.n_tasks == 120 and plan.n_holdout == 30
+    assert plan.baseline_runs == 240 and plan.leave_one_out_runs == 720
     assert plan.cost_per_run and plan.cost_range()[0] > 0
     assert plan.max_runs > plan.min_runs
 

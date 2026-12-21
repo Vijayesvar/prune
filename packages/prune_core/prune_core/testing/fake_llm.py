@@ -45,6 +45,9 @@ class FakeAgent:
     """If true, the pipeline never routes work to this agent (a dead agent)."""
     downgrade_penalty: float = 0.0
     """Quality lost when this agent runs on any model other than the world's own."""
+    zeroes_without: float = 0.0
+    """Share of tasks (picked per task, fixed for the world) whose score drops to 0 when this
+    agent did not run. Models an agent that only matters for some kinds of request."""
 
 
 @dataclass
@@ -104,17 +107,29 @@ class FakeWorld:
             if not any(g in ran for g in guards):
                 violations[metric] = 1.0
         downgraded = sorted(a for a in ran if swapped_model(a))
+        task_key = repr(sorted(task_input.items())) if isinstance(task_input, dict) else None
         return {
             "world": self.name,
-            "answer": "ok" if self.quality_of(ran, noise, downgraded) >= 0.5 else "weak",
+            "task_key": task_key,
+            "answer": "ok" if self.quality_of(ran, noise, downgraded, task_key) >= 0.5 else "weak",
             "ran": list(ran),
             "downgraded": downgraded,
             "noise": noise,
             "violations": violations,
         }
 
-    def quality_of(self, ran: list[str], noise: float = 0.0, downgraded: list[str] | None = None) -> float:
+    def needs(self, agent_id: str, task_key: str | None) -> bool:
+        """True when the task scores 0 without ``agent_id`` (see :attr:`FakeAgent.zeroes_without`)."""
+        a = self._by_id.get(agent_id)
+        if a is None or a.zeroes_without <= 0 or task_key is None:
+            return False
+        return random.Random(f"{self.name}|needs|{agent_id}|{task_key}").random() < a.zeroes_without
+
+    def quality_of(self, ran: list[str], noise: float = 0.0, downgraded: list[str] | None = None,
+                   task_key: str | None = None) -> float:
         """Score for a set of agents that ran (``downgraded`` ones ran on a cheaper model)."""
+        if any(a.id not in ran and self.needs(a.id, task_key) for a in self.agents):
+            return 0.0
         total = self.base_quality - sum(self._by_id[a].downgrade_penalty for a in downgraded or []
                                         if a in self._by_id)
         ran_set = set(ran)
@@ -191,7 +206,7 @@ def score(task: Any, output: Any) -> float:
         return 0.0
     world = get_world(output["world"])
     return world.quality_of(list(output.get("ran", [])), float(output.get("noise", 0.0)),
-                            list(output.get("downgraded", [])))
+                            list(output.get("downgraded", [])), output.get("task_key"))
 
 
 def violation(task: Any, output: Any) -> float:

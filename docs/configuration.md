@@ -46,6 +46,7 @@ experiment:
   budget_usd: 25.0
   seed: 42
   bootstrap_resamples: 10000
+  min_tasks: 20                 # never "safe to cut" on fewer tasks than this
   mocking: record_replay        # record_replay | replay | off
   allow_live_reads: false
 

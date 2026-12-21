@@ -20,7 +20,16 @@ cd examples/research_team && prune audit
 cd examples/coding_team  && prune audit
 ```
 
+The support example takes about 15 seconds. The CrewAI one takes several minutes: CrewAI adds
+overhead to each of its ~5,000 simulated runs.
+
 ## Results (Prune 0.1.0, 2026-12-19)
+
+These ran on 30, 20 and 10 tasks with Prune 0.1.0, which gave zero-width intervals when every
+task scored the same. Prune 0.4.0 would call none of these cuts on that many tasks (see
+[accuracy](accuracy.md)), so the examples now have 300 tasks and a 5-point margin. On 0.4.0 the
+support example cuts the same reviewer, 24.6% cheaper, with quality +0.000 [-0.050, +0.050] on
+60 held-out tasks.
 
 ### support_team — plain Python, 5 agents, 30 tasks
 

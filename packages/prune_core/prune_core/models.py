@@ -310,6 +310,31 @@ class CutSet(_Frozen):
     validated: bool = False
     verdict: Verdict | None = None
     note: str | None = None
+    holdout: bool = False
+    """True when the final check ran on held-out tasks the search never saw."""
+    n_tasks: int = 0
+    n_trials: int = 0
+    search_quality_delta: Interval | None = None
+    """For a cut checked on held-out tasks: its quality change on the search tasks."""
+
+
+class Accuracy(_Frozen):
+    """How much evidence the audit had and how its error rate is controlled."""
+
+    n_search_tasks: int
+    n_holdout_tasks: int = 0
+    """0 when there were too few tasks to hold any out."""
+    agents_tested: int = 0
+    confidence: float
+    """Audit-wide confidence."""
+    per_agent_confidence: float
+    """Confidence of each agent's interval (Bonferroni over the agents tested)."""
+    margin: float
+    min_tasks: int
+    detectable_drop: float | None = None
+    """The smallest quality drop the search tasks can rule out (0.10 = 10 points)."""
+    noisy_task_share: float | None = None
+    """Share of tasks whose score changed between repeats of the full team."""
 
 
 class BaselineSummary(_Frozen):
@@ -353,6 +378,7 @@ class AuditResult(_Frozen):
     judge_agreement: float | None = None
     fixture_miss_rates: dict[str, float] = Field(default_factory=dict)
     downgrades: list[DowngradeFinding] = Field(default_factory=list)
+    accuracy: Accuracy | None = None
     """Agents tried on a cheaper model (the ``downgrade`` section), one at a time."""
 
     def finding(self, agent_id: str) -> AgentFinding:

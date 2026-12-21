@@ -108,6 +108,20 @@ Design notes for the planned hosted app, which is not live (see `docs/hosted.md`
     deterministic check cannot be talked round.
 37. **Scorer weights:** trial quality is the weighted mean of the quality scorers (`weight`,
     default 1). Trials stored before weights existed keep the plain mean.
+38. **Accuracy (0.4.0):** a "safe to cut" verdict needs `min_tasks` (20) tasks; uniform deltas get
+    a rule-of-three interval (`-ln(alpha)/n` either side) instead of a zero-width one; under 30
+    tasks the quality interval is BCa. The floor applies to the quality interval only: applying it
+    to constraints would make the default failure-rate constraint unpassable below ~150 tasks.
+39. **Held-out tasks:** 20% (at least 10) set aside by seed, spread across tags, from 30 tasks up.
+    The recommended cut gets one fixed test there at `max_repeats`, no adaptive repeats and no
+    retry with a smaller cut, so repeated looks never decide the final verdict. The held-out test
+    needs `min(min_tasks, held-out size)` tasks; with the default `min_tasks` a 10-task holdout
+    would otherwise never pass. Per-agent verdicts stay those of the search tasks.
+40. **Multiple agents:** each search comparison uses Bonferroni confidence `1 - (1 - c) / k` over
+    the k agents tested; the single held-out test uses `c`. Simulated error rates are measured
+    nightly (`tests/test_accuracy.py`, `accuracy.yml`).
+41. **Bundled examples** use 300 generated tasks and a 5-point margin, so the simulated teams
+    (which have no noise) can still show a validated cut under the rules above.
 
 ## Open for Vijay (spec section 21)
 

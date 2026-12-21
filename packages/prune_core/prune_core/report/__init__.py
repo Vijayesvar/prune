@@ -158,7 +158,46 @@ def context(result: AuditResult, branding: dict[str, Any] | None = None) -> dict
         "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "brand": branding or {},
         "Verdict": Verdict,
+        "accuracy_lines": accuracy_lines(result),
     }
+
+
+LIMITS_NOTE = ("Prune only tests the tasks you gave it. Agents that matter for other kinds of request "
+               "may still be needed.")
+
+
+def evidence_line(n_tasks: int, drop: float | None, margin: float) -> str | None:
+    """'With N tasks, Prune can rule out a drop of about X points, not Y.'"""
+    if drop is None:
+        return None
+    pts, want = drop * 100, margin * 100
+    if drop > margin:
+        return (f"With {n_tasks} tasks, Prune can rule out a drop of about {pts:.0f} points, not {want:g}: "
+                f"expect 'not enough evidence' where the effect is near zero. More tasks narrow this.")
+    return (f"With {n_tasks} tasks, Prune can rule out a drop of about {pts:.1f} points, inside your "
+            f"{want:g}-point margin.")
+
+
+def accuracy_lines(result: AuditResult) -> list[str]:
+    """How much evidence the audit had and what its verdicts can claim."""
+    a = result.accuracy
+    if a is None:
+        return [LIMITS_NOTE]
+    lines = []
+    split = (f"{a.n_search_tasks} tasks for the search and {a.n_holdout_tasks} held out for the final check"
+             if a.n_holdout_tasks else
+             f"{a.n_search_tasks} tasks, none held out (30 or more are needed for a held-out check), so the "
+             "recommended cut is not validated on held-out tasks")
+    lines.append(f"Tasks: {split}. Each verdict needs at least {a.min_tasks} tasks.")
+    if a.agents_tested:
+        lines.append(f"{a.agents_tested} agent{'s' if a.agents_tested != 1 else ''} tested; each verdict uses a "
+                     f"{a.per_agent_confidence:.1%} range so the audit as a whole is {a.confidence:.0%}. "
+                     f"Margin: a drop of up to {a.margin * 100:g} points counts as no change.")
+    ev = evidence_line(a.n_search_tasks, a.detectable_drop, a.margin)
+    if ev:
+        lines.append(ev)
+    lines.append(LIMITS_NOTE)
+    return lines
 
 
 def render_markdown(result: AuditResult) -> str:

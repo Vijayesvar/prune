@@ -22,7 +22,7 @@ PRICES = PricingConfig(overrides={
 
 def _run(world: FakeWorld, tmp, downgrade: DowngradeConfig, **kw):
     cfg = make_config(world, tmp, **kw).model_copy(update={"downgrade": downgrade, "pricing": PRICES})
-    audit = Audit(config=cfg, adapter=PythonAdapter(cfg.workflow), target=factory(world), tasks=make_tasks(20),
+    audit = Audit(config=cfg, adapter=PythonAdapter(cfg.workflow), target=factory(world), tasks=make_tasks(150),
                   store=Store(tmp / "store.sqlite"))
     return asyncio.run(audit.run()), audit
 
