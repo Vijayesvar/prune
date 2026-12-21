@@ -30,6 +30,9 @@ on:
       budget:
         description: Spending cap per audit in USD, model and judge calls included; empty = each audit's default
         default: ""
+      reuse_run:
+        description: Start from the trial store of an earlier case-studies run (its run id); budget must include what that run spent
+        default: ""
       only:
         description: Run one case study only (game_builder, screenplay_writer, langgraph_supervisor, langgraph_swarm); empty = all
         default: ""
@@ -75,6 +78,7 @@ jobs:
       budget: ${{ inputs.budget }}
       part: 1
       part_minutes: ${{ inputs.part_minutes }}
+      reuse_run: ${{ inputs.reuse_run }}
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
@@ -106,6 +110,7 @@ jobs:
       budget: ${{ inputs.budget }}
       part: 1
       part_minutes: ${{ inputs.part_minutes }}
+      reuse_run: ${{ inputs.reuse_run }}
       tag: "-m2"
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

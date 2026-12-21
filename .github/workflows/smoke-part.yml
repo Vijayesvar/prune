@@ -13,7 +13,8 @@ on:
       downgrade: { type: string, required: false, default: "" }
       part: { type: number, required: true }
       part_minutes: { type: string, required: true }
-      tag: { type: string, required: false, default: "" }   # keeps artifacts apart when one run audits two models
+      tag: { type: string, required: false, default: "" }
+      reuse_run: { type: string, required: false, default: "" }   # a run id whose trial store this run starts from   # keeps artifacts apart when one run audits two models
     secrets:
       OPENAI_API_KEY: { required: false }
 
@@ -50,6 +51,18 @@ jobs:
         with:
           name: state-${{ matrix.name }}${{ inputs.tag }}
           path: ${{ matrix.dir }}/.prune
+
+      # Start from an earlier run's trial store: runs already done there are reused, not paid again.
+      # The budget still counts them, so raise it by what the earlier run spent.
+      - name: Reuse the trial store of an earlier run
+        if: inputs.part == 1 && inputs.reuse_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.reuse_run }}" -R "${{ github.repository }}" -n "smoke-${{ matrix.name }}${{ inputs.tag }}" -D "$RUNNER_TEMP/reuse"
+          mkdir -p "${{ matrix.dir }}/.prune"
+          cp "$RUNNER_TEMP/reuse/store.sqlite" "${{ matrix.dir }}/.prune/store.sqlite"
+          echo "Reusing trials from run ${{ inputs.reuse_run }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Decide whether to run
         id: go
