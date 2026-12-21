@@ -141,7 +141,7 @@ reached its cap. Runs: examples
 [50614598677](https://github.com/Vijayesvar/prune/actions/runs/50614598677); reruns with stricter scoring for the game builder
 [50619474600](https://github.com/Vijayesvar/prune/actions/runs/50619474600) and the plain-Python support team
 [50619478719](https://github.com/Vijayesvar/prune/actions/runs/50619478719). The three public
-templates are described in [`case-studies/`](../case-studies/README.md).
+templates are described in [`case-studies/`](https://github.com/Vijayesvar/prune/blob/main/case-studies/README.md).
 
 | Audit | Scored by | Quality: full team → after the cut (change, 90% interval) | Recommended cut | Cost change | Audit cost |
 |---|---|---|---|---|---|
@@ -182,7 +182,7 @@ The headline cuts do not rest on the LLM judge: the coding team is scored by uni
 supervisor by exact answers, and the game builder mostly by running the game (weight 2 of 3).
 
 **No human check yet.** A first comparison of 20 pairs (full team against the team without one
-agent, in random order, built by [`scripts/judge_pairs.py`](../scripts/judge_pairs.py)) was
+agent, in random order, built by [`scripts/judge_pairs.py`](https://github.com/Vijayesvar/prune/blob/main/scripts/judge_pairs.py)) was
 scored by a second model, Claude, not by a person. It agreed with the judge on 15 of 20, but it
 is not counted as evidence, for two reasons:
 
@@ -193,7 +193,7 @@ is not counted as evidence, for two reasons:
   answer.
 
 No human check has been done. The pair builder now hides those fields, and the game rubric is
-stricter, so a later check can start from [`scripts/judge_pairs.py`](../scripts/judge_pairs.py).
+stricter, so a later check can start from [`scripts/judge_pairs.py`](https://github.com/Vijayesvar/prune/blob/main/scripts/judge_pairs.py).
 
 ## Cheaper models: gpt-4o to gpt-4o-mini (2026-12-20)
 
