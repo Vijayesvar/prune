@@ -1,4 +1,4 @@
-"""SQLite run cache: trials, fixtures and judge results (spec 10.2)."""
+"""SQLite run cache: trials, fixtures and judge results."""
 
 from __future__ import annotations
 

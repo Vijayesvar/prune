@@ -1,4 +1,4 @@
-"""Loading and validating ``prune.yaml`` (spec section 6).
+"""Loading and validating ``prune.yaml``.
 
 Validation errors are reported with the line number of the offending key.
 """

@@ -1,4 +1,4 @@
-"""Paired bootstrap statistics and verdicts (spec section 11).
+"""Paired bootstrap statistics and verdicts.
 
 All comparisons are paired by task: per-task means over repeats are compared between
 baseline and variant, and tasks are resampled with replacement.
@@ -265,7 +265,7 @@ def too_few_tasks(n_tasks: int, min_tasks: int) -> str | None:
 
 def decide(quality: Interval | None, constraints: list[ConstraintResult], margin: float,
            n_tasks: int | None = None, min_tasks: int = 0) -> Verdict:
-    """Apply the verdict table of spec 11.4.
+    """Apply the verdict table.
 
     With fewer than ``min_tasks`` tasks a variant is never called safe to cut or an
     improvement: it can still be kept when it clearly hurts.

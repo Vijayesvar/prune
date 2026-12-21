@@ -1,0 +1,22 @@
+name: Accuracy report
+description: A verdict was wrong, for example an agent called safe to cut that your team needed.
+labels: [accuracy]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What was wrong
+      options: ["Called safe to cut, but it was needed", "Kept, but it did nothing", "Screen said no change, but it mattered", "Other"]
+    validations: {required: true}
+  - type: textarea
+    id: details
+    attributes: {label: What you saw, description: "The verdict lines, and how you found out it was wrong."}
+    validations: {required: true}
+  - type: textarea
+    id: setup
+    attributes: {label: Setup, description: "Number of tasks, scorer type, margin, repeats, model. Attach results.json if you can (remove anything private)."}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Prune version}
+    validations: {required: true}

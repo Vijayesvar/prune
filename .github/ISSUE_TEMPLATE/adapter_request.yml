@@ -1,0 +1,15 @@
+name: Adapter request
+description: Ask for support for another agent framework.
+labels: [adapter]
+body:
+  - type: input
+    id: framework
+    attributes: {label: Framework, description: "Name and a link"}
+    validations: {required: true}
+  - type: textarea
+    id: team
+    attributes: {label: How a team is built, description: "A short code sample that builds a team with it."}
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes: {label: Why the plain Python adapter is not enough}

@@ -1,4 +1,4 @@
-"""Core data models for Prune (spec section 5).
+"""Core data models for Prune.
 
 Every model is frozen except run-time accumulators. ``AuditResult`` is the
 contract written to ``results.json``; its JSON Schema is published at
@@ -26,7 +26,7 @@ class _Frozen(BaseModel):
 
 
 class Verdict(StrEnum):
-    """Outcome of removing an agent (spec section 11)."""
+    """Outcome of removing an agent."""
 
     IMPROVES = "improves"
     SAFE_TO_CUT = "safe_to_cut"

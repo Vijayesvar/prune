@@ -1,4 +1,4 @@
-"""OpenAI Agents SDK adapter for Prune (spec 7.5). ``target`` returns the starting ``Agent``."""
+"""OpenAI Agents SDK adapter for Prune. ``target`` returns the starting ``Agent``."""
 
 from __future__ import annotations
 

@@ -23,7 +23,7 @@ openai_agents = "prune_openai_agents:OpenAIAgentsAdapter"
 
 [project.urls]
 Homepage = "https://prune-agents.vercel.app"
-Documentation = "https://github.com/Vijayesvar/prune/tree/main/docs"
+Documentation = "https://vijayesvar.github.io/prune/"
 Source = "https://github.com/Vijayesvar/prune"
 Issues = "https://github.com/Vijayesvar/prune/issues"
 

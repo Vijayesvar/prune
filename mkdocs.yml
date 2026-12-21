@@ -1,5 +1,6 @@
 site_name: Prune
 site_description: Find the agents your multi-agent system does not need.
+site_url: https://vijayesvar.github.io/prune/
 repo_url: https://github.com/Vijayesvar/prune
 edit_uri: edit/main/docs/
 theme:
@@ -27,4 +28,5 @@ nav:
   - Hosted app: hosted.md
   - FAQ: faq.md
   - Benchmarks: benchmarks.md
+  - Stability: stability.md
   - Design decisions: decisions.md

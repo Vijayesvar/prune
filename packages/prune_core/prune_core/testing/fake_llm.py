@@ -1,4 +1,4 @@
-"""Deterministic fake model provider for tests and examples (spec section 18.1).
+"""Deterministic fake model provider for tests and examples.
 
 A :class:`FakeWorld` describes fake agents: how much each adds to the answer, which
 agent can cover for it, how many tokens it uses and how noisy it is. Fake clients

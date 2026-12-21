@@ -1,4 +1,4 @@
-"""Write a patch removing nodes from the user's graph module with libcst (spec 13)."""
+"""Write a patch removing nodes from the user's graph module with libcst."""
 
 from __future__ import annotations
 

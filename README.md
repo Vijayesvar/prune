@@ -260,8 +260,16 @@ CLI is complete without it. Follow [issue #2](https://github.com/Vijayesvar/prun
 
 ## Docs
 
-Quickstart, concepts, [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md), adapters, datasets and replay, scoring and calibration, CI, the planned
-hosted app and FAQ live in [`docs/`](https://github.com/Vijayesvar/prune/tree/main/docs/) (`mkdocs serve` to browse).
+Read the docs at **[vijayesvar.github.io/prune](https://vijayesvar.github.io/prune/)**: quickstart,
+concepts, [accuracy](https://vijayesvar.github.io/prune/accuracy/), adapters, datasets and replay,
+scoring and calibration, CI, [stability](https://vijayesvar.github.io/prune/stability/) and the FAQ.
+The source is in [`docs/`](docs/) (`mkdocs serve` to browse locally).
+
+## Who built this
+
+Prune is built by Vijay ([GitHub](https://github.com/Vijayesvar),
+[X](https://x.com/Vijay_Nishanth7)). Questions and wrong verdicts are welcome as
+[issues](https://github.com/Vijayesvar/prune/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Development
 
