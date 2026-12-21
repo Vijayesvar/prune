@@ -234,10 +234,15 @@ class Screen:
 
         never = set(a._unused(removable, base)) | (set(self.trace_idle) & set(removable))
         singles = [ag for ag in removable if ag not in never]
+        skipped: dict[str, set[str]] = {}
+        for ag in singles:
+            skipped[ag] = await a._verified_skips(ag, list(refs), None)
         jobs: list[tuple[_VariantState, Task, int, Mode]] = []
         for ag in singles:
             st = a._state(frozenset({ag}))
             for tid in refs:
+                if tid in skipped[ag]:
+                    continue
                 for rep in range(sc.variant_repeats):
                     jobs.append((st, a._tasks[tid], rep, "replay"))
         await a._run_jobs(jobs, "without each agent")
@@ -262,7 +267,7 @@ class Screen:
             changed: list[str] = []
             agree: list[float] = []
             for tid, f in floor_t.items():
-                v = var.get(tid) or []
+                v = [f] * sc.variant_repeats if tid in skipped.get(ag, ()) else (var.get(tid) or [])
                 if len(v) < sc.variant_repeats:
                     continue
                 mean_v = sum(v) / len(v)
@@ -277,6 +282,9 @@ class Screen:
                 reasons.append(f"ran on {len(deltas)} of {len(floor_t)} inputs")
             if (msg := too_few_tasks(len(deltas), sc.min_inputs)) and verdict is ScreenVerdict.UNCLEAR:
                 reasons.append(msg.replace("tasks", "inputs"))
+            if skipped.get(ag):
+                reasons.append(f"{len(skipped[ag])} inputs counted as unchanged without running: it never ran on "
+                               "them in the full team (checked on 3 inputs first)")
             if changed:
                 reasons.append(f"changed the answer every time on {len(changed)} input(s) where the full team "
                                "was consistent")

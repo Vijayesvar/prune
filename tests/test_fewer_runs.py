@@ -73,3 +73,18 @@ def test_dry_run_shows_possible_saving(tmp_path):
                   store=Store(tmp_path / "p.sqlite"))
     plan = asyncio.run(audit.plan())
     assert plan.max_early_saved_runs > 0
+
+
+def test_screen_skips_inputs_the_agent_never_ran_on(tmp_path):
+    from prune_core.models import ScreenVerdict
+
+    from tests.helpers import make_screen
+
+    world = FakeWorld("few-screen", [FakeAgent("lead", 0.3), FakeAgent("rare", 0.0, routed_share=0.3),
+                                     FakeAgent("writer", 0.3)], base_quality=0.3)
+    sc = make_screen(world, tmp_path, n_inputs=30, protected=["lead"])
+    res = asyncio.run(sc.run())
+    rare = next(f for f in res.findings if f.agent_id == "rare")
+    assert rare.verdict is ScreenVerdict.NO_CHANGE_SEEN
+    assert any("counted as unchanged" in r for r in rare.reasons)
+    assert rare.runs < 30 * 3
