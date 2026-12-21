@@ -32,7 +32,7 @@ Prune audit: support_team
 ┃ Agent          ┃ Verdict       ┃      Quality delta [CI] ┃ Cost saving ┃ Share ┃ Tasks / runs ┃ Notes                     ┃
 ┡━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 │ manager        │ not removable │                     n/a │         n/a │    7% │              │ manager is protected      │
-│ researcher     │ keep          │ -0.300 [-0.317, -0.283] │       33.1% │   33% │    240 / 480 │                           │
+│ researcher     │ keep          │ -0.300 [-0.368, -0.232] │       33.1% │   33% │     60 / 120 │                           │
 │ policy_checker │ keep          │ +0.000 [-0.017, +0.017] │       13.9% │   14% │    240 / 480 │ breaks constraints:       │
 │                │               │                         │             │       │              │ policy_violation          │
 │ writer         │ not removable │                     n/a │         n/a │   22% │              │ writer calls tools with   │
@@ -48,8 +48,11 @@ Tasks: 240 tasks for the search and 60 held out for the final check. Each verdic
 3 agents tested; each verdict uses a 96.7% range so the audit as a whole is 90%. Margin: a drop of up to 5 points counts as
 no change.
 With 240 tasks, Prune can rule out a drop of about 1.7 points, inside your 5-point margin.
+360 runs saved.
+Stopped early because the agent clearly matters: researcher after 60 tasks. Testing only stops early toward
+keep, never toward safe to cut.
 Prune only tests the tasks you gave it. Agents that matter for other kinds of request may still be needed.
-Simulated spend: $9.26 (fake provider, nothing charged)
+Simulated spend: $8.15 (fake provider, nothing charged); 360 runs saved
 ```
 
 (The fake provider prices its simulated tokens like a real model so the cost maths can be tested.)
@@ -228,7 +231,7 @@ Measured by simulation over 200 seeds (50 tasks, noisy scores, 2-point margin), 
 
 | Planted agent | Wrong answer | Target | Measured |
 |---|---|---|---|
-| Does nothing | kept | ≤ 10% | 0.0% |
+| Does nothing | kept | ≤ 10% | 0.5% |
 | Needed on 10% of tasks | called safe to cut | ≤ 10% | 0.5% |
 | 5 that do nothing + 1 needed | needed agent in the recommended cut | ≤ 10% | 0.0% |
 

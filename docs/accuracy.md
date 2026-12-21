@@ -14,15 +14,15 @@ Measured on Prune 0.4.0, 2026-12-21. Wrong cuts:
 
 | Planted agent | Wrong answer | Target | Measured | All verdicts over 200 runs |
 |---|---|---|---|---|
-| Does nothing | kept | ≤ 10% | **0.0%** | safe to cut 158, improves 11, not enough evidence 31 |
-| Needed on 10% of tasks (score drops to 0 there) | called safe to cut | ≤ 10% | **0.5%** | keep 134, not enough evidence 65, safe to cut 1 |
-| 5 that do nothing + 1 needed on 10% of tasks | needed agent in the recommended cut | ≤ 10% | **0.0%** | cut sizes: none 20, one 21, two 46, three 113 |
+| Does nothing | kept | ≤ 10% | **0.5%** | safe to cut 157, improves 11, not enough evidence 31, keep 1 |
+| Needed on 10% of tasks (score drops to 0 there) | called safe to cut | ≤ 10% | **0.5%** | keep 137, not enough evidence 62, safe to cut 1 |
+| 5 that do nothing + 1 needed on 10% of tasks | needed agent in the recommended cut | ≤ 10% | **0.0%** | cut sizes: none 20, one 21, two 47, three 112 |
 
 Missed savings, same team of 5 useless agents and 1 needed:
 
 | Recommended cut | Target | Measured | Cut sizes over 200 runs |
 |---|---|---|---|
-| At least one useless agent, 50 tasks | ≥ 80% | **90.0%** | none 20, one 21, two 46, three 113 |
+| At least one useless agent, 50 tasks | ≥ 80% | **90.0%** | none 20, one 21, two 47, three 112 |
 | All 5 useless agents, 50 tasks | report only | 0.0% | a cut holds at most `max_combination_size` (3) agents |
 | At least one useless agent, 20 tasks | report only | 51.5% | none 97, one 50, two 24, three 29 |
 
