@@ -39,6 +39,39 @@ def zero_variance_halfwidth(n: int, confidence: float) -> float:
     return -math.log(alpha) / max(n, 1)
 
 
+HOLDOUT_SHARE = 0.2
+"""At least this share of tasks is held out, when holding out is worth it."""
+HOLDOUT_MAX_SHARE = 0.3
+"""Never hold out more than this share: the search keeps most of the tasks."""
+
+
+def holdout_needed(margin: float, confidence: float) -> int:
+    """The fewest held-out tasks that could ever confirm a cut within ``margin``.
+
+    The size where the bound for every task being unchanged, :func:`zero_variance_halfwidth`,
+    fits inside the margin: about 150 tasks for a 2-point margin and 60 for 5 points at 90%.
+    """
+    if margin <= 0:
+        return 10**9
+    n = max(1, math.ceil(-math.log((1.0 - confidence) / 2.0) / margin))
+    while zero_variance_halfwidth(n, confidence) >= margin:
+        n += 1
+    return n
+
+
+def holdout_size(n_tasks: int, margin: float, confidence: float, min_tasks: int) -> int:
+    """How many tasks to hold out for the final check; 0 means none.
+
+    Hold out ``max(holdout_needed, 20% of tasks)`` only when that leaves the search at least 70%
+    of the tasks and at least ``min_tasks``. Otherwise a held-out set could not pass, and the
+    final check reruns the search tasks with more runs instead.
+    """
+    n_hold = max(holdout_needed(margin, confidence), math.ceil(HOLDOUT_SHARE * n_tasks))
+    if n_hold > HOLDOUT_MAX_SHARE * n_tasks or n_tasks - n_hold < min_tasks:
+        return 0
+    return n_hold
+
+
 def per_test_confidence(confidence: float, k: int) -> float:
     """Bonferroni: the confidence each of ``k`` tests needs so all hold together at ``confidence``."""
     return 1.0 - (1.0 - confidence) / max(k, 1)

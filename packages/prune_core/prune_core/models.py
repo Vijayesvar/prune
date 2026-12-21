@@ -324,6 +324,8 @@ class Accuracy(_Frozen):
     n_search_tasks: int
     n_holdout_tasks: int = 0
     """0 when there were too few tasks to hold any out."""
+    holdout_needed: int | None = None
+    """Held-out tasks the margin needs before a held-out check could pass."""
     agents_tested: int = 0
     confidence: float
     """Audit-wide confidence."""

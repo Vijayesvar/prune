@@ -12,6 +12,18 @@
           "title": "N Holdout Tasks",
           "type": "integer"
         },
+        "holdout_needed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Holdout Needed"
+        },
         "agents_tested": {
           "default": 0,
           "title": "Agents Tested",

@@ -26,6 +26,7 @@ The support example runs on Prune's built-in fake model provider, so it costs no
 needs no API key. In about 15 seconds you get:
 
 ```
+Final check: 60 held-out tasks (needs at least 60 for a 5-point margin).
 Prune audit: support_team
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Agent          ┃ Verdict       ┃      Quality delta [CI] ┃ Cost saving ┃ Share ┃ Tasks / runs ┃ Notes                     ┃
@@ -176,15 +177,24 @@ isolated Python process with a time limit. Results from the free open-model run 
 
 Measured by simulation over 200 seeds (50 tasks, noisy scores, 2-point margin), run nightly in CI:
 
-| Planted agent | Wrong answer | Measured |
-|---|---|---|
-| Does nothing | kept | 0.0% |
-| Needed on 10% of tasks | called safe to cut | 1.0% |
-| 5 that do nothing + 1 needed | needed agent in the recommended cut | 0.0% |
+| Planted agent | Wrong answer | Target | Measured |
+|---|---|---|---|
+| Does nothing | kept | ≤ 10% | 0.0% |
+| Needed on 10% of tasks | called safe to cut | ≤ 10% | 0.5% |
+| 5 that do nothing + 1 needed | needed agent in the recommended cut | ≤ 10% | 0.0% |
 
-The target is 10% or less across a whole audit. Prune gets there with a minimum of 20 tasks per
-verdict, held-out tasks for the final check and wider intervals when it tests many agents, so on
-few tasks it says "not enough evidence" more often. See [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md).
+And how often it finds the saving:
+
+| 5 that do nothing + 1 needed | Target | Measured |
+|---|---|---|
+| At least one useless agent cut, 50 tasks | ≥ 80% | 90.0% |
+| All 5 cut, 50 tasks | report only | 0.0% (a cut holds at most 3 agents by default, `max_combination_size`) |
+| At least one cut, 20 tasks | report only | 51.5% |
+
+Fewer tasks or a tighter margin means Prune says "not enough evidence" more often: a 2-point
+margin needs about 150 tasks before an unchanged agent can be called safe, a 5-point margin about
+60. Prune gets to 10% or less with a minimum of 20 tasks per verdict, a final check on held-out
+tasks when there are enough, and wider intervals when it tests many agents. See [accuracy](https://github.com/Vijayesvar/prune/blob/main/docs/accuracy.md).
 
 ## In CI
 

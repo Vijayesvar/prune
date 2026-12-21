@@ -140,8 +140,24 @@ def test_bonferroni_and_holdout_split():
 
     assert per_test_confidence(0.9, 5) == pytest.approx(0.98)
     tasks = [Task(id=f"t{i}", input={}, tags=("a" if i % 2 else "b",)) for i in range(50)]
-    search, held = split_tasks(tasks, 42)
+    search, held = split_tasks(tasks, 42, 10)
     assert len(held) == 10 and len(search) == 40
     assert {t.tags[0] for t in held} == {"a", "b"}
-    assert split_tasks(tasks, 42) == (search, held)  # fixed by seed
-    assert split_tasks(tasks[:29], 42) == (tasks[:29], [])
+    assert split_tasks(tasks, 42, 10) == (search, held)  # fixed by seed
+    assert split_tasks(tasks, 42, 0) == (tasks, [])
+
+
+def test_holdout_is_only_as_big_as_can_pass():
+    from prune_core.stats import holdout_needed, holdout_size, zero_variance_halfwidth
+
+    for margin in (0.02, 0.05, 0.1):
+        n = holdout_needed(margin, 0.9)
+        assert zero_variance_halfwidth(n, 0.9) < margin <= zero_variance_halfwidth(n - 1, 0.9)
+    assert holdout_needed(0.02, 0.9) == 150
+    assert holdout_needed(0.05, 0.9) == 60
+    assert holdout_size(50, 0.02, 0.9, 20) == 0
+    assert holdout_size(300, 0.05, 0.9, 20) == 60
+    assert holdout_size(600, 0.02, 0.9, 20) == 150
+    assert holdout_size(1000, 0.02, 0.9, 20) == 200  # 20% once that is more than needed
+    assert holdout_size(150, 0.1, 0.9, 20) == 30
+    assert holdout_size(40, 0.1, 0.9, 30) == 0  # would leave the search under min_tasks

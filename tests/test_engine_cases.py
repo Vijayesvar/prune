@@ -226,7 +226,7 @@ def test_single_agents_are_rechecked_after_validation(tmp_path):
     assert fresh["b"].reason is None
     audit._failed_validation.add(frozenset({"a"}))
     note = asyncio.run(audit._validate([])).note or ""
-    assert note.startswith("nothing can be cut") and "removing a looked safe" in note
+    assert note == "a looked safe to cut on its own, but removing it failed the final check"
 
 
 def test_quality_uses_scorer_weights():
@@ -340,3 +340,34 @@ def test_zero_quality_everywhere_stops_the_audit(tmp_path):
     result = asyncio.run(_audit_scoring(tmp_path, [{"name": "q", "type": "contains", "value": "zz-never-zz"}]).run())
     assert result.baseline_failed
     assert any("scored 0 on quality" in w for w in result.warnings)
+
+
+def test_undecided_holdout_falls_back_to_the_search_tasks(tmp_path, monkeypatch):
+    """A held-out check that cannot decide does not throw the cut away (held-out fix, section 2)."""
+    from prune_core.stats import Comparison
+
+    audit = make_audit(support_world("c-hold"), tmp_path, protected=["manager"])
+    assert len(audit.holdout_tasks) == 30
+    real = audit._compare_holdout
+
+    def undecided(removed):
+        c = real(removed)
+        return Comparison(**{**c.__dict__, "verdict": Verdict.INSUFFICIENT})
+
+    monkeypatch.setattr(audit, "_compare_holdout", undecided)
+    rec = asyncio.run(audit.run()).recommended
+    assert rec.removed == frozenset({"reviewer"}) and rec.validated and not rec.holdout
+    assert rec.note == "checked with more runs on the search tasks; the held-out check had too few tasks to decide"
+
+
+def test_small_audit_holds_nothing_out_and_says_why(tmp_path):
+    from prune_core.report import final_check_line
+
+    audit = make_audit(support_world("c-small"), tmp_path, n_tasks=50, protected=["manager"])
+    assert audit.holdout_tasks == [] and len(audit.search_tasks) == 50
+    assert final_check_line(50, 0, audit.holdout_needed, 0.1) == (
+        "Final check: on the search tasks with more runs. Held-out tasks need about 30 tasks for a "
+        "10-point margin; you have 50.")
+    rec = asyncio.run(audit.run()).recommended
+    assert rec.removed == frozenset({"reviewer"}) and rec.validated
+    assert rec.note.startswith("not validated on held-out tasks (a 10-point margin needs about 30 held out")

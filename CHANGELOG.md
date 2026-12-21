@@ -12,9 +12,17 @@ tasks now say "not enough evidence" where they used to say "safe to cut".
   is never safe to cut or an improvement. When every task scores the same with and without an
   agent, the interval reaches `-ln(alpha)/n` either side (the rule of three) instead of zero
   width. Under 30 tasks the quality interval is a BCa bootstrap.
-- **Held-out tasks.** From 30 tasks, 20% (at least 10) are set aside before the search. The
-  recommended cut gets one fixed test against a fresh baseline on them, and only a pass there
-  recommends it. The report shows the search and held-out results separately.
+- **Held-out tasks, sized so they can pass.** Tasks are held out before the search only when a
+  held-out set could confirm a cut: about 150 tasks for a 2-point margin and 60 for 5 points (or
+  20% of tasks if more), and only if the search keeps 70% of the tasks and `min_tasks`. So 300
+  tasks at 5 points hold out 60, and 50 tasks at 2 points hold out none. The recommended cut gets
+  one fixed test against a fresh baseline on the held-out tasks: a pass recommends it, a clear
+  loss recommends nothing. When the held-out tasks cannot decide, or none were held out, the
+  search tasks are rerun at `max_repeats`, dropping the last-added agent until a cut passes. The
+  dry run and the start of each audit say which final check will run, and the report shows the
+  search and held-out results separately.
+- When no cut is recommended but agents looked safe on their own, the report names them ("reviewer
+  and router each looked safe to cut, but removing them together failed the final check").
 - **Many agents.** Each agent's interval uses `1 - (1 - confidence) / k` for k agents tested, so
   the audit as a whole holds at `confidence`.
 - `prune audit --dry-run` prints the smallest drop your task set can rule out.

@@ -26,6 +26,7 @@ from prune_core.report import (
     accuracy_lines,
     diff_results,
     evidence_line,
+    final_check_line,
     fmt_ci,
     hash_examples,
     load_results,
@@ -539,6 +540,9 @@ def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: b
     audit = Audit(config=cfg, adapter=adapter, target=target, tasks=tasks, store=store,
                   progress=cb if show_progress else None, resume=resume, budget_usd=budget, quick=quick,
                   trace_idle=dict(trace_idle or {}))
+    if show_progress and not quick:
+        console.print(final_check_line(len(audit.tasks), len(audit.holdout_tasks), audit.holdout_needed,
+                                       cfg.experiment.equivalence_margin))
     try:
         with prog:
             result = asyncio.run(audit.run())
@@ -575,10 +579,10 @@ def audit(
             plan = asyncio.run(a.plan())
         finally:
             store.close()
-        held = f" + {plan.n_holdout} held out for the final check" if plan.n_holdout else \
-            " (none held out: 30 or more tasks are needed for a held-out check)"
+        held = f" + {plan.n_holdout} held out for the final check" if plan.n_holdout else ""
         console.print(f"Tasks: {plan.n_tasks} for the search{held} · removable agents: {len(plan.removable)} "
                       f"({', '.join(plan.removable) or 'none'})")
+        console.print(final_check_line(plan.n_total, plan.n_holdout, plan.holdout_needed, plan.margin))
         ev = evidence_line(plan.n_tasks, plan.detectable_drop, plan.margin)
         if ev:
             console.print(ev)

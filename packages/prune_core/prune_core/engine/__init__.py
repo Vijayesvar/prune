@@ -44,6 +44,8 @@ from prune_core.stats import (
     Comparison,
     compare,
     correlation,
+    holdout_needed,
+    holdout_size,
     per_test_confidence,
     task_variance,
     zero_variance_halfwidth,
@@ -56,24 +58,17 @@ Progress = Callable[[str, int, int], None]
 
 #: Above this share of failed baseline runs the audit stops before testing any agent.
 BASELINE_FAILURE_LIMIT = 0.5
-#: Below this many tasks nothing is held out and the final check reuses the search tasks.
-HOLDOUT_MIN_TOTAL = 30
-HOLDOUT_SHARE = 0.2
-HOLDOUT_MIN = 10
 #: Above this share of tasks scoring differently between repeats of the full team, warn.
 NOISY_TASK_LIMIT = 0.10
 
 
-def split_tasks(tasks: list[Task], seed: int) -> tuple[list[Task], list[Task]]:
-    """Split tasks once, by seed, into search tasks and held-out tasks for the final check.
-
-    With fewer than :data:`HOLDOUT_MIN_TOTAL` tasks nothing is held out. Otherwise 20% (at
-    least :data:`HOLDOUT_MIN`) is held out, drawn evenly across tags so both sets keep the
-    same mix of kinds of task.
+def split_tasks(tasks: list[Task], seed: int, n_hold: int) -> tuple[list[Task], list[Task]]:
+    """Split tasks once, by seed, into search tasks and ``n_hold`` held-out tasks for the final
+    check (see :func:`~prune_core.stats.holdout_size`), drawn evenly across tags so both sets keep
+    the same mix of kinds of task.
     """
-    if len(tasks) < HOLDOUT_MIN_TOTAL:
+    if n_hold <= 0:
         return list(tasks), []
-    n_hold = max(math.ceil(HOLDOUT_SHARE * len(tasks)), HOLDOUT_MIN)
     rng = random.Random(f"{seed}|holdout")
     groups: dict[str, list[str]] = defaultdict(list)
     for t in sorted(tasks, key=lambda t: t.id):
@@ -125,6 +120,9 @@ class Plan:
     """Runs for the cheaper-model test (at most; agents that are cut or never ran are skipped)."""
     max_downgrade_adaptive_runs: int = 0
     n_holdout: int = 0
+    holdout_needed: int = 0
+    """Held-out tasks the margin needs before a held-out check could pass."""
+    n_total: int = 0
     per_agent_confidence: float = 0.9
     margin: float = 0.02
     detectable_drop: float | None = None
@@ -230,7 +228,10 @@ class Audit:
         ).hexdigest()[:16]
         self.fixtures = FixtureStore(self.store.fixtures())
         self._tasks = {t.id: t for t in self.tasks}
-        self.search_tasks, self.holdout_tasks = split_tasks(self.tasks, self.exp.seed)
+        self.holdout_needed = holdout_needed(self.exp.equivalence_margin, self.exp.confidence)
+        n_hold = holdout_size(len(self.tasks), self.exp.equivalence_margin, self.exp.confidence,
+                              self.exp.min_tasks)
+        self.search_tasks, self.holdout_tasks = split_tasks(self.tasks, self.exp.seed, n_hold)
         self._search_ids = {t.id for t in self.search_tasks}
         self._conf = self.exp.confidence
         self._variants: dict[str, _VariantState] = {}
@@ -549,7 +550,8 @@ class Audit:
             max_combination_runs=0 if self.quick else combos * n * mx,
             max_validation_runs=0 if self.quick else 2 * (n_hold or n) * mx,
             cost_per_run=cost, cached_runs=self.store.count_trials(self.config_hash),
-            n_holdout=n_hold, per_agent_confidence=per_test_confidence(self.exp.confidence, k),
+            n_holdout=n_hold, holdout_needed=self.holdout_needed, n_total=len(self.tasks),
+            per_agent_confidence=per_test_confidence(self.exp.confidence, k),
             margin=self.exp.equivalence_margin,
             detectable_drop=self._detectable(per_test_confidence(self.exp.confidence, k)),
         )
@@ -1027,17 +1029,26 @@ class Audit:
         """Final check of the recommended cut (spec 10.1 step 6).
 
         With held-out tasks: one fixed test, at ``max_repeats``, of the cut and a fresh baseline
-        on tasks the search never saw. Only a pass there recommends the cut. Without them (fewer
-        than 30 tasks): the search tasks again at ``max_repeats``, dropping the last agent added
-        until a cut passes, and the result says it was not checked on held-out tasks.
+        on tasks the search never saw. A pass recommends the cut and a clear failure recommends
+        nothing. When the held-out tasks cannot decide, or there are too few tasks to hold any
+        out (:func:`~prune_core.stats.holdout_size`): the search tasks again at ``max_repeats``,
+        dropping the last agent added until a cut passes.
         """
         if not cut:
             return CutSet(removed=frozenset(), validated=False, note=self._nothing_note())
         if self.holdout_tasks:
-            return await self._validate_holdout(frozenset(cut))
-        cut = list(cut)
+            held, undecided = await self._validate_holdout(frozenset(cut))
+            if not undecided:
+                return held
+            note = ("checked with more runs on the search tasks; the held-out check had too few tasks "
+                    "to decide")
+        else:
+            note = (f"not validated on held-out tasks (a {self.exp.equivalence_margin * 100:g}-point margin "
+                    f"needs about {self.holdout_needed} held out; you have {len(self.tasks)} tasks)")
+        return await self._validate_search(list(cut), note)
+
+    async def _validate_search(self, cut: list[str], unheld: str) -> CutSet:
         mx = self.exp.max_repeats
-        unheld = f"not validated on held-out tasks (fewer than {HOLDOUT_MIN_TOTAL} tasks)"
         while cut:
             removed = frozenset(cut)
             await self._ensure(frozenset(), mx, label="validation (baseline)")
@@ -1053,12 +1064,15 @@ class Audit:
 
     def _nothing_note(self) -> str:
         failed = sorted({a for r in self._failed_validation for a in r})
-        note = "nothing can be cut"
-        if failed:
-            note += f"; removing {', '.join(failed)} looked safe but failed final validation with more repeats"
-        return note
+        if not failed:
+            return "nothing can be cut"
+        if len(failed) == 1:
+            return f"{failed[0]} looked safe to cut on its own, but removing it failed the final check"
+        names = ", ".join(failed[:-1]) + f" and {failed[-1]}"
+        return f"{names} each looked safe to cut, but removing them together failed the final check"
 
-    async def _validate_holdout(self, removed: frozenset[str]) -> CutSet:
+    async def _validate_holdout(self, removed: frozenset[str]) -> tuple[CutSet, bool]:
+        """The held-out test; the flag is True when the held-out tasks could not decide."""
         ids = [t.id for t in self.holdout_tasks]
         mx = self.exp.max_repeats
         await self._ensure(frozenset(), mx, ids, label="held-out check (baseline)")
@@ -1066,9 +1080,11 @@ class Audit:
         search = self._comparisons.get(Variant.of(removed).id) or self._compare(removed)
         if self.budget_stopped:
             return CutSet(removed=frozenset(), note="not validated: budget reached before the held-out check",
-                          search_quality_delta=search.quality)
+                          search_quality_delta=search.quality), False
         c = self._compare_holdout(removed)
         names = ", ".join(sorted(removed))
+        if c.verdict is Verdict.INSUFFICIENT and not c.breaches:
+            return CutSet(removed=frozenset()), True
         if c.verdict.is_cuttable:
             return CutSet(
                 removed=removed, quality_delta=c.quality,
@@ -1077,14 +1093,13 @@ class Audit:
                 latency_saving_pct=-(c.latency.point) if c.latency is not None else 0.0,
                 passes_constraints=all(r.passed for r in c.constraints), validated=True, verdict=c.verdict,
                 holdout=True, n_tasks=c.n_tasks, n_trials=c.n_trials, search_quality_delta=search.quality,
-                note=f"checked on {c.n_tasks} held-out tasks the search never used")
+                note=f"checked on {c.n_tasks} held-out tasks the search never used"), False
         self._failed_validation.add(removed)
-        why = self._insufficient_reason(c) if c.verdict is Verdict.INSUFFICIENT else (
-            "breaks constraints: " + ", ".join(c.breaches) if c.breaches else "quality dropped")
+        why = "breaks constraints: " + ", ".join(c.breaches) if c.breaches else "quality dropped"
         return CutSet(removed=frozenset(), validated=False, holdout=True, n_tasks=c.n_tasks, n_trials=c.n_trials,
                       quality_delta=c.quality, search_quality_delta=search.quality,
                       note=f"nothing recommended: removing {names} looked safe on the {search.n_tasks} search "
-                           f"tasks but was not confirmed on {c.n_tasks} held-out tasks ({why})")
+                           f"tasks but failed on {c.n_tasks} held-out tasks ({why})"), False
 
     # ------------------------------------------------------------------ result
 
@@ -1150,6 +1165,7 @@ class Audit:
                             "experiment.max_repeats)")
         accuracy = Accuracy(
             n_search_tasks=len(self.search_tasks), n_holdout_tasks=len(self.holdout_tasks),
+            holdout_needed=self.holdout_needed,
             agents_tested=self._agents_tested, confidence=self.exp.confidence, per_agent_confidence=self._conf,
             margin=self.exp.equivalence_margin, min_tasks=self.exp.min_tasks,
             detectable_drop=self._detectable(self._conf) if self.search_tasks else None,

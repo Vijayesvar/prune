@@ -47,11 +47,24 @@ more accurate on small samples than the plain one. See [accuracy](accuracy.md).
 
 ## Held-out tasks
 
-With 30 or more tasks, Prune sets aside 20% of them (at least 10), chosen by `seed` and spread
-across tags, before the search starts. Leave-one-out, adaptive repeats and the combination search
-use only the other 80%. The recommended cut is then tested once, at `max_repeats`, against a fresh
-baseline on the held-out tasks, and only a pass there recommends it. With fewer than 30 tasks
-nothing is held out, and the report says the cut was not validated on held-out tasks.
+When there are enough tasks, Prune sets some aside, chosen by `seed` and spread across tags,
+before the search starts. Leave-one-out, adaptive repeats and the combination search use only the
+rest. The recommended cut is then tested once, at `max_repeats`, against a fresh baseline on the
+held-out tasks: a pass recommends it and a clear loss recommends nothing. When the held-out tasks
+cannot decide, or none were held out, the final check reruns the search tasks at `max_repeats`,
+dropping the last-added agent until a cut passes, and the report says it was not checked on
+held-out tasks.
+
+Tasks are held back only when a held-out set could actually confirm a cut. If every held-out
+task scores the same with and without the cut, the interval still reaches about `3 / n` either
+side (at 90%), so a held-out set needs about 150 tasks before it can show "no change" within a
+2-point margin, and about 60 for a 5-point margin. Prune holds out that many, or 20% of the tasks
+if that is more, but only when the search keeps at least 70% of the tasks and at least
+`min_tasks`. For example:
+
+- 50 tasks with a 2-point margin: nothing is held out (150 would be needed).
+- 300 tasks with a 5-point margin: 60 are held out and 240 used for the search.
+- 600 tasks with a 2-point margin: 150 are held out.
 
 The optional cheaper-model test (`downgrade` in `prune.yaml`) uses the same rules on a team where
 one agent runs on a cheaper model instead of being removed: **safe to downgrade** when the lower
