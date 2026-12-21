@@ -60,6 +60,16 @@ Progress = Callable[[str, int, int], None]
 BASELINE_FAILURE_LIMIT = 0.5
 #: Above this share of tasks scoring differently between repeats of the full team, warn.
 NOISY_TASK_LIMIT = 0.10
+#: Extra one-sided error budget for stopping an agent early toward keep, split by Bonferroni over
+#: the interim looks and the agents tested. A useless agent can be wrongly kept at most this much
+#: more often; stopping is never allowed toward safe to cut.
+EARLY_STOP_ALPHA = 0.01
+#: Interim looks during leave-one-out, as shares of the search tasks.
+EARLY_LOOKS = (0.25, 0.5)
+#: No interim look on fewer tasks than this.
+EARLY_MIN_TASKS = 10
+#: Tasks run without an agent to check that its removal leaves outputs identical where it never ran.
+SKIP_CHECKS = 3
 
 
 def split_tasks(tasks: list[Task], seed: int, n_hold: int) -> tuple[list[Task], list[Task]]:
@@ -116,6 +126,8 @@ class Plan:
     max_validation_runs: int
     cost_per_run: float | None
     cached_runs: int
+    max_early_saved_runs: int = 0
+    """Leave-one-out runs saved if every agent clearly matters at the first interim look."""
     downgrade_runs: int = 0
     """Runs for the cheaper-model test (at most; agents that are cut or never ran are skipped)."""
     max_downgrade_adaptive_runs: int = 0
@@ -205,6 +217,11 @@ class Audit:
     _conf: float = field(default=0.9, init=False)
     """Confidence of each comparison in the search (Bonferroni over the agents tested)."""
     _agents_tested: int = field(default=0, init=False)
+    _early: dict[str, int] = field(default_factory=dict, init=False)
+    """Agent -> tasks run before leave-one-out stopped early toward keep."""
+    _skipped: dict[str, set[str]] = field(default_factory=dict, init=False)
+    """Agent -> search tasks counted as unchanged because the agent never ran on them."""
+    runs_saved: int = field(default=0, init=False)
 
     def __post_init__(self) -> None:
         exp = self.config.experiment
@@ -297,7 +314,7 @@ class Audit:
 
     def _load_spend(self) -> None:
         trials = self.store.trials(self.config_hash)
-        self._spent_trials = sum(t.cost_usd for t in trials)
+        self._spent_trials = sum(t.cost_usd for t in trials if not t.copied_from_baseline)
         base = [t for t in trials if t.variant_id == Variant.of().id]
         self._base_cost = sum(t.cost_usd for t in base)
         self._base_n = len(base)
@@ -496,7 +513,9 @@ class Audit:
                 counts = self._repeats_by_task(v)
                 var_trials = self._trials(v) + self._trials(base_v)
                 variances = task_variance(var_trials)
-                candidates = [t.id for t in self.search_tasks if counts.get(t.id, 0) < self.exp.max_repeats]
+                skipped = self._skipped.get(next(iter(s)), set()) if len(s) == 1 else set()
+                candidates = [t.id for t in self.search_tasks
+                              if counts.get(t.id, 0) < self.exp.max_repeats and t.id not in skipped]
                 if not candidates:
                     continue
                 candidates.sort(key=lambda k: variances.get(k, 0.0), reverse=True)
@@ -517,6 +536,95 @@ class Audit:
             await self._run_jobs(base_jobs + jobs, "adaptive repeats")
             comps = {s: self._compare(s) for s in sets}
         return comps
+
+    def _early_looks(self) -> list[int]:
+        n = len(self.search_tasks)
+        return sorted({c for f in EARLY_LOOKS if EARLY_MIN_TASKS <= (c := math.ceil(f * n)) < n})
+
+    async def _verified_skips(self, agent: str, task_ids: list[str], copy_reps: int | None) -> set[str]:
+        """Tasks where removing ``agent`` cannot change the output, checked before it is trusted.
+
+        A task qualifies when every full-team run on it recorded calls, none by ``agent``, and all
+        gave the same output. The removal is then run on up to :data:`SKIP_CHECKS` such tasks; only
+        if each output is identical to the full team's are the others skipped. With ``copy_reps``,
+        the full team's first ``copy_reps`` trials are stored for the variant, so comparisons see an
+        unchanged task.
+        """
+        by_task: dict[str, list[Trial]] = defaultdict(list)
+        wanted = set(task_ids)
+        for t in self._trials(Variant.of()):
+            if t.task_id in wanted:
+                by_task[t.task_id].append(t)
+
+        def idle(trs: list[Trial]) -> bool:
+            outs = {json.dumps(t.output, sort_keys=True, default=str) for t in trs}
+            return bool(trs) and len(outs) == 1 and all(
+                t.error is None and t.calls and agent not in {c.agent_id for c in t.calls}
+                and not t.tools_by_agent.get(agent) for t in trs)
+
+        eligible = [tid for tid in task_ids if idle(by_task.get(tid, []))]
+        if len(eligible) <= SKIP_CHECKS:
+            return set()
+        check, rest = eligible[:SKIP_CHECKS], eligible[SKIP_CHECKS:]
+        removed = frozenset({agent})
+        st = self._state(removed)
+        await self._run_jobs([(st, self._tasks[t], 0, "replay") for t in check], "checking skips")
+        var = {t.task_id: t for t in self._trials(Variant.of(removed)) if t.repeat_index == 0}
+        base0 = {t.task_id: t for t in self._trials(Variant.of()) if t.repeat_index == 0}
+        for tid in check:
+            v = var.get(tid)
+            if v is None or v.error is not None or v.output != base0[tid].output:
+                return set()
+        if copy_reps is not None:
+            vid = Variant.of(removed).id
+            for tid in rest:
+                for t in sorted(by_task[tid], key=lambda x: x.repeat_index)[:copy_reps]:
+                    self.store.put_trial(self.config_hash,
+                                         t.model_copy(update={"variant_id": vid, "copied_from_baseline": True}))
+        return set(rest)
+
+    async def _leave_one_out(self, singles: list[frozenset[str]], mn: int) -> None:
+        """Run each agent's removal, skipping tasks it never ran on and stopping early toward keep.
+
+        At each interim look an agent whose quality drop is clearly beyond the margin, at the
+        stricter confidence of :data:`EARLY_STOP_ALPHA`, stops: more tasks could not make it safe to
+        cut. No agent ever stops early toward safe to cut.
+        """
+        tasks = self.search_tasks
+        ids = [t.id for t in tasks]
+        n = len(tasks)
+        for s in singles:
+            agent = next(iter(s))
+            self._skipped[agent] = await self._verified_skips(agent, ids, mn)
+            self.runs_saved += len(self._skipped[agent]) * mn
+        looks = self._early_looks()
+        conf = 1.0 - 2.0 * EARLY_STOP_ALPHA / (max(1, len(looks)) * max(1, len(singles)))
+        active, start = list(singles), 0
+        for cp in [*looks, n]:
+            jobs: list[tuple[_VariantState, Task, int, Mode]] = []
+            for s in active:
+                st = self._state(s)
+                skip = self._skipped[next(iter(s))]
+                jobs += [(st, t, rep, "replay") for t in tasks[start:cp] if t.id not in skip for rep in range(mn)]
+            await self._run_jobs(jobs, "leave-one-out")
+            start = cp
+            if cp == n or self.budget_stopped or self.cancel.cancelled:
+                break
+            still = []
+            for s in active:
+                agent = next(iter(s))
+                var = self._trials(Variant.of(s))
+                done = {t.task_id for t in var}
+                base = [t for t in self._trials(Variant.of()) if t.task_id in done]
+                c = compare(base, var, self.constraints, self.exp.equivalence_margin, conf,
+                            self.exp.bootstrap_resamples, self.exp.seed, outputs=False)
+                if c.quality is not None and c.quality.high < -self.exp.equivalence_margin:
+                    self._early[agent] = cp
+                    left = [t for t in tasks[cp:] if t.id not in self._skipped[agent]]
+                    self.runs_saved += len(left) * mn
+                else:
+                    still.append(s)
+            active = still
 
     # ------------------------------------------------------------------ plan
 
@@ -549,6 +657,7 @@ class Audit:
             max_adaptive_runs=(k + 1) * n * (mx - mn),
             max_combination_runs=0 if self.quick else combos * n * mx,
             max_validation_runs=0 if self.quick else 2 * (n_hold or n) * mx,
+            max_early_saved_runs=k * (n - looks[0]) * mn if (looks := self._early_looks()) else 0,
             cost_per_run=cost, cached_runs=self.store.count_trials(self.config_hash),
             n_holdout=n_hold, holdout_needed=self.holdout_needed, n_total=len(self.tasks),
             per_agent_confidence=per_test_confidence(self.exp.confidence, k),
@@ -619,13 +728,8 @@ class Audit:
         singles = [frozenset({a}) for a in removable if a not in self._never_ran]
         self._agents_tested = len(singles)
         self._conf = per_test_confidence(self.exp.confidence, len(singles))
-        loo_jobs: list[tuple[_VariantState, Task, int, Mode]] = []
-        for s in ([] if self.baseline_failed else singles):
-            st = self._state(s)
-            for t in self.search_tasks:
-                for rep in range(mn):
-                    loo_jobs.append((st, t, rep, "replay"))
-        await self._run_jobs(loo_jobs, "leave-one-out")
+        if not self.baseline_failed:
+            await self._leave_one_out(singles, mn)
 
         # 3. Adaptive repeats
         baseline_ok = self._complete(frozenset(), mn) and not self.baseline_failed
@@ -746,7 +850,7 @@ class Audit:
         for (a, target), k in zip(todo, keys, strict=True):
             trials = self._trials(Variant.of(k))
             base: dict[str, Any] = dict(agent_id=a, to_model=target, from_models=used.get(a, []),
-                        audit_cost_usd=sum(t.cost_usd for t in trials))
+                        audit_cost_usd=sum(t.cost_usd for t in trials if not t.copied_from_baseline))
             mine = [c for t in trials for c in t.calls if c.agent_id == a]
             c = comps.get(k)
             if not trials or c is None:
@@ -908,7 +1012,7 @@ class Audit:
                 constraint_breaches=c.breaches, n_tasks=c.n_tasks, n_trials=c.n_trials,
                 cost_share=share.get(a, 0.0), fixture_miss_rate=c.fixture_miss_rate,
                 low_confidence=c.low_confidence, worst_tasks=self._with_inputs(c),
-                audit_cost_usd=sum(t.cost_usd for t in self._trials(Variant.of(s))),
+                audit_cost_usd=sum(t.cost_usd for t in self._trials(Variant.of(s)) if not t.copied_from_baseline),
             ))
         return out
 
@@ -1171,12 +1275,16 @@ class Audit:
             detectable_drop=self._detectable(self._conf) if self.search_tasks else None,
             noisy_task_share=noisy_share)
         all_trials = self.store.trials(self.config_hash)
-        spend = sum(t.cost_usd for t in all_trials)
+        spend = sum(t.cost_usd for t in all_trials if not t.copied_from_baseline)
         used_models = {c.model for t in all_trials for c in t.calls}
         judge_fake = self.judge is None or self.config.scoring.judge.provider == "fake" \
             or bool(os.environ.get("PRUNE_FAKE_JUDGE"))
         simulated = bool(used_models) and used_models <= {FAKE_MODEL} and judge_fake
+        findings = [f.model_copy(update={"stopped_early_after": self._early.get(f.agent_id),
+                                         "unchanged_tasks": len(self._skipped.get(f.agent_id, ()))})
+                    for f in findings]
         return AuditResult(
+            runs_saved=self.runs_saved,
             workflow=wf,
             config_hash=self.config_hash,
             baseline=summary,

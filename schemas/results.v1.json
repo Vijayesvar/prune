@@ -196,6 +196,23 @@
           "default": 0.0,
           "title": "Audit Cost Usd",
           "type": "number"
+        },
+        "stopped_early_after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stopped Early After"
+        },
+        "unchanged_tasks": {
+          "default": 0,
+          "title": "Unchanged Tasks",
+          "type": "integer"
         }
       },
       "required": [
@@ -775,6 +792,11 @@
       "additionalProperties": true,
       "title": "Settings",
       "type": "object"
+    },
+    "runs_saved": {
+      "default": 0,
+      "title": "Runs Saved",
+      "type": "integer"
     },
     "warnings": {
       "items": {

@@ -214,7 +214,25 @@ def accuracy_lines(result: AuditResult) -> list[str]:
         need5 = holdout_needed(0.05, a.confidence)
         lines.append(f"Nothing was called safe to cut. For a 2-point margin Prune needs about {need2} tasks; "
                      f"for 5 points, about {need5}.")
+    lines.extend(savings_lines(result))
     lines.append(LIMITS_NOTE)
+    return lines
+
+
+def savings_lines(result: AuditResult) -> list[str]:
+    """Runs the audit did not need, and why."""
+    if not result.runs_saved:
+        return []
+    lines = [f"{result.runs_saved} runs saved."]
+    early = [f"{f.agent_id} after {f.stopped_early_after} tasks" for f in result.findings
+             if f.stopped_early_after is not None]
+    if early:
+        lines.append("Stopped early because the agent clearly matters: " + ", ".join(early)
+                     + ". Testing only stops early toward keep, never toward safe to cut.")
+    for f in result.findings:
+        if f.unchanged_tasks:
+            lines.append(f"{f.agent_id}: {f.unchanged_tasks} tasks counted as unchanged without running, because "
+                         "it never ran on them in the full team (checked on 3 tasks first).")
     return lines
 
 

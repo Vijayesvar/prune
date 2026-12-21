@@ -179,6 +179,9 @@ class Trial(_Frozen):
     tool_calls: int = 0
     fixture_misses: int = 0
     tools_by_agent: dict[str, list[str]] = Field(default_factory=dict)
+    copied_from_baseline: bool = False
+    """Not run: the removed agent never ran on this task in the full team, so the full team's
+    trial stands in for it (see ``Audit._verified_skips``)."""
 
     @property
     def quality(self) -> float:
@@ -267,6 +270,10 @@ class AgentFinding(_Frozen):
     worst_tasks: list[TaskImpact] = Field(default_factory=list)
     audit_cost_usd: float = 0.0
     """What the audit spent running the team without this agent (workflow runs, not the judge)."""
+    stopped_early_after: int | None = None
+    """Tasks run before testing stopped because the agent clearly matters (``None``: not stopped)."""
+    unchanged_tasks: int = 0
+    """Tasks counted as unchanged without running: the agent never ran on them in the full team."""
 
 
 class DowngradeVerdict(StrEnum):
@@ -377,6 +384,8 @@ class AuditResult(_Frozen):
     finished_at: datetime
     prune_version: str
     settings: dict[str, Any] = Field(default_factory=dict)
+    runs_saved: int = 0
+    """Runs not needed thanks to early stopping and to tasks where an agent never ran."""
     warnings: list[str] = Field(default_factory=list)
     stopped_by_budget: bool = False
     baseline_failed: bool = False
