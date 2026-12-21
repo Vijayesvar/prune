@@ -389,3 +389,81 @@ class AuditResult(_Frozen):
             if f.agent_id == agent_id:
                 return f
         raise KeyError(agent_id)
+
+
+SCREEN_SCHEMA_VERSION = "1"
+
+
+class ScreenVerdict(StrEnum):
+    """Outcome of removing an agent in ``prune screen``, which compares outputs without labels.
+
+    These are weaker than audit verdicts on purpose: a screen never says an agent is safe to cut.
+    """
+
+    NO_CHANGE_SEEN = "no_change_seen"
+    """Without the agent the team agrees with its own answers about as often as the full team
+    agrees with itself."""
+    CHANGES_ANSWERS = "changes_answers"
+    """Without the agent the team gives different answers clearly more often."""
+    UNCLEAR = "unclear"
+    NOT_REMOVABLE = "not_removable"
+    NEVER_RAN = "never_ran"
+
+    @property
+    def label(self) -> str:
+        """The verdict as people read it."""
+        return self.value.replace("_", " ")
+
+
+class ScreenFinding(_Frozen):
+    """What removing one agent did to the team's answers."""
+
+    agent_id: str
+    verdict: ScreenVerdict
+    agreement: float | None = None
+    """Share of the team's answers without this agent that match the full team's first answer."""
+    floor: float | None = None
+    """Share of the full team's repeat answers that match its first answer, on the same inputs."""
+    delta: Interval | None = None
+    """``agreement - floor`` per input, averaged, with its confidence interval."""
+    n_inputs: int = 0
+    changed_inputs: list[str] = Field(default_factory=list)
+    """Inputs where every run without the agent differed while every repeat of the full team matched."""
+    cost_share: float | None = None
+    """This agent's share of the full team's spend (or tokens when prices are unknown)."""
+    reasons: list[str] = Field(default_factory=list)
+    runs: int = 0
+
+
+class ScreenResult(_Frozen):
+    """Written to ``screen.json`` by ``prune screen``. Never written to ``prune.lock.yaml``."""
+
+    schema_version: str = SCREEN_SCHEMA_VERSION
+    prune_version: str
+    workflow: str
+    input_source: str
+    started_at: datetime
+    finished_at: datetime
+    n_inputs: int
+    repeats: int
+    variant_repeats: int
+    margin: float
+    confidence: float
+    agreement_floor: float | None = None
+    """Share of the full team's repeat answers that match its first answer, over all inputs."""
+    findings: list[ScreenFinding] = Field(default_factory=list)
+    stopped: str | None = None
+    """Why the screen stopped before testing agents, when it did."""
+    warnings: list[str] = Field(default_factory=list)
+    limits: str = ""
+    runs: int = 0
+    spend_usd: float = 0.0
+    judge_calls: int = 0
+    rules: dict[str, int] = Field(default_factory=dict)
+    """How many comparisons each equivalence rule decided (exact, structured, judge, no_judge)."""
+    next_steps: list[str] = Field(default_factory=list)
+
+    @property
+    def no_change(self) -> list[ScreenFinding]:
+        """Agents whose removal left the answers unchanged."""
+        return [f for f in self.findings if f.verdict is ScreenVerdict.NO_CHANGE_SEEN]

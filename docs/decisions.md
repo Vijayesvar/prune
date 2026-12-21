@@ -147,3 +147,9 @@ Design notes for the planned hosted app, which is not live (see `docs/hosted.md`
 - **Accounts needed** for the steps that could not be done here: GitHub repository (Action and
   CI), PyPI trusted publishing (`publish.yml`), a model API key with a small budget (`smoke.yml`),
   Fly.io or Render for the API, Vercel for the web app, Resend for email, and Paddle or Stripe.
+
+## 43. Screen verdicts without labels
+
+`prune screen` compares each answer with the full team's first answer instead of an expected one. The full team runs 3 times per input (one reference, two to measure how often it agrees with itself) and the team without each agent runs 3 times. An agent shows **no change** when the lower end of the 90% interval of the per-input change in agreement is above -10 points and no input changed every time while the full team was consistent. It **changes answers** when the upper end is below -10 points. No Bonferroni correction: a screen verdict never leads to a cut on its own, and the audit that confirms it applies the correction.
+
+A simulation before building chose these defaults. With 30 inputs on a team that repeats its answer about 95% of the time, the mean-change rule alone reported an agent needed on 10% of inputs as unchanged in about 11% of runs. The added check for an input that changed every time brings that to about 6% and keeps a do-nothing agent reported as unchanged in about 89% of runs. Two repeats instead of three missed the do-nothing target.
