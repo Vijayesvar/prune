@@ -1,4 +1,4 @@
-"""How often Prune's verdicts are wrong, measured by simulation (spec: accuracy fixes, section 6).
+"""How often Prune's verdicts are wrong, measured by simulation.
 
 Each test plants agents with a known effect in a fake team and runs the full audit over many
 seeds. Scores are noisy, like a real scorer. The targets for wrong cuts: a useless agent is

@@ -20,7 +20,7 @@ dependencies = ["pydantic>=2.6", "numpy>=1.26", "pyyaml>=6", "jinja2>=3.1", "htt
 
 [project.urls]
 Homepage = "https://prune-agents.vercel.app"
-Documentation = "https://github.com/Vijayesvar/prune/tree/main/docs"
+Documentation = "https://vijayesvar.github.io/prune/"
 Source = "https://github.com/Vijayesvar/prune"
 Issues = "https://github.com/Vijayesvar/prune/issues"
 

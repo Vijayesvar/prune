@@ -1,4 +1,4 @@
-"""Scorers and constraint metrics (spec 8.2, 8.3). Every scorer returns 0..1 per trial."""
+"""Scorers and constraint metrics. Every scorer returns 0..1 per trial."""
 
 from __future__ import annotations
 

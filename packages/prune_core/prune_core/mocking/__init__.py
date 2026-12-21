@@ -1,4 +1,4 @@
-"""Record and replay of tool calls (spec section 9).
+"""Record and replay of tool calls.
 
 Tools are wrapped with :func:`tool` (or called through :func:`call_tool`). Outside an
 audit the wrapper calls straight through. Inside an audit the current

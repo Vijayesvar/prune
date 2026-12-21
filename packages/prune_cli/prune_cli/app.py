@@ -1,4 +1,4 @@
-"""Prune command-line interface (spec section 14).
+"""Prune command-line interface.
 
 Exit codes: 0 success, 1 user or config error, 2 budget stopped the audit,
 3 ``check`` found something to act on.

@@ -1,0 +1,19 @@
+name: Bug
+description: Something in Prune does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "The command you ran and what it printed."}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What you expected}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Prune version, description: "Output of prune --version"}
+    validations: {required: true}
+  - type: input
+    id: framework
+    attributes: {label: Framework and version, description: "For example langgraph 0.4.1, or plain Python"}

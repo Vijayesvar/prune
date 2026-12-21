@@ -1,4 +1,4 @@
-"""Spec section 18.2 required cases on the fake provider."""
+"""Required engine cases on the fake provider."""
 
 from __future__ import annotations
 
@@ -343,7 +343,7 @@ def test_zero_quality_everywhere_stops_the_audit(tmp_path):
 
 
 def test_undecided_holdout_falls_back_to_the_search_tasks(tmp_path, monkeypatch):
-    """A held-out check that cannot decide does not throw the cut away (held-out fix, section 2)."""
+    """A held-out check that cannot decide does not throw the cut away."""
     from prune_core.stats import Comparison
 
     audit = make_audit(support_world("c-hold"), tmp_path, protected=["manager"])

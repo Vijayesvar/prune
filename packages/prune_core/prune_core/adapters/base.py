@@ -1,4 +1,4 @@
-"""Adapter protocol, run context, usage collection and graph rewiring (spec section 7)."""
+"""Adapter protocol, run context, usage collection and graph rewiring."""
 
 from __future__ import annotations
 
@@ -282,7 +282,7 @@ def _reaches_end(edges: list[tuple[str, str]], entry: str, nodes: set[str]) -> b
 def default_validate_removal(
     workflow: Workflow, removed: frozenset[str], allow_side_effect_removal: bool = False
 ) -> list[str]:
-    """Shared removal rules every adapter follows (spec 7.1)."""
+    """Shared removal rules every adapter follows."""
     reasons: list[str] = []
     ids = set(workflow.agent_ids)
     unknown = removed - ids

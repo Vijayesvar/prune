@@ -1,4 +1,4 @@
-"""Test task loading and sampling (spec 8.1)."""
+"""Test task loading and sampling."""
 
 from __future__ import annotations
 

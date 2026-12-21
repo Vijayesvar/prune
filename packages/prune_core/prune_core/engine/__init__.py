@@ -1,4 +1,4 @@
-"""Experiment planner and runner (spec section 10)."""
+"""Experiment planner and runner."""
 
 from __future__ import annotations
 
@@ -498,7 +498,7 @@ class Audit:
                        self.exp.bootstrap_resamples, seed, min_tasks=min(self.exp.min_tasks, len(held)))
 
     async def _adaptive(self, sets: list[frozenset[str]]) -> dict[frozenset[str], Comparison]:
-        """Compare variants and add repeats where verdicts are insufficient (spec 10.1 step 3)."""
+        """Compare variants and add repeats where verdicts are insufficient."""
         base_v = Variant.of()
         comps = {s: self._compare(s) for s in sets}
         while not self.budget_stopped and not self.cancel.cancelled:
@@ -629,7 +629,7 @@ class Audit:
     # ------------------------------------------------------------------ plan
 
     async def plan(self) -> Plan:
-        """Count planned runs and estimate cost (spec 10.2 ``--dry-run``).
+        """Count planned runs and estimate cost.
 
         When no baseline trial is stored yet, one baseline trial is run to measure cost;
         it is stored and reused by the real audit.
@@ -1092,7 +1092,7 @@ class Audit:
 
     async def _greedy(self, cuttable: list[AgentFinding],
                       overlapping: list[tuple[str, str]]) -> tuple[list[str], list[CutSet]]:
-        """Greedy combination search (spec 10.1 step 5)."""
+        """Greedy combination search."""
         def saving(f: AgentFinding) -> float:
             ci = f.cost_delta if f.cost_delta is not None else f.token_delta
             return -ci.point if ci is not None else 0.0
@@ -1130,7 +1130,7 @@ class Audit:
         return cut, tested
 
     async def _validate(self, cut: list[str]) -> CutSet:
-        """Final check of the recommended cut (spec 10.1 step 6).
+        """Final check of the recommended cut.
 
         With held-out tasks: one fixed test, at ``max_repeats``, of the cut and a fresh baseline
         on tasks the search never saw. A pass recommends the cut and a clear failure recommends

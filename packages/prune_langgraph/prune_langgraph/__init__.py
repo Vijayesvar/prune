@@ -1,4 +1,4 @@
-"""LangGraph adapter for Prune (spec 7.3).
+"""LangGraph adapter for Prune.
 
 ``target`` is a function returning a ``StateGraph`` builder, the builder itself, or a compiled graph.
 """

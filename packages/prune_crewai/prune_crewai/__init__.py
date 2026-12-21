@@ -1,4 +1,4 @@
-"""CrewAI adapter for Prune (spec 7.4). ``target`` returns a ``Crew``."""
+"""CrewAI adapter for Prune. ``target`` returns a ``Crew``."""
 
 from __future__ import annotations
 

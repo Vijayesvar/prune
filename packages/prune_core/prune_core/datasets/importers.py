@@ -1,4 +1,4 @@
-"""Turn exported traces into tasks and tool fixtures (spec 8.1).
+"""Turn exported traces into tasks and tool fixtures.
 
 Supported: LangSmith datasets or run exports (JSON list), OpenTelemetry / OpenInference
 JSON as exported from Arize Phoenix, and Opik dataset exports.

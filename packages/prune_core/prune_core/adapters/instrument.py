@@ -1,4 +1,4 @@
-"""Usage capture for the OpenAI, Anthropic and LiteLLM clients (spec 7.2).
+"""Usage capture for the OpenAI, Anthropic and LiteLLM clients.
 
 :func:`instrument_clients` wraps the clients' create methods once per process. The
 wrappers read token usage from responses and record it into the running trial's

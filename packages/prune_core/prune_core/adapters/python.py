@@ -1,4 +1,4 @@
-"""Generic Python adapter (spec 7.2): works with any framework.
+"""Generic Python adapter: works with any framework.
 
 The user supplies ``def build(excluded: set[str]) -> Callable[[dict], Any]`` and lists
 the agents in ``prune.yaml``. Without ``edges`` the agents form a pipeline in the

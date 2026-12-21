@@ -1,4 +1,4 @@
-"""Report writers: Markdown, self-contained HTML, results.json and the lock file (spec 13)."""
+"""Report writers: Markdown, self-contained HTML, results.json and the lock file."""
 
 from __future__ import annotations
 

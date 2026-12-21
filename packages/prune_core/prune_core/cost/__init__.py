@@ -1,4 +1,4 @@
-"""Pricing table and cost math (spec section 12)."""
+"""Pricing table and cost math."""
 
 from __future__ import annotations
 

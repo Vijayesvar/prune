@@ -1,4 +1,4 @@
-"""LLM judge scorers, judge caching and calibration (spec 8.2)."""
+"""LLM judge scorers, judge caching and calibration."""
 
 from __future__ import annotations
 
