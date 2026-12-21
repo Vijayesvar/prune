@@ -151,6 +151,31 @@ class Screen:
             out[tid].append(1.0 if eq.same else 0.0)
         return out
 
+    async def estimate(self) -> tuple[int, float | None]:
+        """``(planned runs, cost per run)``. Runs one full-team trial to measure cost when none is
+        stored; it is kept and reused by :meth:`run` when ``resume`` is set."""
+        a = self.audit
+        wf = a.discover()
+        removable, _ = a._removable(wf)
+        k = len([x for x in removable if x not in self.trace_idle])
+        n = len(self.tasks)
+        a._load_spend()
+        if a._est_per_trial == 0 and self.tasks:
+            a._semaphore = asyncio.Semaphore(1)
+            await a._run_one(a._state(frozenset()), self.tasks[0], 0, a._mode(0, True, self.tasks[0]))
+        cost = a._est_per_trial if a._est_per_trial > 0 else None
+        return n * self.sc.repeats + k * n * self.sc.variant_repeats, cost
+
+    def reference_outputs(self) -> list[dict[str, Any]]:
+        """Each input with the full team's first answer, for ``prune promote``."""
+        runs = self._by_task(frozenset())
+        out = []
+        for t in self.tasks:
+            first = runs.get(t.id, {}).get(0)
+            if first is not None and first.error is None:
+                out.append({"id": t.id, "input": t.input, "output": first.output})
+        return out
+
     # ------------------------------------------------------------------ run
 
     async def run(self) -> ScreenResult:
@@ -262,7 +287,4 @@ class Screen:
                 changed_inputs=changed[:10], cost_share=share.get(ag), reasons=reasons,
                 runs=sum(len(r) for r in runs.values()),
             ))
-        if self.rules.get("no_judge"):
-            warnings.append(f"{self.rules['no_judge']} comparisons found different outputs with the judge off; "
-                            "each counted as a changed answer.")
         return finish(findings, floor, None, warnings)

@@ -91,6 +91,9 @@ class Task(_Frozen):
     fixtures_id: str | None = None
     reference_output: Any = None
     """Recorded original output, used by ``reference_similarity`` for replayed traces."""
+    expected_source: str | None = None
+    """Where ``expected`` came from. ``full_team_draft``: the full team's own answer, written by
+    ``prune promote`` and not yet checked by a person."""
 
 
 def variant_id_for(removed: frozenset[str]) -> str:

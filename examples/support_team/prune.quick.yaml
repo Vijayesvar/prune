@@ -1,0 +1,13 @@
+# prune quick on the support team, with Prune's fake model. No API key needed.
+# Run: prune quick -c prune.quick.yaml --traces traces/agents_sdk_gpt-4o-mini.otel.json --from otel --yes
+version: 1
+workflow:
+  adapter: python
+  target: "quick_team:build"
+  name: support_agents
+  agents: [{id: triage}, {id: researcher}, {id: writer}, {id: reviewer}]
+scoring:
+  mode: equivalence
+  equivalence: {field: said, judge: false}   # compare the team's answer; the fake model has no free text
+output:
+  dir: .prune/

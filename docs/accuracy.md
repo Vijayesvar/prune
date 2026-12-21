@@ -94,3 +94,17 @@ the report says what was achievable.
 
 Prune only tests the tasks you gave it. An agent that matters for a kind of request your tasks
 do not include can still be needed. Every report says so.
+
+## `prune screen` (no labels)
+
+Measured the same way, 200 screens per row, 30 inputs, on a noisy fake team that gives its usual
+answer on about 95% of runs (it agrees with its own first answer about 90% of the time). A screen
+verdict is weaker than an audit verdict: it never says "safe to cut".
+
+| Planted agent | Wrong answer | Target | Measured |
+|---|---|---|---|
+| Does nothing | not reported as `no change seen` | at most 20% | 9.0% |
+| Needed on 10% of inputs | reported as `no change seen` | at most 10% | 4.0% |
+| Needed on 30% of inputs | reported as `no change seen` | at most 2% | 0.0% |
+
+A team that agrees with itself less often gives more `unclear` verdicts; below 50% the screen stops.

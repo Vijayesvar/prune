@@ -485,9 +485,10 @@ def init(
                 err.print(f"[yellow]Could not list the agents yet:[/] {escape(str(e))}")
     console.print("Next steps:\n"
                   "  1. Check the target. [bold]prune discover[/] shows your agents.\n"
-                  "  2. Replace the TODO tasks, or run [bold]prune dataset import[/].\n"
-                  "  3. Run [bold]prune audit --dry-run[/] to see the run count and cost.\n"
-                  "Have traces? Run [bold]prune traces traces.json --from langsmith[/] first, free.")
+                  "  2. Have traces? Start with [bold]prune quick --traces traces.json --from langsmith[/]: dead "
+                  "agents for free, then a screen that needs no test set.\n"
+                  "  No traces? Replace the TODO tasks in evals/tasks.jsonl, then run [bold]prune screen[/] (inputs "
+                  "only) or [bold]prune audit --dry-run[/] (with expected answers).")
 
 
 @app.command()
@@ -524,14 +525,32 @@ def _print_discovery(cfg: PruneConfig) -> None:
 # ---------------------------------------------------------------- audit
 
 
+DRAFT_SOURCE = "full_team_draft"
+
+
+def _check_drafts(tasks: list[Task], accept: bool) -> str | None:
+    """Refuse a task file of unchecked ``prune promote`` drafts; the warning to report when accepted."""
+    drafts = sum(t.expected_source == DRAFT_SOURCE for t in tasks)
+    if not drafts:
+        return None
+    if drafts == len(tasks) and not accept:
+        raise _fail("every task's expected answer is an unchecked draft from prune promote (the full team's own "
+                    "answer). Check and fix them, or pass --accept-drafts to audit against them anyway.")
+    return (f"{drafts} of {len(tasks)} tasks use the full team's own answer as the expected answer (unchecked drafts"
+            + (", --accept-drafts" if drafts == len(tasks) else "") + "): verdicts measure agreement with the "
+            "full team, not correctness.")
+
+
 def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: bool = False,
-               show_progress: bool = True, trace_idle: dict[str, str] | None = None) -> tuple[AuditResult, Any]:
+               show_progress: bool = True, trace_idle: dict[str, str] | None = None,
+               accept_drafts: bool = False) -> tuple[AuditResult, Any]:
     from prune_core.engine import Audit
 
     store = _store(cfg)
     try:
         tasks = _tasks(cfg, store)
         _reject_todo_tasks(tasks)
+        draft_note = _check_drafts(tasks, accept_drafts)
         adapter, target = _adapter_and_target(cfg)
     except BaseException:
         store.close()
@@ -548,6 +567,8 @@ def _run_audit(cfg: PruneConfig, *, resume: bool, budget: float | None, quick: b
             result = asyncio.run(audit.run())
     finally:
         store.close()
+    if draft_note:
+        result = result.model_copy(update={"warnings": [*result.warnings, draft_note]})
     return result, adapter
 
 
@@ -556,6 +577,8 @@ def audit(
     config: Path = CONFIG_OPT,
     dry_run: bool = typer.Option(False, "--dry-run", help="Print planned runs and estimated cost, then exit."),
     resume: bool = typer.Option(False, "--resume", help="Skip trials already stored for this config."),
+    accept_drafts: bool = typer.Option(False, "--accept-drafts",
+                                       help="Audit a task file of unchecked prune promote drafts."),
     budget: float | None = typer.Option(None, "--budget", help="Override experiment.budget_usd."),
     out: Path | None = typer.Option(None, "--out", help="Output folder (default: output.dir/<timestamp>)."),
     traces_file: Path | None = typer.Option(None, "--traces", help="Trace export to check for dead agents "
@@ -615,7 +638,7 @@ def audit(
                                    "routing before deleting it")
         if idle:
             console.print(f"From the traces: {escape(', '.join(idle))} never ran; skipping their removal tests.")
-    result, adapter = _run_audit(cfg, resume=resume, budget=budget, trace_idle=idle)
+    result, adapter = _run_audit(cfg, resume=resume, budget=budget, trace_idle=idle, accept_drafts=accept_drafts)
     out_dir = out or _out_dir(cfg)
     paths = write_outputs(result, out_dir, list(cfg.output.formats), _slim_outputs(adapter, cfg, result))
     if trace_rep is not None:
@@ -1053,6 +1076,9 @@ def pricing_show(model: str | None = typer.Argument(None, help="Show one model."
             continue
         table.add_row(name, f"${price.input_per_mtok:.2f}", f"${price.output_per_mtok:.2f}")
     console.print(table)
+
+
+from prune_cli import ladder  # noqa: E402,F401  (registers screen, promote and quick)
 
 
 def main() -> None:
