@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+A ladder: each step gives a useful answer for less than the next one needs. Traces alone find dead
+agents for free; a screen needs only inputs; the full audit needs tasks and a scorer, and now
+helps you build both.
+
+### Added
+
+- **`prune screen`**: removes each agent and compares the team's answers with the full team's own
+  answers, so no expected answers or scorer are needed. Verdicts are `no change seen`, `changes
+  answers` and `unclear`, judged against the team's run-to-run agreement. A screen never says
+  "safe to cut" and never writes a lock file. Writes `screen.json`, `screen.html` and
+  `screen_inputs.jsonl`.
+- **`prune quick`**: the dead-agent check on your traces, then a screen of the other agents, in one
+  command, with a cost estimate and a prompt before spending.
+- **`prune promote`**: turns screened inputs and the full team's answers into draft audit tasks
+  (`expected_source: full_team_draft`). `prune audit` refuses a task file made only of drafts unless you pass
+  `--accept-drafts`.
+- **Equivalence scoring** (`scoring.mode: equivalence`): exact match after normalising, then a
+  structured comparison with `numeric_tolerance`, then an LLM judge that never sees agent names.
+- **`prune init --suggest-scorer`**: reads sample outputs and proposes a scorer (rubric draft or a
+  code stub). **`prune calibrate --interactive`**: you pick the better of two answers and Prune
+  reports how often the judge agrees.
+- `quality_without` on each finding: the team's measured quality without the agent, on the tasks
+  it was tested on.
+- Case studies on four public templates (adds the langgraph-swarm quickstart), 60 tasks each, with
+  results on gpt-4o-mini in `case-studies/results/0.5/`. The workflow can audit a second model and
+  start from an earlier run's trial store.
+- Docs site at https://vijayesvar.github.io/prune/, a [stability policy](docs/stability.md),
+  `CONTRIBUTING.md`, `SECURITY.md` and issue templates.
+
+### Changed
+
+- **Fewer runs, same guarantees.** Testing an agent stops early once it clearly matters (checked
+  at 25% and 50% of tasks, at a stricter level, toward keep only). Tasks where the full team never
+  called an agent are counted as unchanged after a check on three of them. Reports and the dry
+  run show the runs saved. Measured error rates stay inside their targets (`docs/accuracy.md`).
+- Screen accuracy is measured nightly alongside audit accuracy.
+
+### Fixed
+
+- "Quality without it" could show an impossible value, such as -0.200, for an agent whose testing
+  stopped early.
+- `prune calibrate --interactive` no longer imports `click`, which newer Typer releases do not
+  install.
+
 ## 0.4.0 (2026-12-21)
 
 Accuracy: a "safe to cut" verdict should be wrong no more than about 10% of the time across the
