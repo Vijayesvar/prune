@@ -173,6 +173,32 @@ def test_login_and_push(project, monkeypatch, tmp_path):
     assert run("push", "o/results.json").exit_code == 1
 
 
+def test_push_screen(project, monkeypatch, tmp_path):
+    from datetime import UTC, datetime
+
+    from prune_core.models import ScreenFinding, ScreenResult, ScreenVerdict
+
+    now = datetime.now(UTC)
+    screen = ScreenResult(prune_version="0.5.0", workflow="team", input_source="tasks", started_at=now,
+                          finished_at=now, n_inputs=3, repeats=2, variant_repeats=2, margin=0.1, confidence=0.9,
+                          findings=[ScreenFinding(agent_id="reviewer", verdict=ScreenVerdict.NO_CHANGE_SEEN)])
+    path = tmp_path / "screen.json"
+    path.write_text(screen.model_dump_json(), encoding="utf-8")
+    assert run("login", "--api-key", "prn_test_123", "--api-url", "http://api.test").exit_code == 0
+    sent = {}
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        sent.update(url=url, json=json)
+        return httpx.Response(201, json={"id": 3, "workflow_name": "team"})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    r = run("push", str(path), "--commit", "abc")
+    assert r.exit_code == 0 and "Uploaded screen 3" in r.output
+    assert sent["url"] == "http://api.test/v1/screens"
+    assert sent["json"]["results"]["findings"][0]["verdict"] == "no_change_seen"
+    assert sent["json"]["commit_sha"] == "abc"
+
+
 def test_pricing_commands(monkeypatch):
     assert run("pricing", "show", "gpt-4o").exit_code == 0
 
