@@ -37,7 +37,7 @@ Baseline quality is {{ "%.3f"|format(quality_base) }}. "Without it" is the quali
 |---|---|---|---|---|---|---|---|---|---|
 {% for f in r.findings %}
 {% set s = per_1k(f|saving) %}
-| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ s|usd if s is not none else "n/a" }} | {{ f.audit_cost_usd|usd }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_tasks }} / {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
+| {{ f.agent_id }} | {{ f.verdict|verdict }} | {{ "%.3f"|format(f.quality_without if f.quality_without is not none else quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }} | {{ f.quality_delta|ci }} | {{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }} | {{ s|usd if s is not none else "n/a" }} | {{ f.audit_cost_usd|usd }} | {{ "%.0f"|format(f.cost_share * 100) }}% | {{ f.n_tasks }} / {{ f.n_trials }} | {{ f.reason or "" }}{{ " (low confidence)" if f.low_confidence else "" }} |
 {% endfor %}
 {% if never_ran %}
 

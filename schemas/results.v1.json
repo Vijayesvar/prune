@@ -213,6 +213,18 @@
           "default": 0,
           "title": "Unchanged Tasks",
           "type": "integer"
+        },
+        "quality_without": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quality Without"
         }
       },
       "required": [

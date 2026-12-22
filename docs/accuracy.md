@@ -8,7 +8,7 @@ guessing.
 
 `tests/test_accuracy.py` plants agents with a known effect in a fake team with noisy scores, runs
 the full audit (default settings, 2-point margin, 50 tasks) over 200 seeds, and counts wrong
-answers. It runs nightly in CI ([`accuracy.yml`](../.github/workflows/accuracy.yml)).
+answers. It runs nightly in CI ([`accuracy.yml`](https://github.com/Vijayesvar/prune/blob/main/.github/workflows/accuracy.yml)).
 
 Measured on Prune 0.4.0, 2026-12-21. Wrong cuts:
 
