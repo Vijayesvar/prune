@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 (2026-12-22)
+
+### Added
+
+- `prune push screen.json` uploads a screen to the hosted app (`/v1/screens`). An audit's
+  `results.json` still goes to `/v1/audits`; the file's contents decide which. Screen results carry
+  input ids only, no input text.
+
 ## 0.5.0 (2026-12-22)
 
 A ladder: each step gives a useful answer for less than the next one needs. Traces alone find dead
