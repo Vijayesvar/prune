@@ -1013,8 +1013,17 @@ class Audit:
                 cost_share=share.get(a, 0.0), fixture_miss_rate=c.fixture_miss_rate,
                 low_confidence=c.low_confidence, worst_tasks=self._with_inputs(c),
                 audit_cost_usd=sum(t.cost_usd for t in self._trials(Variant.of(s)) if not t.copied_from_baseline),
+                quality_without=self._quality_without(c),
             ))
         return out
+
+    def _quality_without(self, c: Comparison) -> float | None:
+        """Full-team quality plus the change, both on the tasks the variant was compared on."""
+        by_task: dict[str, list[float]] = {}
+        for t in self._trials(Variant.of()):
+            by_task.setdefault(t.task_id, []).append(t.quality)
+        vals = [sum(by_task[tid]) / len(by_task[tid]) + d for tid, d in c.task_deltas.items() if by_task.get(tid)]
+        return sum(vals) / len(vals) if vals else None
 
     @staticmethod
     def _unused(agents: list[str], base: list[Trial]) -> list[str]:

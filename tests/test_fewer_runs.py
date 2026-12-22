@@ -22,6 +22,8 @@ def test_agent_that_clearly_matters_stops_early(tmp_path):
     assert expert.stopped_early_after is not None and expert.stopped_early_after < expert.n_tasks + 1
     assert idle.stopped_early_after is None
     assert res.runs_saved > 0
+    # Quality without it is measured on the tasks actually run, so it stays a real score.
+    assert expert.quality_without is not None and 0.0 <= expert.quality_without <= 1.0
 
 
 def test_tasks_the_agent_never_ran_on_are_skipped_and_verdicts_hold(tmp_path):

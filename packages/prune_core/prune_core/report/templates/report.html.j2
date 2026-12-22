@@ -84,7 +84,7 @@ code { background:var(--soft); padding:1px 5px; border-radius:4px; }
 {% for f in r.findings %}
 {% set s = per_1k(f|saving) %}
 <tr><td>{{ f.agent_id }}</td><td><span class="pill v-{{ f.verdict.value }}">{{ f.verdict|verdict }}</span></td>
-<td class="num">{{ "%.3f"|format(quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }}</td>
+<td class="num">{{ "%.3f"|format(f.quality_without if f.quality_without is not none else quality_base + f.quality_delta.point) if f.quality_delta else "n/a" }}</td>
 <td class="num">{{ f.quality_delta|ci }}</td><td class="num">{{ (f.cost_delta if unit == "cost" else f.token_delta)|ci(true) }}</td>
 <td class="num">{{ s|usd if s is not none else "n/a" }}</td><td class="num">{{ f.audit_cost_usd|usd }}</td>
 <td class="num">{{ "%.0f"|format(f.cost_share * 100) }}%</td><td class="num">{{ f.n_tasks }} / {{ f.n_trials }}</td>

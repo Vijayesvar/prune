@@ -274,6 +274,9 @@ class AgentFinding(_Frozen):
     """Tasks run before testing stopped because the agent clearly matters (``None``: not stopped)."""
     unchanged_tasks: int = 0
     """Tasks counted as unchanged without running: the agent never ran on them in the full team."""
+    quality_without: float | None = None
+    """Mean quality of the team without this agent, on the tasks it was tested on. When testing
+    stopped early these are fewer than all tasks, so it is not the baseline plus the delta."""
 
 
 class DowngradeVerdict(StrEnum):
