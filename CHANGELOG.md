@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-22)
 
 A ladder: each step gives a useful answer for less than the next one needs. Traces alone find dead
 agents for free; a screen needs only inputs; the full audit needs tasks and a scorer, and now
