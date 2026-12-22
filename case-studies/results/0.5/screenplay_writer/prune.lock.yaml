@@ -1,0 +1,8 @@
+# Written by Prune. Your factory can read excluded_agents to build the slimmer team.
+version: 1
+workflow: screenplay_writer_crew
+excluded_agents:
+- scriptwriter
+validated: true
+config_hash: b057c4b7a5baac50
+generated_by: prune 0.4.0

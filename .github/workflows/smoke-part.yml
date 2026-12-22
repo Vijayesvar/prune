@@ -13,6 +13,8 @@ on:
       downgrade: { type: string, required: false, default: "" }
       part: { type: number, required: true }
       part_minutes: { type: string, required: true }
+      tag: { type: string, required: false, default: "" }
+      reuse_run: { type: string, required: false, default: "" }   # a run id whose trial store this run starts from   # keeps artifacts apart when one run audits two models
     secrets:
       OPENAI_API_KEY: { required: false }
 
@@ -23,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(inputs.matrix) }}
-    name: ${{ matrix.name }} (part ${{ inputs.part }})
+    name: ${{ matrix.name }}${{ inputs.tag }} (part ${{ inputs.part }})
     env:
       PRUNE_EXAMPLE_MODEL: ${{ inputs.model }}
       # Default 320 minutes leaves time for setup and upload inside the 6-hour job limit.
@@ -39,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=state-${{ matrix.name }}" --jq '.total_count')
+          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=state-${{ matrix.name }}${{ inputs.tag }}" --jq '.total_count')
           if [ "${n:-0}" -gt 0 ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Restore progress from part 1
@@ -47,8 +49,20 @@ jobs:
         if: inputs.part > 1 && steps.saved.outputs.found == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: state-${{ matrix.name }}
+          name: state-${{ matrix.name }}${{ inputs.tag }}
           path: ${{ matrix.dir }}/.prune
+
+      # Start from an earlier run's trial store: runs already done there are reused, not paid again.
+      # The budget still counts them, so raise it by what the earlier run spent.
+      - name: Reuse the trial store of an earlier run
+        if: inputs.part == 1 && inputs.reuse_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.reuse_run }}" -R "${{ github.repository }}" -n "smoke-${{ matrix.name }}${{ inputs.tag }}" -D "$RUNNER_TEMP/reuse"
+          mkdir -p "${{ matrix.dir }}/.prune"
+          cp "$RUNNER_TEMP/reuse/store.sqlite" "${{ matrix.dir }}/.prune/store.sqlite"
+          echo "Reusing trials from run ${{ inputs.reuse_run }}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Decide whether to run
         id: go
@@ -121,7 +135,7 @@ jobs:
         if: steps.audit.outputs.unfinished == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: state-${{ matrix.name }}
+          name: state-${{ matrix.name }}${{ inputs.tag }}
           path: ${{ matrix.dir }}/.prune/
           include-hidden-files: true
           overwrite: true
@@ -145,6 +159,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.go.outputs.run == 'true' && steps.audit.outputs.unfinished != 'true'
         with:
-          name: smoke-${{ matrix.name }}
+          name: smoke-${{ matrix.name }}${{ inputs.tag }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: ignore

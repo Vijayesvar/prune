@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune audit: game_builder_crew</title>
+<style>
+:root { --ink:#1b1f23; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#2f6f4f;
+  --good:#1f7a4d; --bad:#b42318; --warn:#9a6700; --soft:#f6f8fa; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1040px; margin:0 auto; padding:40px 24px 64px; }
+header { border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-end; }
+header img { max-height:48px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:36px 0 12px; } h3 { font-size:16px; margin:20px 0 8px; }
+.meta { color:var(--muted); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--soft); }
+.card .num { font-size:30px; font-weight:650; } .card .lbl { color:var(--muted); font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); font-weight:600; }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.v-safe_to_cut, .v-improves { background:#e3f4ea; color:var(--good); }
+.v-keep { background:#fde8e7; color:var(--bad); }
+.v-insufficient { background:#fff4d6; color:var(--warn); }
+.v-not_removable, .v-never_ran { background:#eceff3; color:var(--muted); }
+.dg-safe_to_downgrade { background:#e3f4ea; color:var(--good); }
+.dg-keep_model { background:#fde8e7; color:var(--bad); }
+.dg-insufficient { background:#fff4d6; color:var(--warn); }
+.dg-not_applied, .dg-not_cheaper { background:#eceff3; color:var(--muted); }
+.bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.bar .name { width:160px; font-size:13px; } .bar .track { flex:1; background:var(--soft); border-radius:4px; height:18px; }
+.bar .fill { background:var(--accent); height:18px; border-radius:4px; } .bar .val { width:60px; text-align:right; font-size:13px; }
+.warn { border-left:4px solid var(--warn); background:#fffaf0; padding:8px 12px; margin:6px 0; }
+.team span { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin:3px; }
+.team .removed { text-decoration:line-through; color:var(--bad); border-color:#f3c7c3; }
+code { background:var(--soft); padding:1px 5px; border-radius:4px; }
+@media print { main { padding:0; } h2 { break-after:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prune audit: game_builder_crew</h1>
+    <div class="meta">2026-12-22 04:57 UTC · prune 0.4.0 · config <code>463ed96e7c0c0baa</code></div>
+  </div>
+</header>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>Removing chief_software_quality_control_engineer, senior_software_engineer from the 3-agent team cuts cost by about 75% with a quality change of -0.008 (within the ±0.05 margin), and every constraint holds.</p>
+<div class="cards">
+  <div class="card"><div class="num">74.7%</div><div class="lbl">cost saving</div></div>
+  <div class="card"><div class="num">0.975 → 0.967</div><div class="lbl">quality, full team → after the cut (change -0.008 [-0.044, +0.023])</div></div>
+  <div class="card"><div class="num">2 / 3</div><div class="lbl">agents removed</div></div>
+  <div class="card"><div class="num">$0.5942</div><div class="lbl">audit cost · pays for itself after ~730 tasks</div></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Recommended team</h2>
+<div class="team"><span class="removed">senior_software_engineer</span><span class="">software_quality_control_engineer</span><span class="removed">chief_software_quality_control_engineer</span></div>
+<p>Quality delta -0.008 [-0.044, +0.023] · cost saving 74.7% · token saving 81.3% · latency saving 68.7% · final validation <strong>passed</strong> (not validated on held-out tasks (a 5-point margin needs about 60 held out; you have 60 tasks))</p>
+</section>
+
+<section id="accuracy">
+<h2>How sure this is</h2>
+<ul><li>Tasks: 60 tasks, none held out, so the final check reran the search tasks with more runs. Each verdict needs at least 20 tasks.</li><li>3 agents tested; each verdict uses a 96.7% range so the audit as a whole is 90%. Margin: a drop of up to 5 points counts as no change.</li><li>With 60 tasks, Prune can rule out a drop of about 7 points, not 5: expect 'not enough evidence' where the effect is near zero. More tasks narrow this.</li><li>Prune only tests the tasks you gave it. Agents that matter for other kinds of request may still be needed.</li></ul>
+</section>
+
+<section id="findings">
+<h2>Per-agent findings</h2>
+<table>
+<p class="meta">Baseline quality 0.975. "Without it" is the quality of the team with that agent removed.</p>
+<table>
+<tr><th>Agent</th><th>Verdict</th><th>Quality without it</th><th>Quality delta [CI]</th><th>Cost change [CI]</th><th>Saves per 1,000 tasks</th><th>Audit cost</th><th>Cost share</th><th>Tasks / runs</th><th>Notes</th></tr>
+<tr><td>senior_software_engineer</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">0.970</td>
+<td class="num">-0.006 [-0.031, +0.021]</td><td class="num">-40.8% [-42.8%, -38.8%]</td>
+<td class="num">$0.4425</td><td class="num">$0.0770</td>
+<td class="num">26%</td><td class="num">60 / 120</td>
+<td></td></tr>
+<tr><td>software_quality_control_engineer</td><td><span class="pill v-insufficient">insufficient evidence</span></td>
+<td class="num">0.961</td>
+<td class="num">-0.014 [-0.050, +0.017]</td><td class="num">-38.1% [-39.6%, -35.6%]</td>
+<td class="num">$0.4131</td><td class="num">$0.1011</td>
+<td class="num">33%</td><td class="num">60 / 150</td>
+<td>confidence interval spans the margin; looked safe to cut with fewer repeats, but not after final validation</td></tr>
+<tr><td>chief_software_quality_control_engineer</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">0.974</td>
+<td class="num">-0.001 [-0.037, +0.029]</td><td class="num">-41.8% [-42.6%, -41.1%]</td>
+<td class="num">$0.4529</td><td class="num">$0.0758</td>
+<td class="num">42%</td><td class="num">60 / 120</td>
+<td></td></tr>
+</table>
+</section>
+
+
+<section id="combinations">
+<h2>Combinations tested</h2>
+<table><tr><th>Removed together</th><th>Verdict</th><th>Quality delta [CI]</th><th>Cost saving</th><th>Constraints</th><th>Note</th></tr>
+<tr><td>chief_software_quality_control_engineer + senior_software_engineer</td><td><span class="pill v-safe_to_cut">safe to cut</span></td>
+<td class="num">-0.008 [-0.044, +0.023]</td><td class="num">74.7%</td><td>pass</td><td></td></tr>
+<tr><td>chief_software_quality_control_engineer + senior_software_engineer + software_quality_control_engineer</td><td>—</td>
+<td class="num">n/a</td><td class="num">0.0%</td><td>pass</td><td>invalid removal: removing every agent leaves nothing to run</td></tr>
+</table>
+<p>Possibly overlapping agents (tested together): senior_software_engineer &amp; software_quality_control_engineer, senior_software_engineer &amp; chief_software_quality_control_engineer.</p></section>
+
+<section id="constraints">
+<h2>Constraint results</h2>
+<table><tr><th>Agent removed</th><th>Metric</th><th>Rule</th><th>Threshold</th><th>Delta [CI]</th><th>Result</th></tr>
+<tr><td>senior_software_engineer</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>software_quality_control_engineer</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+<tr><td>chief_software_quality_control_engineer</td><td>failure_rate</td><td>max_increase</td><td class="num">0.05</td><td class="num">+0.000 [+0.000, +0.000]</td>
+<td><span class="pill v-safe_to_cut">pass</span></td></tr>
+</table>
+</section>
+
+<section id="hurt">
+<h2>Tasks most hurt by each cut</h2>
+<h3>Without senior_software_engineer</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without senior_software_engineer</th></tr>
+<tr><td>g19</td><td class="num">-0.36</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nConnect Four for two players on a 7x6 board. Pla…</td><td>{"raw": "```python\ndef create_board():\n    return [[' ' for _ in range(7)] for _ in range(6)]\n\ndef print_board(board):\n    for row in board:\n        prin…</td></tr><tr><td>g56</td><td class="num">-0.33</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nRock, paper, scissors, lizard, Spock against the…</td><td>{"raw": "```python\nimport random\n\ndef get_computer_choice():\n    choices = [\"rock\", \"paper\", \"scissors\", \"lizard\", \"Spock\"]\n    return random.ch…</td></tr></table>
+<h3>Without software_quality_control_engineer</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without software_quality_control_engineer</th></tr>
+<tr><td>g19</td><td class="num">-0.68</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nConnect Four for two players on a 7x6 board. Pla…</td><td>{"raw": "```python\ndef create_board():\n    return [[' ' for _ in range(7)] for _ in range(6)]\n\ndef print_board(board):\n    for row in board:\n        prin…</td></tr><tr><td>g41</td><td class="num">-0.29</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nAnagram finder game: show six letters; the playe…</td><td>{"raw": "```python\nimport random\n\n# A simple list of valid words for the game\nVALID_WORDS = set([\n    \"apple\", \"pear\", \"peal\", \"leap\", \"pale\", \…</td></tr><tr><td>g38</td><td class="num">-0.22</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nMinesweeper on a 6x6 board with five mines. The …</td><td>{"raw": "```python\nimport random\n\nclass Minesweeper:\n    def __init__(self, size=6, mines=5):\n        self.size = size\n        self.mines = mines\n      …</td></tr><tr><td>g35</td><td class="num">-0.21</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nA two-player game of Dots and Boxes on a 3x3 gri…</td><td>{"raw": "```python\nclass DotsAndBoxes:\n    def __init__(self, size=3):\n        self.size = size\n        self.grid = [[0] * (size + 1) for _ in range(size +…</td></tr></table>
+<h3>Without chief_software_quality_control_engineer</h3>
+<table><tr><th>Task</th><th>Quality drop</th><th>Input</th><th>Output without chief_software_quality_control_engineer</th></tr>
+<tr><td>g56</td><td class="num">-0.67</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nRock, paper, scissors, lizard, Spock against the…</td><td>{"raw": "```python\nimport random\n\ndef get_computer_choice():\n    return random.choice(['rock', 'paper', 'scissors', 'lizard', 'Spock'])\n\ndef get_winner(p…</td></tr><tr><td>g44</td><td class="num">-0.33</td><td>{"game": "A text game for the terminal, using only the Python standard library. Read every move with input().\nGuess the animal: a yes/no question tree with si…</td><td>{"raw": "```python\nclass AnimalGuessingGame:\n    def __init__(self):\n        self.questions = {\n            \"Is it a mammal?\": {\n                \"yes\"…</td></tr></table>
+</section>
+
+<section id="cost-share">
+<h2>Cost share per agent</h2>
+<div class="bar"><div class="name">chief_software_quality_control_engineer</div><div class="track"><div class="fill" style="width: 100.0%"></div></div><div class="val">41.6%</div></div>
+<div class="bar"><div class="name">senior_software_engineer</div><div class="track"><div class="fill" style="width: 61.6%"></div></div><div class="val">25.7%</div></div>
+<div class="bar"><div class="name">software_quality_control_engineer</div><div class="track"><div class="fill" style="width: 78.5%"></div></div><div class="val">32.7%</div></div>
+<p class="meta">Share of baseline cost by agent.</p>
+</section>
+
+<section id="method">
+<h2>Method and settings</h2>
+<p>Every task ran with the full team (baseline) and with each removable agent taken out, 2 to 3 times. Quality deltas are paired by task, with 90% confidence intervals from a bootstrap over tasks (10000 resamples). An agent is <em>safe to cut</em> when the lower bound of its quality delta is above −0.05 and every constraint passes. Candidates are then combined greedily, largest saving first, and the final team is re-run 3 times on every task.</p>
+<table>
+<tr><th>Tasks</th><td>60</td><th>Baseline quality</th><td>0.975</td></tr>
+<tr><th>Cost per task</th><td>$0.0011</td><th>Tokens per task</th><td>3426</td></tr>
+<tr><th>Latency p95</th><td>31254 ms</td><th>Failure rate</th><td>0.0%</td></tr>
+<tr><th>Adapter</th><td>crewai</td><th>Seed</th><td>42</td></tr>
+<tr><th>Pricing table</th><td>2026-12-01</td><th>Judge agreement</th><td>n/a</td></tr>
+</table>
+</section>
+
+<section id="spend">
+<h2>Audit spend</h2>
+<p>Workflow runs $0.4985 · judge calls $0.0957 · total <strong>$0.5942</strong> of a $0.9700 budget.</p>
+</section>
+
+<section id="warnings">
+<h2>Warnings</h2>
+<div class="warn">LLM judge not calibrated: run `prune calibrate` and check its disagreements before trusting verdicts that rest on the judge</div><div class="warn">the judge (gpt-4o-mini) is the same model as one of your agents, so it may favour that agent's style of answer. Use a different judge model if you can</div><div class="warn">your scorer or agents are noisy: 27% of tasks scored differently between repeats of the full team, so verdicts need more runs (raise experiment.max_repeats)</div></section>
+</main>
+</body>
+</html>

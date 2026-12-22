@@ -1,0 +1,168 @@
+{
+  "schema_version": "1",
+  "workflow": {
+    "name": "langgraph_swarm_quickstart",
+    "agents": [
+      {
+        "id": "Alice",
+        "name": "Alice",
+        "role": "",
+        "model": null,
+        "has_side_effects": false,
+        "protected": true,
+        "tools": []
+      },
+      {
+        "id": "Bob",
+        "name": "Bob",
+        "role": "",
+        "model": null,
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      }
+    ],
+    "edges": [
+      [
+        "Alice",
+        "Bob"
+      ],
+      [
+        "Bob",
+        "Alice"
+      ]
+    ],
+    "entry": "Alice",
+    "framework": "langgraph"
+  },
+  "config_hash": "e23b59e3bf3412a1",
+  "baseline": {
+    "quality_mean": 1.0,
+    "cost_per_task": 5.035499999999999e-05,
+    "tokens_per_task": 222.425,
+    "latency_mean_ms": 2024.1448467916669,
+    "latency_p95_ms": 3283.399254800001,
+    "failure_rate": 0.0,
+    "n_tasks": 60,
+    "n_trials": 120,
+    "cost_known": true,
+    "cost_share": {
+      "Alice": 1.0
+    }
+  },
+  "findings": [
+    {
+      "agent_id": "Alice",
+      "verdict": "not_removable",
+      "reason": "Alice is protected",
+      "quality_delta": null,
+      "cost_delta": null,
+      "token_delta": null,
+      "latency_delta": null,
+      "constraint_results": [],
+      "constraint_breaches": [],
+      "n_tasks": 0,
+      "n_trials": 0,
+      "cost_share": 1.0,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0,
+      "stopped_early_after": null,
+      "unchanged_tasks": 0
+    },
+    {
+      "agent_id": "Bob",
+      "verdict": "never_ran",
+      "reason": "made no model or tool call in 120 baseline runs, so removing it was not tested. It costs nothing today; check the team actually routes work to it",
+      "quality_delta": null,
+      "cost_delta": null,
+      "token_delta": null,
+      "latency_delta": null,
+      "constraint_results": [],
+      "constraint_breaches": [],
+      "n_tasks": 0,
+      "n_trials": 0,
+      "cost_share": 0.0,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0,
+      "stopped_early_after": null,
+      "unchanged_tasks": 0
+    }
+  ],
+  "recommended": {
+    "removed": [],
+    "quality_delta": null,
+    "cost_saving_pct": 0.0,
+    "token_saving_pct": 0.0,
+    "latency_saving_pct": 0.0,
+    "passes_constraints": true,
+    "validated": false,
+    "verdict": null,
+    "note": "nothing can be cut",
+    "holdout": false,
+    "n_tasks": 0,
+    "n_trials": 0,
+    "search_quality_delta": null
+  },
+  "alternatives": [],
+  "combinations_tested": [],
+  "overlapping_pairs": [],
+  "spend_usd": 0.0060426,
+  "judge_spend_usd": 0.0,
+  "simulated": false,
+  "started_at": "2026-12-21T18:51:36.103869Z",
+  "finished_at": "2026-12-21T18:52:40.209551Z",
+  "prune_version": "0.4.0",
+  "settings": {
+    "equivalence_margin": 0.05,
+    "confidence": 0.9,
+    "min_repeats": 2,
+    "max_repeats": 3,
+    "max_combination_size": 3,
+    "concurrency": 4,
+    "budget_usd": 0.2,
+    "seed": 42,
+    "bootstrap_resamples": 10000,
+    "min_tasks": 20,
+    "mocking": "record_replay",
+    "allow_live_reads": false,
+    "quick": false,
+    "n_tasks": 60,
+    "adapter": "langgraph",
+    "scorers": [
+      "correct"
+    ],
+    "constraints": [
+      {
+        "metric": "failure_rate",
+        "rule": "max_increase",
+        "threshold": 0.05
+      }
+    ],
+    "pricing_last_updated": "2026-12-01"
+  },
+  "runs_saved": 0,
+  "warnings": [],
+  "stopped_by_budget": false,
+  "baseline_failed": false,
+  "judge_agreement": null,
+  "fixture_miss_rates": {
+    "baseline": 0.0
+  },
+  "downgrades": [],
+  "accuracy": {
+    "n_search_tasks": 60,
+    "n_holdout_tasks": 0,
+    "holdout_needed": 60,
+    "agents_tested": 0,
+    "confidence": 0.9,
+    "per_agent_confidence": 0.9,
+    "margin": 0.05,
+    "min_tasks": 20,
+    "detectable_drop": 0.049928871225899854,
+    "noisy_task_share": 0.0
+  }
+}
