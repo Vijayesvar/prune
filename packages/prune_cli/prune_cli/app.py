@@ -1138,18 +1138,22 @@ def _credentials() -> tuple[str, str]:
 
 @app.command()
 def push(
-    results: Path | None = typer.Argument(None, help="results.json to upload (default: the latest audit)."),
+    results: Path | None = typer.Argument(
+        None, help="results.json or screen.json to upload (default: the latest audit)."),
     config: Path = CONFIG_OPT,
     share_examples: bool = typer.Option(False, "--share-examples",
                                         help="Send task inputs and outputs instead of hashes."),
     source: str = typer.Option("cli", help="cli or action"),
     commit: str | None = typer.Option(None, help="Commit SHA to attach."),
 ) -> None:
-    """Send results to the hosted app (hosted app planned, not available yet)."""
+    """Send audit or screen results to the hosted app."""
     import httpx
 
     key, url = _credentials()
     results = results or _default_results(config)
+    if _is_screen(results):
+        _push_screen(results, key, url, source, commit)
+        return
     try:
         result = load_results(results)
     except (OSError, ValueError) as e:
@@ -1169,6 +1173,36 @@ def push(
     data = resp.json()
     console.print(f"Uploaded audit {data.get('id')} for workflow {data.get('workflow_name', '')}"
                   + (f": {data['url']}" if data.get("url") else ""))
+
+
+def _is_screen(path: Path) -> bool:
+    """True for a ``screen.json`` written by ``prune screen`` or ``prune quick``."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and "input_source" in data and "baseline" not in data
+
+
+def _push_screen(path: Path, key: str, url: str, source: str, commit: str | None) -> None:
+    import httpx
+    from prune_core.models import ScreenResult
+
+    try:
+        result = ScreenResult.model_validate_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise _fail(f"cannot read {path}: {e}") from e
+    payload = {"results": json.loads(result.model_dump_json()), "source": source,
+               "commit_sha": commit or os.environ.get("GITHUB_SHA")}
+    try:
+        resp = httpx.post(f"{url}/v1/screens", json=payload, headers={"Authorization": f"Bearer {key}"},
+                          timeout=60)
+    except httpx.HTTPError as e:
+        raise _fail(f"could not reach {url}: {e}") from e
+    if resp.status_code >= 400:
+        raise _fail(f"upload failed ({resp.status_code}): {resp.text[:300]}")
+    data = resp.json()
+    console.print(f"Uploaded screen {data.get('id')} for workflow {data.get('workflow_name', '')}")
 
 
 # ---------------------------------------------------------------- pricing
