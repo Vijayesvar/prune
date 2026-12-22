@@ -1,0 +1,7 @@
+# Written by Prune. Your factory can read excluded_agents to build the slimmer team.
+version: 1
+workflow: langgraph_swarm_quickstart
+excluded_agents: []
+validated: false
+config_hash: e23b59e3bf3412a1
+generated_by: prune 0.4.0

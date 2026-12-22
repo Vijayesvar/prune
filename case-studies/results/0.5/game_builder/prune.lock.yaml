@@ -1,0 +1,9 @@
+# Written by Prune. Your factory can read excluded_agents to build the slimmer team.
+version: 1
+workflow: game_builder_crew
+excluded_agents:
+- chief_software_quality_control_engineer
+- senior_software_engineer
+validated: true
+config_hash: 463ed96e7c0c0baa
+generated_by: prune 0.4.0

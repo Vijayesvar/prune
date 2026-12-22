@@ -1,0 +1,8 @@
+# Written by Prune. Your factory can read excluded_agents to build the slimmer team.
+version: 1
+workflow: langgraph_supervisor_quickstart
+excluded_agents:
+- math_expert
+validated: true
+config_hash: 6f1c3896b07897eb
+generated_by: prune 0.4.0

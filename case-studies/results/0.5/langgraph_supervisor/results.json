@@ -1,0 +1,1117 @@
+{
+  "schema_version": "1",
+  "workflow": {
+    "name": "langgraph_supervisor_quickstart",
+    "agents": [
+      {
+        "id": "supervisor",
+        "name": "supervisor",
+        "role": "",
+        "model": null,
+        "has_side_effects": false,
+        "protected": true,
+        "tools": []
+      },
+      {
+        "id": "research_expert",
+        "name": "research_expert",
+        "role": "",
+        "model": null,
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      },
+      {
+        "id": "math_expert",
+        "name": "math_expert",
+        "role": "",
+        "model": null,
+        "has_side_effects": false,
+        "protected": false,
+        "tools": []
+      }
+    ],
+    "edges": [
+      [
+        "math_expert",
+        "supervisor"
+      ],
+      [
+        "research_expert",
+        "supervisor"
+      ],
+      [
+        "supervisor",
+        "research_expert"
+      ],
+      [
+        "supervisor",
+        "math_expert"
+      ],
+      [
+        "supervisor",
+        "__end__"
+      ]
+    ],
+    "entry": "supervisor",
+    "framework": "langgraph"
+  },
+  "config_hash": "6f1c3896b07897eb",
+  "baseline": {
+    "quality_mean": 0.55,
+    "cost_per_task": 0.00019882166666666665,
+    "tokens_per_task": 894.4777777777778,
+    "latency_mean_ms": 5099.75711152222,
+    "latency_p95_ms": 7167.433091099967,
+    "failure_rate": 0.0,
+    "n_tasks": 60,
+    "n_trials": 180,
+    "cost_known": true,
+    "cost_share": {
+      "math_expert": 0.0656157528103074,
+      "research_expert": 0.5037093542789607,
+      "supervisor": 0.4306748929107319
+    }
+  },
+  "findings": [
+    {
+      "agent_id": "supervisor",
+      "verdict": "not_removable",
+      "reason": "supervisor is protected; supervisor is the entry agent and has no single successor",
+      "quality_delta": null,
+      "cost_delta": null,
+      "token_delta": null,
+      "latency_delta": null,
+      "constraint_results": [],
+      "constraint_breaches": [],
+      "n_tasks": 0,
+      "n_trials": 0,
+      "cost_share": 0.4306748929107319,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [],
+      "audit_cost_usd": 0.0,
+      "stopped_early_after": null,
+      "unchanged_tasks": 0
+    },
+    {
+      "agent_id": "research_expert",
+      "verdict": "keep",
+      "reason": null,
+      "quality_delta": {
+        "point": -0.75,
+        "low": -0.9375,
+        "high": -0.5625
+      },
+      "cost_delta": {
+        "point": -40.56342972486727,
+        "low": -47.21475825676821,
+        "high": -31.68255050796221
+      },
+      "token_delta": {
+        "point": -41.86488107135718,
+        "low": -47.88112984184578,
+        "high": -33.72498575290151
+      },
+      "latency_delta": {
+        "point": -25.178832738319613,
+        "low": -34.72708539608069,
+        "high": -12.097242470319364
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 16,
+      "n_trials": 31,
+      "cost_share": 0.5037093542789607,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [
+        {
+          "task_id": "q1",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What's the combined headcount of the FAANG companies in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What's the combined headcount of the FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "As of 2024, the headcounts for the FAANG companies are as follows:\n\n1. **Facebook (Meta)**: 67,317 employees\n2. **Apple**: 164,000 employees\n3. **Amazon**: 1,551,000 employees\n4. **Netflix**: 14,000 employees\n5. **Google (Alphabet)**: 181,269 employees\n\nTo find the combined headcount, you would sum these numbers."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The combined headcount of the FAANG companies in 2024 is:\n\n- Facebook (Meta): 67,317\n- Apple: 164,000\n- Amazon: 1,551,000\n- Netflix: 14,000\n- Google (Alphabet): 181,269\n\nAdding these together gives a total of approximately **1,977,586 employees** across all FAANG companies."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What's the combined headcount of the FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the headcount of FAANG companies (Facebook, Apple, Amazon, Netflix, Google) in 2024. You may want to check the latest reports or company announcements for the most accurate information."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the combined headcount of the FAANG companies in 2024. For the most accurate information, I recommend checking the latest reports or company announcements."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q10",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, the headcounts for the FAANG companies are as follows:\n\n1. **Facebook (Meta)**: 67,317 employees\n2. **Apple**: 164,000 employees\n3. **Amazon**: 1,551,000 employees\n4. **Netflix**: 14,000 employees\n5. **Google (Alphabet)**: 181,269 employees\n\nThe largest headcount is Amazon with 1,551,000 employees, and the smallest is Netflix with 14,000 employees. \n\nThe difference between the largest and smallest headcount is 1,551,000 - 14,000 = 1,537,000 employees."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The difference between the largest (Amazon with 1,551,000 employees) and the smallest (Netflix with 14,000 employees) FAANG headcount in 2024 is 1,537,000 employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What is the difference between the largest and the smallest FAANG headcount in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "To determine the difference between the largest and smallest headcount among FAANG companies (Facebook, Apple, Amazon, Netflix, Google) in 2024, I need the specific headcount numbers for each company. Could you please provide those figures?"
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I need the specific headcount numbers for each FAANG company in 2024 to calculate the difference between the largest and smallest. If you have that information, please provide it!"
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q13",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the combined 2024 headcount of Meta and Apple?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Apple?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Meta had a headcount of 67,317 employees, while Apple had 164,000 employees. The combined headcount of both companies is 231,317 employees."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The combined headcount of Meta and Apple in 2024 was 231,317 employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Apple?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the headcount of Meta and Apple in 2024. You may want to check the latest reports or official announcements from both companies for the most accurate information."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the combined headcount for Meta and Apple in 2024. For the most accurate information, I recommend checking the latest reports or official announcements from both companies."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q14",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "How many more employees did Apple have than Meta in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Apple have than Meta in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Apple had 164,000 employees, while Meta had 67,317 employees. Therefore, Apple had 96,683 more employees than Meta."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Apple had 164,000 employees, while Meta had 67,317 employees. Therefore, Apple had 96,683 more employees than Meta."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Apple have than Meta in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to specific employee numbers for Apple and Meta in 2024. However, if you provide me with the number of employees for both companies, I can help you calculate the difference."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the specific employee numbers for Apple and Meta in 2024. If you have those numbers, please share them, and I can help you calculate the difference."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q15",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the combined 2024 headcount of Meta and Amazon?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Amazon?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Meta had a headcount of 67,317 employees, while Amazon had a headcount of 1,551,000 employees. \n\nThe combined headcount of Meta and Amazon is 1,618,317 employees."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The combined headcount of Meta and Amazon in 2024 was 1,618,317 employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Amazon?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the headcount of Meta and Amazon in 2024. You may want to check the latest reports or official announcements from both companies for the most accurate information."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the combined headcount for Meta and Amazon in 2024. For the most accurate and up-to-date information, I recommend checking the latest reports or official announcements from both companies."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q2",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the combined 2024 headcount of Apple and Google?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Apple and Google?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Apple had a headcount of 164,000 employees, while Google (Alphabet) had 181,269 employees. The combined headcount of both companies was 345,269 employees."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The combined headcount of Apple and Google in 2024 was 345,269 employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Apple and Google?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the headcount of Apple and Google in 2024. You may want to check the latest reports or official announcements from both companies for the most accurate information."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the combined headcount for Apple and Google in 2024. For the most accurate information, I recommend checking the latest reports or official announcements from both companies."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q3",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "How many more employees did Amazon have than Apple in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Amazon have than Apple in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Amazon had 1,551,000 employees, while Apple had 164,000 employees. Therefore, Amazon had 1,387,000 more employees than Apple."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Amazon had 1,551,000 employees, while Apple had 164,000 employees. Therefore, Amazon had 1,387,000 more employees than Apple."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Amazon have than Apple in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the number of employees at Amazon and Apple in 2024. You would need to look up the latest statistics or reports for that information. If you have the numbers, I can help you calculate the difference."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the specific employee numbers for Amazon and Apple in 2024. If you have those figures, I can help you calculate the difference. Otherwise, you may want to check the latest reports or statistics for that information."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q4",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, the headcounts for the FAANG companies were as follows:\n\n1. **Facebook (Meta)**: 67,317 employees\n2. **Apple**: 164,000 employees\n3. **Amazon**: 1,551,000 employees\n4. **Netflix**: 14,000 employees\n5. **Google (Alphabet)**: 181,269 employees\n\nIf you need further analysis or information, feel free to ask!"
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The average headcount of the five FAANG companies in 2024 was calculated as follows:\n\n1. Facebook (Meta): 67,317\n2. Apple: 164,000\n3. Amazon: 1,551,000\n4. Netflix: 14,000\n5. Google (Alphabet): 181,269\n\nTo find the average:\n\n\\[\n\\text{Average} = \\frac{(67,317 + 164,000 + 1,551,000 + 14,000 + 181,269)}{5} = \\frac{1,977,586}{5} = 395,517.2\n\\]\n\nSo, the average headcount was approximately **395,517** employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the average headcount of the FAANG companies (Facebook, Apple, Amazon, Netflix, Google) in 2024. You may want to check the latest reports or financial statements from these companies for the most accurate information. If you have specific headcount numbers for each company, I can help you calculate the average."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the average headcount for the FAANG companies in 2024. If you have specific headcount numbers for each company, I can help you calculate the average. Otherwise, you may want to check the latest reports or financial statements for the most accurate information."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q5",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the combined 2024 headcount of Meta and Netflix?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Netflix?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Meta had a headcount of 67,317 employees, and Netflix had a headcount of 14,000 employees. \n\nThe combined headcount of Meta and Netflix is 81,317 employees."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The combined headcount of Meta and Netflix in 2024 was 81,317 employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the combined 2024 headcount of Meta and Netflix?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently don't have access to real-time data or projections for the headcount of Meta and Netflix in 2024. You may want to check their official reports or reliable financial news sources for the most accurate and up-to-date information."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the combined headcount for Meta and Netflix in 2024. For the most accurate information, I recommend checking their official reports or reliable financial news sources."
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "q6",
+          "delta": -1.0,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "How many more employees did Google have than Meta in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Google have than Meta in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Google (Alphabet) had 181,269 employees, while Meta had 67,317 employees. Therefore, Google had 113,952 more employees than Meta."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, Google had 113,952 more employees than Meta."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "How many more employees did Google have than Meta in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to math_expert"
+              },
+              {
+                "type": "ai",
+                "content": "I currently do not have access to specific employee counts for Google and Meta in 2024. If you provide me with the number of employees for both companies, I can help you calculate the difference."
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "I couldn't find the specific employee counts for Google and Meta in 2024. If you have those numbers, please share them, and I can help you calculate how many more employees Google had than Meta."
+              }
+            ]
+          }
+        }
+      ],
+      "audit_cost_usd": 0.00394155,
+      "stopped_early_after": 15,
+      "unchanged_tasks": 0,
+      "quality_without": 0.0
+    },
+    {
+      "agent_id": "math_expert",
+      "verdict": "improves",
+      "reason": null,
+      "quality_delta": {
+        "point": 0.2944444444444444,
+        "low": 0.17777777777777776,
+        "high": 0.4166666666666667
+      },
+      "cost_delta": {
+        "point": 3.4629022658496433,
+        "low": 0.17758561507087248,
+        "high": 7.731157300310246
+      },
+      "token_delta": {
+        "point": 3.454529644857951,
+        "low": 0.09323242253422448,
+        "high": 7.785107948007248
+      },
+      "latency_delta": {
+        "point": 2.143677842087821,
+        "low": -2.1101402373435376,
+        "high": 6.750612056451224
+      },
+      "constraint_results": [
+        {
+          "metric": "failure_rate",
+          "rule": "max_increase",
+          "threshold": 0.05,
+          "delta": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "passed": true,
+          "clear_fail": false
+        }
+      ],
+      "constraint_breaches": [],
+      "n_tasks": 60,
+      "n_trials": 180,
+      "cost_share": 0.0656157528103074,
+      "fixture_miss_rate": 0.0,
+      "low_confidence": false,
+      "worst_tasks": [
+        {
+          "task_id": "q4",
+          "delta": -0.33333333333333337,
+          "input": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              }
+            ]
+          },
+          "baseline_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, the headcounts for the FAANG companies were as follows:\n\n1. **Facebook (Meta)**: 67,317 employees\n2. **Apple**: 164,000 employees\n3. **Amazon**: 1,551,000 employees\n4. **Netflix**: 14,000 employees\n5. **Google (Alphabet)**: 181,269 employees\n\nIf you need further analysis or information, feel free to ask!"
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The average headcount of the five FAANG companies in 2024 was calculated as follows:\n\n1. Facebook (Meta): 67,317\n2. Apple: 164,000\n3. Amazon: 1,551,000\n4. Netflix: 14,000\n5. Google (Alphabet): 181,269\n\nTo find the average:\n\n\\[\n\\text{Average} = \\frac{(67,317 + 164,000 + 1,551,000 + 14,000 + 181,269)}{5} = \\frac{1,977,586}{5} = 395,517.2\n\\]\n\nSo, the average headcount was approximately **395,517** employees."
+              }
+            ]
+          },
+          "variant_output": {
+            "messages": [
+              {
+                "type": "human",
+                "content": "What was the average headcount of the five FAANG companies in 2024?"
+              },
+              {
+                "type": "ai",
+                "content": ""
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred to research_expert"
+              },
+              {
+                "type": "ai",
+                "content": "In 2024, the average headcount of the FAANG companies was as follows:\n\n1. **Facebook (Meta)**: 67,317 employees\n2. **Apple**: 164,000 employees\n3. **Amazon**: 1,551,000 employees\n4. **Netflix**: 14,000 employees\n5. **Google (Alphabet)**: 181,269 employees\n\nTo find the average, you would sum these numbers and divide by five. If you need the average calculated, please let me know!"
+              },
+              {
+                "type": "ai",
+                "content": "Transferring back to supervisor"
+              },
+              {
+                "type": "tool",
+                "content": "Successfully transferred back to supervisor"
+              },
+              {
+                "type": "ai",
+                "content": "The average headcount of the five FAANG companies in 2024 was calculated based on the following employee counts:\n\n1. Facebook (Meta): 67,317\n2. Apple: 164,000\n3. Amazon: 1,551,000\n4. Netflix: 14,000\n5. Google (Alphabet): 181,269\n\nIf you would like me to calculate the average for you, please let me know!"
+              }
+            ]
+          }
+        }
+      ],
+      "audit_cost_usd": 0.037027199999999996,
+      "stopped_early_after": null,
+      "unchanged_tasks": 0,
+      "quality_without": 0.8444444444444444
+    }
+  ],
+  "recommended": {
+    "removed": [
+      "math_expert"
+    ],
+    "quality_delta": {
+      "point": 0.2944444444444444,
+      "low": 0.17777777777777776,
+      "high": 0.4166666666666667
+    },
+    "cost_saving_pct": -3.4629022658496433,
+    "token_saving_pct": -3.454529644857951,
+    "latency_saving_pct": -2.143677842087821,
+    "passes_constraints": true,
+    "validated": true,
+    "verdict": "improves",
+    "note": "not validated on held-out tasks (a 5-point margin needs about 60 held out; you have 60 tasks)",
+    "holdout": false,
+    "n_tasks": 60,
+    "n_trials": 180,
+    "search_quality_delta": null
+  },
+  "alternatives": [],
+  "combinations_tested": [],
+  "overlapping_pairs": [],
+  "spend_usd": 0.07675665,
+  "judge_spend_usd": 0.0,
+  "simulated": false,
+  "started_at": "2026-12-21T18:51:37.720783Z",
+  "finished_at": "2026-12-21T19:00:12.422287Z",
+  "prune_version": "0.4.0",
+  "settings": {
+    "equivalence_margin": 0.05,
+    "confidence": 0.9,
+    "min_repeats": 2,
+    "max_repeats": 3,
+    "max_combination_size": 3,
+    "concurrency": 4,
+    "budget_usd": 0.2,
+    "seed": 42,
+    "bootstrap_resamples": 10000,
+    "min_tasks": 20,
+    "mocking": "record_replay",
+    "allow_live_reads": false,
+    "quick": false,
+    "n_tasks": 60,
+    "adapter": "langgraph",
+    "scorers": [
+      "correct"
+    ],
+    "constraints": [
+      {
+        "metric": "failure_rate",
+        "rule": "max_increase",
+        "threshold": 0.05
+      }
+    ],
+    "pricing_last_updated": "2026-12-01"
+  },
+  "runs_saved": 90,
+  "warnings": [],
+  "stopped_by_budget": false,
+  "baseline_failed": false,
+  "judge_agreement": null,
+  "fixture_miss_rates": {
+    "baseline": 0.0,
+    "-research_expert": 0.0,
+    "-math_expert": 0.0
+  },
+  "downgrades": [],
+  "accuracy": {
+    "n_search_tasks": 60,
+    "n_holdout_tasks": 0,
+    "holdout_needed": 60,
+    "agents_tested": 2,
+    "confidence": 0.9,
+    "per_agent_confidence": 0.95,
+    "margin": 0.05,
+    "min_tasks": 20,
+    "detectable_drop": 0.061481324235232254,
+    "noisy_task_share": 0.0
+  }
+}
